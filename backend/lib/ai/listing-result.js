@@ -30,7 +30,7 @@ function mergeProtectedNames(existing, added) {
 }
 
 /* 套用魚種或處理方式修正；不合法就丟棄整輪，避免訊息說改了、草稿沒改。 */
-async function applyCorrections(changes, corrections, draft, protectedNames, timeoutMs) {
+async function applyCorrections(changes, corrections, draft, userText, protectedNames, timeoutMs) {
   const applied = Object.assign({}, changes);
   let speciesCorrection = null;
   let conditionCorrection = null;
@@ -45,7 +45,7 @@ async function applyCorrections(changes, corrections, draft, protectedNames, tim
     applied.species_code = promoted.species_code;
   }
   if (conditionCorrection) {
-    applied.condition = condition.validateCorrection(conditionCorrection, draft);
+    applied.condition = condition.validateCorrection(conditionCorrection, draft, userText);
   }
 
   /* 非修正的新魚種：只有唯一候選才帶入官方代碼。 */
@@ -105,7 +105,7 @@ async function buildResult(parsed, ctx, userText, config) {
   const corrections = validateCorrections(parsed.corrections).filter(function (item) {
     return !(code && item.field === "fish_species");
   });
-  const rawApplied = await applyCorrections(changes, corrections, draft, protectedNames, config.timeoutMs);
+  const rawApplied = await applyCorrections(changes, corrections, draft, userText, protectedNames, config.timeoutMs);
   const reply = applyCodeReply(rawApplied, parsed.reply_text, draft, code);
   const applied = reply.applied;
   validateConditionChange(applied, ctx, userText);

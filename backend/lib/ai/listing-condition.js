@@ -23,9 +23,15 @@ function editDistance(left, right) {
   return dp[a.length][b.length];
 }
 
-/* 錯字修正：原值等於草稿、編輯距離不超過 2、修正後仍是合法處理方式。 */
-function validateCorrection(correction, draft) {
-  if (String(draft.condition || "") !== correction.original) throw guardRejected();
+/* 錯字修正：原值等於草稿（首次填入則須來自釣客這一則訊息）、編輯距離不超過 2、
+   修正後仍是合法處理方式。 */
+function validateCorrection(correction, draft, userText) {
+  const current = String(draft.condition || "");
+  if (current) {
+    if (current !== correction.original) throw guardRejected();
+  } else if (String(userText || "").indexOf(correction.original) === -1) {
+    throw guardRejected();
+  }
   if (editDistance(correction.original, correction.corrected) > 2) throw guardRejected();
   if (!validCondition(correction.corrected)) throw guardRejected();
   return correction.corrected;

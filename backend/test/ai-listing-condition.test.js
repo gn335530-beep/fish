@@ -98,6 +98,29 @@ test("編輯距離超過 2 的處理方式改寫被丟棄", async function () {
   assert.equal(result.body.data.error_code, "LLM_GUARD_REJECTED");
 });
 
+test("首次填入的錯字被修正並記錄", async function () {
+  const result = await ask("去鱗四鰓", {
+    reply_text: "我把處理方式「去鱗四鰓」修正為「去鱗去鰓」。",
+    corrections: [{ field: "condition", original: "去鱗四鰓", corrected: "去鱗去鰓" }],
+    draft_changes: { condition: "去鱗去鰓" },
+    next_action: "ask"
+  }, listingContext(draft()));
+  assert.equal(result.body.data.handled, true);
+  assert.equal(result.body.data.listing.draft_changes.condition, "去鱗去鰓");
+  assert.equal(result.body.data.listing.correction_history.length, 1);
+  assert.equal(result.body.data.listing.correction_history[0].original, "去鱗四鰓");
+});
+
+test("首次填入的錯字原文不來自釣客訊息時被丟棄", async function () {
+  const result = await ask("放血冰鎮", {
+    reply_text: "我把「四鰓」改成「去鰓」。",
+    corrections: [{ field: "condition", original: "去鱗四鰓", corrected: "去鱗去鰓" }],
+    next_action: "ask"
+  }, listingContext(draft()));
+  assert.equal(result.body.data.handled, false);
+  assert.equal(result.body.data.error_code, "LLM_GUARD_REJECTED");
+});
+
 test("處理方式縮短提議存入 contract 但不改草稿", async function () {
   const result = await ask("放血冰鎮然後去鰓", {
     reply_text: "要不要改成「放血冰鎮去鰓」？",
