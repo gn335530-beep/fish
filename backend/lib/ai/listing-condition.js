@@ -5,7 +5,9 @@ const { MAX_CONDITION, hasText, validCondition } = require("../condition-rules")
 
 const AGREEMENT = /^(好|好的|好啊|可以|可以喔|套用|套用吧|要|是|OK|ok|Ok)[。！!，,\s]*$/;
 
-function guardRejected() { return llmError("LLM_GUARD_REJECTED"); }
+function guardRejected(reason) {
+  return llmError("LLM_GUARD_REJECTED", { message: reason });
+}
 
 /* 編輯距離：以 Unicode 字元計算，供錯字修正上限使用。 */
 function editDistance(left, right) {
@@ -28,12 +30,12 @@ function editDistance(left, right) {
 function validateCorrection(correction, draft, userText) {
   const current = String(draft.condition || "");
   if (current) {
-    if (current !== correction.original) throw guardRejected();
+    if (current !== correction.original) throw guardRejected("處理方式修正的原文與草稿現值不符");
   } else if (String(userText || "").indexOf(correction.original) === -1) {
-    throw guardRejected();
+    throw guardRejected("處理方式修正的原文沒有出現在釣客這一則訊息");
   }
-  if (editDistance(correction.original, correction.corrected) > 2) throw guardRejected();
-  if (!validCondition(correction.corrected)) throw guardRejected();
+  if (editDistance(correction.original, correction.corrected) > 2) throw guardRejected("處理方式修正前後差距超過 2 字，視為改寫");
+  if (!validCondition(correction.corrected)) throw guardRejected("修正後的處理方式不合法（超過 10 字或只有數字／單位）");
   return correction.corrected;
 }
 

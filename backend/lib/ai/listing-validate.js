@@ -11,7 +11,7 @@ const NEXT_ACTIONS = ["ask", "show_market_card", "show_draft_card", "none"];
 
 function invalidOutput() { return llmError("LLM_INVALID_OUTPUT"); }
 
-function guardRejected() { return llmError("LLM_GUARD_REJECTED"); }
+function guardRejected(reason) { return llmError("LLM_GUARD_REJECTED", { message: reason }); }
 
 function parseListingOutput(raw) {
   let text = String(raw == null ? "" : raw).trim();
@@ -38,20 +38,20 @@ function parseListingOutput(raw) {
 /* 草稿變更只接受白名單欄位；數字必須出現在釣客這一則訊息，否則整輪丟棄。 */
 function validateDraftChanges(raw, userText) {
   if (raw == null) return {};
-  if (!isPlainObject(raw)) throw guardRejected();
+  if (!isPlainObject(raw)) throw guardRejected("draft_changes 必須是物件");
   const numbers = numbersIn(userText);
   const changes = {};
   Object.keys(raw).forEach(function (key) {
-    if (LISTING_FIELDS.indexOf(key) === -1) throw guardRejected();
+    if (LISTING_FIELDS.indexOf(key) === -1) throw guardRejected("draft_changes 有不允許的欄位「" + key + "」");
     const value = raw[key];
     if (value === undefined || value === null || value === "") return;
     if (NUMBER_FIELDS.indexOf(key) !== -1) {
       const number = Number(value);
-      if (!Number.isFinite(number) || number <= 0) throw guardRejected();
-      if (numbers.indexOf(number) === -1) throw guardRejected();
+      if (!Number.isFinite(number) || number <= 0) throw guardRejected("「" + key + "」必須是正數");
+      if (numbers.indexOf(number) === -1) throw guardRejected("數字「" + value + "」沒有出現在釣客這一則訊息");
       changes[key] = number;
     } else {
-      if (typeof value !== "string" || !String(value).trim()) throw guardRejected();
+      if (typeof value !== "string" || !String(value).trim()) throw guardRejected("「" + key + "」必須是非空字串");
       changes[key] = String(value).trim();
     }
   });
@@ -60,13 +60,13 @@ function validateDraftChanges(raw, userText) {
 
 function validateCorrections(raw) {
   if (raw == null) return [];
-  if (!Array.isArray(raw)) throw guardRejected();
+  if (!Array.isArray(raw)) throw guardRejected("corrections 必須是陣列");
   return raw.map(function (item) {
-    if (!isPlainObject(item)) throw guardRejected();
-    if (CORRECTION_FIELDS.indexOf(item.field) === -1) throw guardRejected();
+    if (!isPlainObject(item)) throw guardRejected("corrections 的每個項目必須是物件");
+    if (CORRECTION_FIELDS.indexOf(item.field) === -1) throw guardRejected("corrections 只接受 fish_species 與 condition");
     const original = String(item.original == null ? "" : item.original);
     const corrected = String(item.corrected == null ? "" : item.corrected);
-    if (!original || !corrected) throw guardRejected();
+    if (!original || !corrected) throw guardRejected("corrections 的 original 與 corrected 不能為空");
     return { field: item.field, original: original, corrected: corrected };
   });
 }

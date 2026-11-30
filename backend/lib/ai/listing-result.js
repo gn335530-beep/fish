@@ -62,10 +62,10 @@ function validateConditionChange(applied, ctx, userText) {
   if (!Object.prototype.hasOwnProperty.call(applied, "condition")) return;
   const value = applied.condition;
   if (value === ctx.condition_proposal) {
-    if (!condition.isAgreement(userText)) throw guardRejected();
+    if (!condition.isAgreement(userText)) throw guardRejected("套用縮短版前必須取得釣客明確同意");
     return;
   }
-  if (!condition.validCondition(value)) throw guardRejected();
+  if (!condition.validCondition(value)) throw guardRejected("處理方式超過 10 字或只有數字／單位");
 }
 
 function priorAskCount(ctx) {
@@ -119,7 +119,7 @@ async function buildResult(parsed, ctx, userText, config) {
   let proposal = null;
   let proposalDropped = false;
   if (parsed.condition_proposal != null) {
-    if (!condition.validCondition(parsed.condition_proposal)) throw guardRejected();
+    if (!condition.validCondition(parsed.condition_proposal)) throw guardRejected("condition_proposal 必須是合法的 10 字內版本");
     if (askCount >= 2) proposal = parsed.condition_proposal;
     else proposalDropped = true;
   } else if (!conditionWritten) {

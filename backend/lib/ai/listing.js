@@ -12,18 +12,21 @@ const { parseListingOutput } = require("./listing-validate");
 const draftHelpers = require("./listing-draft");
 const species = require("./listing-species");
 const { buildResult } = require("./listing-result");
+const { audit, issueFromError, feedback } = require("./listing-audit");
+const { llmError } = require("./error");
 
 function isListingContext(context) {
   return !!context && context.mode === "listing" && !!context.draft;
 }
 
-function logListing(baseLog, started, errorCode, report) {
+function logListing(baseLog, started, errorCode, report, extra) {
   logReply(Object.assign({}, baseLog, {
     intent: "SELL",
     tokens: report.usage,
     duration_ms: Date.now() - started,
     error_code: errorCode,
-    tools: report.toolRuns
+    tools: report.toolRuns,
+    extra: extra
   }));
 }
 
@@ -50,25 +53,62 @@ async function buildInput(options, config, deadline) {
   };
 }
 
+/* 回覆與草稿矛盾時，把「事實＋行動」回饋給模型重問；剩餘時間不足就跳過重問。 */
+const MIN_RETRY_MS = 1500;
+
 async function reply(options, config, baseLog, started) {
   const report = { toolRuns: [], usage: { input: 0, output: 0, total: 0 } };
   const deadline = started + config.timeoutMs;
+  let repairAttempts = 0;
+  let repairReason = null;
+
   try {
     const input = await buildInput(options, config, deadline);
-    /* 只提供唯讀的官方字典工具；模型不能用 listing 工具做任何寫入。 */
-    const loop = await toolLoop.run(input, {
-      timeoutMs: remainingMs(deadline),
-      searchTimeoutMs: remainingMs(deadline),
-      toolDefs: tools.listingDefinitions(),
-      toolCtx: { timeoutMs: remainingMs(deadline) }
-    }, report);
-    const parsed = parseListingOutput(loop.raw.text);
-    const result = await buildResult(parsed, options.context, options.message.text, config);
-    logListing(baseLog, started, null, report);
-    return result;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const loop = await toolLoop.run(input, {
+        timeoutMs: remainingMs(deadline),
+        searchTimeoutMs: remainingMs(deadline),
+        toolDefs: tools.listingDefinitions(),
+        toolCtx: { timeoutMs: remainingMs(deadline) }
+      }, report);
+      const parsed = parseListingOutput(loop.raw.text);
+
+      let result = null;
+      let issues = [];
+      try {
+        result = await buildResult(parsed, options.context, options.message.text, config);
+        issues = audit(result.listing, options.context, options.message.text);
+      } catch (error) {
+        if (error && error.code === "LLM_GUARD_REJECTED") {
+          issues = issueFromError(error);
+        } else {
+          throw error;
+        }
+      }
+
+      if (!issues.length) {
+        logListing(baseLog, started, null, report, {
+          repair_attempts: repairAttempts,
+          repair_reason: repairReason
+        });
+        return result;
+      }
+
+      repairReason = repairReason || (issues[0] && issues[0].fact) || null;
+      if (attempt === 2) break;
+      if (remainingMs(deadline) < MIN_RETRY_MS) break;
+
+      input.system += feedback(issues);
+      repairAttempts += 1;
+    }
+
+    throw llmError("LLM_GUARD_REJECTED", { message: repairReason || "回覆與草稿不一致" });
   } catch (error) {
     const mapped = mapError(error);
-    logListing(baseLog, started, mapped.code, report);
+    logListing(baseLog, started, mapped.code, report, {
+      repair_attempts: repairAttempts,
+      repair_reason: mapped.code === "LLM_GUARD_REJECTED" ? repairReason : null
+    });
     return failure(mapped.code, mapped.retryable);
   }
 }
