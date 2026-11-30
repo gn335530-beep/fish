@@ -33,16 +33,19 @@ export function candidateCode(text) {
 }
 
 /* 取回覆中符合候選名稱或別名的那一段；精確符合優先，否則取最長的包含名稱。 */
+function matchedName(source, row) {
+  let best = "";
+  namesOf(row).forEach(function (name) {
+    if (name && source.indexOf(name) !== -1 && name.length > best.length) best = name;
+  });
+  return best;
+}
+
 export function selectedName(text, candidate) {
   const source = String(text || "").trim();
   if (!candidate) return "";
-  const names = namesOf(candidate).filter(Boolean);
-  if (names.indexOf(source) !== -1) return source;
-  let best = "";
-  names.forEach(function (name) {
-    if (source.indexOf(name) !== -1 && name.length > best.length) best = name;
-  });
-  return best;
+  if (namesOf(candidate).indexOf(source) !== -1) return source;
+  return matchedName(source, candidate);
 }
 
 /* 先比代碼；再比完整名稱；最後才接受句子中包含唯一候選名稱。 */
@@ -65,7 +68,7 @@ export function matchCandidate(text, candidates) {
   if (exact.length > 1) return null;
 
   const contained = list.filter(function (row) {
-    return namesOf(row).some(function (name) { return source.indexOf(name) !== -1; });
+    return matchedName(source, row) !== "";
   });
   return contained.length === 1 ? contained[0] : null;
 }

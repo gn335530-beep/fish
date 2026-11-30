@@ -72,7 +72,7 @@ export async function marketReply(text, user, context, hints) {
     const picked = matchCandidate(source, pending.candidates || []);
     if (picked) {
       const usedName = selectedName(source, picked) ||
-        (candidateCode(source) ? pending.query : picked.official_name);
+        (candidateCode(source) ? pending.query : "");
       return quoteFor(String(picked.species_code), true, ctx, pending.region, usedName);
     }
     ctx = Object.assign({}, ctx, { market_pending: null });
@@ -87,7 +87,7 @@ export async function marketReply(text, user, context, hints) {
 
   /* 模型給了官方代碼就依代碼查價，最精確；名稱與規則式抽取只是 fallback。 */
   if (hint.code) {
-    return quoteFor(hint.code, true, ctx, requestedRegion, hint.name);
+    return quoteFor(hint.code, true, ctx, requestedRegion, hint.name || findSpeciesMention(rest));
   }
 
   let name = hint.name;

@@ -5,11 +5,13 @@ import assert from "node:assert/strict";
 import { USER_CITY, setupAiTest } from "./ai-fixtures.js";
 
 let aiReply = null;
+let marketReplyData = null;
 
 const ai = await setupAiTest({
   user: USER_CITY,
   handle: async function (path) {
     if (path === "/api/ai/reply") return { data: aiReply };
+    if (path.indexOf("/api/market/prices") === 0) return { data: marketReplyData };
     throw new Error("unexpected path: " + path);
   }
 });
@@ -40,6 +42,7 @@ function marketToolResult() {
 test.beforeEach(function () {
   ai.reset();
   aiReply = { handled: false };
+  marketReplyData = null;
 });
 
 test("CHAT 有行情工具結果時，文字後附既有行情卡", async function () {
@@ -57,7 +60,7 @@ test("CHAT 有行情工具結果時，文字後附既有行情卡", async functi
   await flow.submitText("石斑跟黑鯛哪個比較貴");
   const html = assistantView.renderAssistant();
   assert.match(html, /行情卡/);
-  assert.match(html, /石斑魚/);
+  assert.match(html, />石斑魚<\/b>/);
   assert.match(html, /60/);
 });
 
@@ -101,6 +104,26 @@ test("CHAT 數字 slot 不當魚名，卡片顯示官方名稱", async function 
   assert.match(html, /行情卡/);
   assert.match(html, />龍尖、青嘴<\/b>/);
   assert.doesNotMatch(html, />2191<\/b>/);
+});
+
+test("MARKET 回合有代碼 slot 但沒有名稱 slot 時，卡片仍顯示使用者說的魚名", async function () {
+  marketReplyData = Object.assign(marketToolResult(), {
+    species_code: 2191,
+    official_name: "龍尖、青嘴"
+  });
+  aiReply = {
+    handled: true,
+    intent: "MARKET",
+    reply_text: "",
+    slots: { species_code: 2191 },
+    sources: [],
+    tool_results: {}
+  };
+
+  await flow.submitText("青嘴 2191 多少錢");
+  const html = assistantView.renderAssistant();
+  assert.match(html, />青嘴<\/b>/);
+  assert.match(html, /title="官方名稱：龍尖、青嘴"/);
 });
 
 test("CHAT 回答不產生資料來源卡", async function () {

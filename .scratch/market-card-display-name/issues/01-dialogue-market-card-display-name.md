@@ -32,3 +32,5 @@
 目前工作區已有部分實作（規則式名稱查詢、`title`、LLM 名稱 slot）。以本 ticket 的驗收條件為準補齊候選代碼、純代碼、LLM 數字 slot 與文件，不重寫已通過的行為。
 
 2026-12-01 完成。候選代碼回覆改用追問時的原始魚名；候選名稱／別名回覆取回覆中符合候選名稱的那一段；純代碼查詢回退官方名稱；名稱與代碼同句（含候選代碼）以名稱為顯示名稱。LLM `CHAT`／`WEB` 改用 `fish_species` slot，純數字 slot 視為代碼並回退官方名稱；移除對工具結果 `species_name` 的依賴。`npm test` 915 全綠；新增 `market-chat-display-name.test.js` 與 `market-card-display-name.test.js`；`06-ui`、`04-data-model` 已同步，02／03／GLOSSARY／README 沒有第三種說法。修改檔案皆低於 200 行。
+
+2026-12-01 review 修正。`MARKET` 回合若模型只給 `species_code`、沒給 `fish_species`，改從使用者句子抽取顯示名稱；文件補上模型 slot 的 fallback。移除呼叫端多餘的 `official_name` fallback，讓建構器維持唯一 fallback。空 slot 測試改為直接斷言卡片魚種元素。`selectedName` 與 `matchCandidate` 的包含比對收成同一個 helper；`market-card.test.js` 的顯示名稱測試移到 `market-card-display-name.test.js`，該檔降至 178 行。`npm test` 916 全綠。

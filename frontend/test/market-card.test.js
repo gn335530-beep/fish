@@ -86,18 +86,6 @@ test("重量空白時參考價格顯示 —，預設單位為台斤", function (
   assert.match(html, /data-market-ref="msg_1">—</);
 });
 
-test("魚種顯示查詢名稱，完整魚名放在 title", function () {
-  const html = renderCard(card({ species_name: "青嘴", official_name: "龍尖、青嘴" }), "msg_1");
-  assert.match(html, />青嘴<\/b>/);
-  assert.match(html, /title="官方名稱：龍尖、青嘴"/);
-
-  const longName = renderCard(card({
-    species_name: "珍珠龍膽/龍虎斑",
-    official_name: "珍珠龍膽/龍虎斑"
-  }), "msg_1");
-  assert.match(longName, /title="珍珠龍膽\/龍虎斑"/);
-});
-
 test("台斤重量以平均價即時計算參考價格", function () {
   const html = pastedWeight("2", "taijin");
   assert.match(html, /data-market-weight="msg_1" value="2"/);
