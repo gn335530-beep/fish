@@ -1,6 +1,7 @@
 /* 上架對話：收集非價格欄位、行情卡、售價引導與草稿卡。 */
 
 import { extractSlots } from "./slots.js";
+import { cleanCondition, validCondition, MAX_CONDITION } from "./conditions.js";
 import { mergeDraft, nextMissingSlot, missingNonPriceSlots } from "./draft.js";
 import { QUESTIONS, ASK_AGAIN, batchFollowupPrompt } from "./prompts.js";
 import { INTENT } from "./intents.js";
@@ -136,6 +137,15 @@ export async function continueListing(ctx, text, user) {
   if (!missing) return advance(withDraft(ctx, ctx.draft), user);
   const found = extractSlots(text, missing);
   if (!Object.keys(found).length) {
+    if (missing === "condition") {
+      const candidate = cleanCondition(text);
+      if (candidate && !validCondition(candidate)) {
+        return {
+          context: ctx,
+          replies: [{ text: "處理方式最多 " + MAX_CONDITION + " 字（目前 " + String(candidate).length + " 字），請再輸入一次。" }]
+        };
+      }
+    }
     return { context: ctx, replies: [{ text: ASK_AGAIN[missing] }] };
   }
 

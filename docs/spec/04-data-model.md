@@ -78,7 +78,7 @@
 | `weight_kg` | number \| null | 選填／legacy；新商品可省略，舊資料保留但不顯示 |
 | `quantity` | number | 總尾數 |
 | `sold_quantity` | number | 已成交尾數，系統維護 |
-| `condition` | string | 自由文字，最多 20 字 |
+| `condition` | string | 自由文字，最多 10 字 |
 | `photo_url` | string | `/uploads/xxx.jpg`；種子圖來自 `backend/seed-assets/`，使用者上傳來自 `backend/uploads/` |
 | `price` | number | **上架整批售價（元）**；必填，使用者明確輸入時原樣保留（可含小數），訂單／協議使用 |
 | `price_per_taijin` | number \| null | 上架每台斤售價（元）；可空 |

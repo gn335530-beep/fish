@@ -64,7 +64,7 @@ test("未知魚種不呼叫行情 API，商品仍可建立", async function () {
   assert.equal("market_snapshot" in res.body.data, false);
 });
 
-test("處理方式接受任何非空、20 字以內的自由文字", async function () {
+test("處理方式接受任何非空、10 字以內的自由文字", async function () {
   const cold = await create({ condition: "冷凍" });
   assert.equal(cold.status, 201);
   assert.equal(cold.body.data.condition, "冷凍");
@@ -77,16 +77,21 @@ test("處理方式接受任何非空、20 字以內的自由文字", async funct
   const custom = await create({ condition: "自行處理" });
   assert.equal(custom.status, 201);
   assert.equal(custom.body.data.condition, "自行處理");
+
+  const tenChars = await create({ condition: "處".repeat(10) });
+  assert.equal(tenChars.status, 201);
+  assert.equal(tenChars.body.data.condition, "處".repeat(10));
 });
 
-test("處理方式空白或超過 20 字會回對應錯誤碼", async function () {
+test("處理方式空白或超過 10 字會回對應錯誤碼", async function () {
   const empty = await create({ condition: "  " });
   assert.equal(empty.status, 400);
   assert.equal(empty.body.code, "MISSING_CONDITION");
 
-  const tooLong = await create({ condition: "處".repeat(21) });
+  const tooLong = await create({ condition: "處".repeat(11) });
   assert.equal(tooLong.status, 400);
   assert.equal(tooLong.body.code, "FIELD_TOO_LONG");
+  assert.match(tooLong.body.message, /最多 10 字/);
 });
 
 test("處理方式只有數字會回 INVALID_CONDITION", async function () {

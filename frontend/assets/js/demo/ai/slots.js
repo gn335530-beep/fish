@@ -1,16 +1,10 @@
 /* 槽位抽取：先套明確單位與價格標記，再用裸數字補尾數。 */
 
 import { findSpeciesMention } from "./species-catalog.js";
-import { cleanCondition, extractCondition } from "./conditions.js";
+import { cleanCondition, extractCondition, validCondition } from "./conditions.js";
 import "../../shared/format.js";
 
 const BARE_LIMIT = 999;
-const UNIT_WORDS = /(公斤|kg|KG|Kg|台斤|斤|尾|條|隻|份|元|塊)/g;
-
-/* 處理方式必須有文字；只有數字與單位不算。 */
-function hasText(value) {
-  return /[A-Za-z\u4e00-\u9fff]/.test(String(value || "").replace(UNIT_WORDS, ""));
-}
 
 function strip(text, match) {
   return text.replace(match, " ");
@@ -41,7 +35,7 @@ export function extractSlots(text, assumeSlot) {
 
   if (assumeSlot === "condition") {
     const condition = cleanCondition(source);
-    return hasText(condition) ? { condition: condition } : {};
+    return validCondition(condition) ? { condition: condition } : {};
   }
 
   const quantityMatch = /(\d+)\s*(尾|條|隻|份)/.exec(rest);
@@ -79,7 +73,7 @@ export function extractSlots(text, assumeSlot) {
   }
 
   const condition = extractCondition(dropWeightMentions(rest), found.fish_species);
-  if (condition && hasText(condition)) found.condition = condition;
+  if (condition && validCondition(condition)) found.condition = condition;
 
   /* 價格步驟只認價格，避免把裸數字誤補成尾數。 */
   if (assumeSlot === "price") {

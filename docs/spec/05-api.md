@@ -224,7 +224,7 @@
 - 沒有帶 `client_request_id` 時維持可建立多筆相同內容商品的舊行為。商品硬刪後識別碼紀錄也消失；同值重送可建立新商品。
 - `species_code` 是選填的正整數；空白或非數字存 `null`，未知代碼也不阻擋建立。伺服器不回填、也不改寫使用者輸入的 `fish_species`。
 - `title` 由後端產生並隨商品回應回傳：`{魚種}（{尾數}尾 / {處理}）`；前端直接顯示，標題缺漏時使用通用文案，不自行拼接。
-- `condition` 是自由文字：trim、非空、最多 20 字。
+- `condition` 是自由文字：trim、非空、最多 10 字。
 - `weight_kg` 是選填／legacy：有值且 > 0 時四捨五入到一位小數，否則存 `null`。不再因缺少重量而拒絕建立。
 - 售價：
   - `price` 必填且 > 0，原樣保留（可含小數）。
@@ -241,7 +241,7 @@
 
 錯誤：400 `MISSING_SPECIES`、`INVALID_QUANTITY`、`MISSING_CONDITION`、`INVALID_CONDITION`、`FIELD_TOO_LONG`、`MISSING_PRICE`、`INVALID_PRICE`、`MISSING_PHOTO`。
 
-驗證規則：尾數 ≥ 1（無條件捨去小數）；處理方式非空、≤ 20 字且不能只有數字或單位；整批售價必填且 > 0；每台斤有值時 > 0；照片必填。
+驗證規則：尾數 ≥ 1（無條件捨去小數）；處理方式非空、≤ 10 字且不能只有數字或單位；整批售價必填且 > 0；每台斤有值時 > 0；照片必填。
 
 ### `POST /api/products/:id/delist`
 
@@ -425,7 +425,7 @@
 - 平台意圖（`SELL`、`BUY`、`MARKET`、`CANCEL`、`EDIT`）不產生 `reply_text`，前端交由既有規則完成；`CHAT`／`WEB`／`PRODUCT_RECOMMEND` 才寫入文字。
 - 上架草稿進行中（`context.mode === "listing"` 且 `context.draft` 存在）改回 `listing` 契約，取代 `intent`／`slots`：`reply_text`（可為 `null`）、`corrections`（本輪修正告知 `[{ field, original, corrected }]`，`field` 只接受 `fish_species`、`condition`）、`draft_changes`（只接受 `fish_species`、`quantity`、`condition`、`price`、`price_per_taijin`；尾數與售價必須出現在釣客這一則訊息，否則整輪回 `LLM_GUARD_REJECTED`）、`correction_history`（累積修正紀錄，含 `time`）、`protected_names`（釣客要求保留的原始字串）、`condition_proposal`（待同意縮短版，可為 `null`）、`condition_ask_count`（處理方式回問計數，達兩次才接受提議）、`next_action`（`ask`／`show_market_card`／`show_draft_card`／`none`）。行情卡只能在非價格欄位完成後顯示、草稿卡只能在全部欄位完成後顯示，否則降級為 `ask`。模型不能發布、下架、刪除或修改已上架商品；白名單以外的 `draft_changes` 欄位一律丟棄。模型逾時、429、無金鑰、上游或格式錯誤由前端切換基本模式；`LLM_DISABLED` 維持規則模式。
 - listing 魚種以官方代碼字典為唯一權威：原字串精確查詢有候選（含合法別名）時保留原文；只有一個候選才由後端在 `draft_changes.species_code` 帶入官方代碼，商品名稱仍是原文；多候選或查無不帶代碼。釣客回覆目前候選內的代碼時，後端設定 `species_code` 並保留草稿原有 `fish_species`；模型同輪改寫 `fish_species` 會被丟棄。草稿還沒有 `fish_species` 且釣客只回代碼時，後端用該候選的 `official_name` 建立名稱並設定代碼。代碼不在目前候選內時不改草稿，回覆重新請釣客選擇。`species_code` 只由後端產生，模型不得寫入 `draft_changes`。魚種錯字修正需同時成立：原字串查無、修正後唯一候選、原值等於草稿、原字串不在 `protected_names`，否則整輪回 `LLM_GUARD_REJECTED`。listing 只提供唯讀 `lookup_species` 工具（精確比對，不做模糊搜尋）；字典未同步時不套用修正。
-- listing 處理方式保留原句：`draft_changes.condition` 必須在 20 字內且含文字（不能只有數字或單位），否則整輪回 `LLM_GUARD_REJECTED`；處理方式錯字修正的編輯距離上限 2，超過視為改寫並丟棄。`condition_proposal` 必須是合法的 20 字內版本，且只在 `condition_ask_count` 達兩次後接受、未達兩次時丟棄並降級為回問；套用待同意版本時，值必須等於 `context.condition_proposal` 且釣客這一則訊息是明確同意（例如「好」「套用」），否則丟棄。長度縮短不寫入 `corrections`。
+- listing 處理方式保留原句：`draft_changes.condition` 必須在 10 字內且含文字（不能只有數字或單位），否則整輪回 `LLM_GUARD_REJECTED`；處理方式錯字修正的編輯距離上限 2，超過視為改寫並丟棄。`condition_proposal` 必須是合法的 10 字內版本，且只在 `condition_ask_count` 達兩次後接受、未達兩次時丟棄並降級為回問；套用待同意版本時，值必須等於 `context.condition_proposal` 且釣客這一則訊息是明確同意（例如「好」「套用」），否則丟棄。長度縮短不寫入 `corrections`。
 - 唯讀工具：`get_market_price`（官方行情）、`search_products`（公開商品，最多 5 筆）、`get_local_conditions`（中央氣象署 F-D0047-091 縣市天氣預報，或 Open-Meteo 海域海況＋CWA 潮汐）、`web_search`（Tavily basic search）。每輪最多 2 次工具呼叫；模型不能使用寫入工具。工具結果視為不可信資料，平台數字、天氣、海況與潮汐數字只能來自使用者訊息或後端工具結果。
 - 第一輪依問題類型強制工具：需要縣市的天氣／海況／潮汐／釣魚建議 → `get_local_conditions`；國外地點天氣、一般新聞 → `web_search`；商品推薦／找魚 → `search_products`；平台意圖與一般知識不強制。工具結果回來後恢復自動輸出 JSON。
 - 地區上下文只用於需要縣市的地區問題：天氣、海況、潮汐、釣魚建議、在地新聞／地方新聞、颱風、交通、路況、活動、附近／這裡／這邊與縣市名稱。預設設定頁縣市，訊息中明確縣市優先；一般新聞（例如「NBA 新聞」）與單獨的「最新」不需要縣市，沒有縣市時不反問，網路搜尋可用就走網路搜尋；有設定、暫存或訊息中的縣市時仍帶入該縣市。平台意圖永遠優先，不反問縣市、不把縣市放進 prompt、不強制在地工具。模型可自行判斷天氣／海況問題並呼叫在地工具，工具缺少縣市或海域時改用使用者的設定縣市。system prompt 固定帶目前日期（Asia/Taipei）。需要縣市但沒有有效縣市時回 200 + `handled:true`、`intent:CHAT`、`reply_text:"你所在的縣市是哪裡？"`，不呼叫模型；使用者回答的縣市只暫存在後端記憶體（同一對話、30 分鐘、刪除對話時清除），不寫回個人設定。只使用縣市，不使用區或地址。`LLM_ENABLED=false` 或缺少金鑰時仍回靜默 fallback，不建立暫存。

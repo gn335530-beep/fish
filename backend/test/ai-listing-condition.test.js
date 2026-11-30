@@ -48,10 +48,20 @@ test("合法的處理方式變更直接套用", async function () {
   assert.equal(result.body.data.listing.draft_changes.condition, "活體");
 });
 
-test("處理方式超過 20 字時丟棄該變更", async function () {
-  const result = await ask("放血冰鎮然後去鰓去鱗去內臟再真空包裝並且低溫冷藏保存", {
-    reply_text: "目前 26 字，請縮短到 20 字以內。",
-    draft_changes: { condition: LONG_CONDITION },
+test("處理方式 10 字以內直接套用", async function () {
+  const result = await ask("處".repeat(10), {
+    reply_text: "好的，處理方式已記錄。",
+    draft_changes: { condition: "處".repeat(10) },
+    next_action: "ask"
+  }, listingContext(draft()));
+  assert.equal(result.body.data.handled, true);
+  assert.equal(result.body.data.listing.draft_changes.condition, "處".repeat(10));
+});
+
+test("處理方式超過 10 字時丟棄該變更", async function () {
+  const result = await ask("處".repeat(11), {
+    reply_text: "目前 11 字，請縮短到 10 字以內。",
+    draft_changes: { condition: "處".repeat(11) },
     next_action: "ask"
   }, listingContext(draft()));
   assert.equal(result.body.data.handled, false);
@@ -122,7 +132,7 @@ test("釣客說好之後才套用縮短版並清掉提議", async function () {
 
 test("處理方式回問訊號遞增回問計數", async function () {
   const result = await ask("放血冰鎮然後去鰓去鱗去內臟再真空包裝並且低溫冷藏保存", {
-    reply_text: "目前 26 字，請縮短到 20 字以內。",
+    reply_text: "目前 26 字，請縮短到 10 字以內。",
     condition_ask: true,
     next_action: "ask"
   }, listingContext(draft()));

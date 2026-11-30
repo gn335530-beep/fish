@@ -11,6 +11,7 @@ const { readPricing } = require("../lib/product-pricing");
 const { normalizeRegion } = require("../lib/regions");
 const { requireQuantity } = require("../lib/quantities");
 const { ok, created, fail } = require("../lib/http");
+const { MAX_CONDITION } = require("../lib/condition-rules");
 
 const router = express.Router();
 
@@ -127,8 +128,8 @@ router.post("/api/products/create", requireUser, async function (req, res) {
     fail(res, 400, "MISSING_CONDITION", "請描述處理方式");
     return;
   }
-  if (condition.length > 20) {
-    fail(res, 400, "FIELD_TOO_LONG", "處理方式最多 20 字");
+  if (condition.length > MAX_CONDITION) {
+    fail(res, 400, "FIELD_TOO_LONG", "處理方式最多 " + MAX_CONDITION + " 字");
     return;
   }
   if (!hasConditionText(condition)) {

@@ -49,6 +49,21 @@ test("使用者的回答照原樣記錄，不做活魚→活體對照", async fu
   assert.equal(answered.context.draft.condition, "活魚");
 });
 
+test("規則模式接受 10 字處理方式", async function () {
+  const started = await service.handleText(null, "我要賣魚", USER);
+  const asked = await service.handleText(started.context, "石斑 3公斤 2尾", USER);
+  const answered = await service.handleText(asked.context, "處".repeat(10), USER);
+  assert.equal(answered.context.draft.condition, "處".repeat(10));
+});
+
+test("規則模式超過 10 字處理方式被回問並顯示字數", async function () {
+  const started = await service.handleText(null, "我要賣魚", USER);
+  const asked = await service.handleText(started.context, "石斑 3公斤 2尾", USER);
+  const answered = await service.handleText(asked.context, "處".repeat(11), USER);
+  assert.equal(answered.context.draft.condition, "");
+  assert.match(textOf(answered), /最多 10 字/);
+});
+
 test("冷凍、自行處理等自由文字都能進草稿", function () {
   assert.equal(extractSlots("冷凍。", "condition").condition, "冷凍");
   assert.equal(extractSlots("我自己處理", "condition").condition, "我自己處理");

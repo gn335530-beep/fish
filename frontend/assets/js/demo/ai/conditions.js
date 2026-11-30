@@ -7,6 +7,21 @@ const CONDITION_WORDS = [
   "去頭", "去尾", "切片", "真空", "剖肚", "凍"
 ].sort(function (a, b) { return b.length - a.length; });
 
+/* 處理方式長度上限（與後端 backend/lib/condition-rules.js 對應，前後端各別維護）。 */
+export const MAX_CONDITION = 10;
+const CONDITION_UNITS = /(公斤|kg|KG|Kg|台斤|斤|尾|條|隻|份|元|塊)/g;
+
+/* 處理方式必須有文字；只有數字與單位不算。 */
+export function hasConditionText(value) {
+  return /[A-Za-z\u4e00-\u9fff]/.test(String(value || "").replace(CONDITION_UNITS, ""));
+}
+
+/* 合法處理方式：非空、不超過上限、且含文字。 */
+export function validCondition(value) {
+  const text = String(value == null ? "" : value).trim();
+  return text.length > 0 && text.length <= MAX_CONDITION && hasConditionText(text);
+}
+
 const CONDITION_NOISE = CONDITION_WORDS.join("|");
 
 const INTENT_NOISE = /(?:我要賣|我要買|想賣|想買|要賣|要買|賣魚|買魚|上架|出售|賣掉|剛釣到|剛釣|釣到|捕獲|今天|現在|目前|最近|近期|這幾天|幫我|請問|麻煩|謝謝|感謝)/g;
