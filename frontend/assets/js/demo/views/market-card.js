@@ -50,10 +50,17 @@ export function renderMarketCard(card, messageId) {
   const id = escapeHtml(messageId || "");
   const price = priceText(card.price_per_taijin);
   const scope = marketScope(card);
+  const speciesName = card.species_name || "魚種未提供";
+  const officialName = String(card.official_name || "").trim();
+  /* 卡片顯示釣客查詢的魚名；完整魚名放在 title，長名稱被截斷時仍可查看。 */
+  const fullName = officialName || speciesName;
+  const speciesTitle = ' title="' +
+    (officialName && officialName !== speciesName ? "官方名稱：" : "") +
+    escapeHtml(fullName) + '"';
   return '<div class="fm-card fm-card--market" data-price-per-taijin="' +
     escapeHtml(card.price_per_taijin) + '">' +
     '<b class="fm-market__head">行情卡</b>' +
-    '<b class="fm-market__species">' + escapeHtml(card.species_name || "魚種未提供") + '</b>' +
+    '<b class="fm-market__species"' + speciesTitle + '>' + escapeHtml(speciesName) + '</b>' +
     '<b class="fm-market__price" style="--price-scale:' + priceScale(price) +
     ';--price-scale-y:' + PRICE_GEOMETRY.verticalScale + '">' + price + '</b>' +
     '<span class="fm-market__price-unit">元/台斤</span>' +

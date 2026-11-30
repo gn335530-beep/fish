@@ -32,10 +32,15 @@ function speciesCode(value) {
   return /^\d+$/.test(text) && Number(text) > 0 ? text : "";
 }
 
+function speciesName(value) {
+  const text = value === undefined || value === null ? "" : String(value).trim();
+  return /^\d+$/.test(text) ? "" : text;
+}
+
 export function hintedSpecies(hints) {
   const raw = hints || {};
   return {
-    name: raw.fish_species ? String(raw.fish_species).trim() : "",
+    name: speciesName(raw.fish_species),
     code: speciesCode(raw.species_code)
   };
 }

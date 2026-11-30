@@ -14,7 +14,7 @@ test("土魠魚用個人檔案縣市查價，回覆行情卡而非文字", async
   const result = await handleText(null, "土魠魚現在多少錢", { city: "高雄市" });
   const card = cardOf(result);
   assert.ok(card, "應有行情卡");
-  assert.equal(card.species_name, "土魠");
+  assert.equal(card.species_name, "土魠魚");
   assert.equal(card.official_name, "土魠");
   assert.equal(card.price_per_taijin, 31.4);
   assert.equal(card.scope, "city");
@@ -147,6 +147,7 @@ test("候選官方名稱相同時附代碼，可用代碼完成查詢", async fu
   const picked = await handleText(asked.context, "1511", { city: "高雄市" });
   const card = cardOf(picked);
   assert.equal(card.species_code, 1511);
+  assert.equal(card.species_name, "石鱸");
   assert.equal(card.official_name, "金龍、石鱸");
   assert.match(decodeURIComponent(marketCalls().pop()), /code=1511/);
 });
@@ -155,10 +156,22 @@ test("常見別名只靠字典 aliases 就能查行情", async function () {
   setMarket(quote({ species_code: 2191, official_name: "龍尖、青嘴" }));
   const first = await handleText(null, "青嘴仔現在多少錢", { city: "高雄市" });
   assert.equal(cardOf(first).species_code, 2191);
+  assert.equal(cardOf(first).species_name, "青嘴仔");
+  assert.equal(cardOf(first).official_name, "龍尖、青嘴");
   assert.match(decodeURIComponent(marketCalls().pop()), /q=青嘴仔/);
 
   setMarket(quote({ species_code: 1161, official_name: "加鱲" }));
   const second = await handleText(null, "嘉鱲現在多少錢", { city: "高雄市" });
   assert.equal(cardOf(second).species_code, 1161);
   assert.match(decodeURIComponent(marketCalls().pop()), /q=嘉鱲/);
+});
+
+test("行情卡顯示釣客查詢的魚名，官方全名保留在 official_name", async function () {
+  setMarket(quote({ species_code: 2191, official_name: "龍尖、青嘴" }));
+  const result = await handleText(null, "我想知道青嘴的價格", { city: "澎湖縣" });
+  const card = cardOf(result);
+  assert.equal(card.species_code, 2191);
+  assert.equal(card.species_name, "青嘴");
+  assert.equal(card.official_name, "龍尖、青嘴");
+  assert.match(decodeURIComponent(marketCalls().pop()), /q=青嘴/);
 });

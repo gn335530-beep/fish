@@ -3,6 +3,7 @@
 import * as api from "../api.js";
 import { INTENT } from "./intents.js";
 import { handleMessage } from "./llm.js";
+import { hintedSpecies } from "./llm-slots.js";
 import { buildMarketQuoteCard } from "./market-quote-card.js";
 import { productCard, shoppingContext } from "./shopping.js";
 import { safeSources } from "./sources.js";
@@ -18,9 +19,10 @@ export async function requestReply(room, message, userText, user) {
   return Object.assign({}, await handleMessage(room.context, userText, user, llm), { llmResult: llm });
 }
 
-function marketCard(market) {
+function marketCard(market, llm) {
   if (!market || market.found !== true) return null;
-  return buildMarketQuoteCard(market, { speciesName: market.species_name || market.official_name });
+  const usedName = hintedSpecies(llm && llm.slots).name;
+  return buildMarketQuoteCard(market, { speciesName: usedName });
 }
 
 function productCards(llm) {
@@ -33,7 +35,7 @@ export function llmBatch(llm) {
   if (llm.reply_text) replies.push({ text: llm.reply_text });
 
   if (llm.intent === INTENT.CHAT || llm.intent === INTENT.WEB) {
-    const market = marketCard(llm.tool_results && llm.tool_results.market);
+    const market = marketCard(llm.tool_results && llm.tool_results.market, llm);
     if (market) replies.push({ card: market });
   }
 

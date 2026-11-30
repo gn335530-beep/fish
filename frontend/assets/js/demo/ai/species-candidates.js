@@ -27,15 +27,33 @@ function namesOf(row) {
   return [row.official_name].concat(row.aliases || []);
 }
 
+export function candidateCode(text) {
+  const match = /(?:^|[^\d])(\d{4,6})(?:[^\d]|$)/.exec(String(text || ""));
+  return match ? match[1] : "";
+}
+
+/* 取回覆中符合候選名稱或別名的那一段；精確符合優先，否則取最長的包含名稱。 */
+export function selectedName(text, candidate) {
+  const source = String(text || "").trim();
+  if (!candidate) return "";
+  const names = namesOf(candidate).filter(Boolean);
+  if (names.indexOf(source) !== -1) return source;
+  let best = "";
+  names.forEach(function (name) {
+    if (source.indexOf(name) !== -1 && name.length > best.length) best = name;
+  });
+  return best;
+}
+
 /* 先比代碼；再比完整名稱；最後才接受句子中包含唯一候選名稱。 */
 export function matchCandidate(text, candidates) {
   const source = String(text || "").trim();
   const list = candidates || [];
 
-  const code = /(?:^|[^\d])(\d{4,6})(?:[^\d]|$)/.exec(source);
+  const code = candidateCode(source);
   if (code) {
     const byCode = list.filter(function (row) {
-      return String(row.species_code) === code[1];
+      return String(row.species_code) === code;
     });
     if (byCode.length === 1) return byCode[0];
   }

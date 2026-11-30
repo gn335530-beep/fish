@@ -22,7 +22,6 @@ function marketToolResult() {
   return {
     found: true,
     species_code: 2201,
-    species_name: "石斑魚",
     official_name: "石斑魚",
     scope: "city",
     region: "高雄市",
@@ -62,6 +61,48 @@ test("CHAT 有行情工具結果時，文字後附既有行情卡", async functi
   assert.match(html, /60/);
 });
 
+test("CHAT 行情卡顯示模型抽出的查詢魚名，官方全名放在 title", async function () {
+  const market = Object.assign(marketToolResult(), {
+    species_code: 2191,
+    official_name: "龍尖、青嘴"
+  });
+  aiReply = {
+    handled: true,
+    intent: "CHAT",
+    reply_text: "青嘴和龍尖是同一種魚。",
+    slots: { fish_species: "青嘴", species_code: 2191 },
+    sources: [],
+    tool_results: { market: market }
+  };
+
+  await flow.submitText("青嘴跟龍尖是同一種魚嗎");
+  const html = assistantView.renderAssistant();
+  assert.match(html, /行情卡/);
+  assert.match(html, />青嘴<\/b>/);
+  assert.match(html, /title="官方名稱：龍尖、青嘴"/);
+});
+
+test("CHAT 數字 slot 不當魚名，卡片顯示官方名稱", async function () {
+  const market = Object.assign(marketToolResult(), {
+    species_code: 2191,
+    official_name: "龍尖、青嘴"
+  });
+  aiReply = {
+    handled: true,
+    intent: "CHAT",
+    reply_text: "青嘴今天有行情。",
+    slots: { fish_species: "2191" },
+    sources: [],
+    tool_results: { market: market }
+  };
+
+  await flow.submitText("2191 是哪一種魚");
+  const html = assistantView.renderAssistant();
+  assert.match(html, /行情卡/);
+  assert.match(html, />龍尖、青嘴<\/b>/);
+  assert.doesNotMatch(html, />2191<\/b>/);
+});
+
 test("CHAT 回答不產生資料來源卡", async function () {
   aiReply = {
     handled: true,
@@ -82,7 +123,7 @@ test("WEB 回合有行情工具結果時仍附行情卡", async function () {
     handled: true,
     intent: "WEB",
     reply_text: "石斑魚今天有行情。",
-    slots: {},
+    slots: { fish_species: "石斑" },
     sources: [{ title: "中央氣象署", url: "https://www.cwa.gov.tw/a" }],
     tool_results: { market: marketToolResult() }
   };
@@ -90,6 +131,7 @@ test("WEB 回合有行情工具結果時仍附行情卡", async function () {
   await flow.submitText("今天天氣如何，順便說石斑");
   const html = assistantView.renderAssistant();
   assert.match(html, /行情卡/);
+  assert.match(html, />石斑<\/b>/);
   assert.match(html, /資料來源/);
 });
 
