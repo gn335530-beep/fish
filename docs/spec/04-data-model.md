@@ -327,6 +327,7 @@
 - 排除 `3xxx` 凍結、`6xxx` 加工，只保留 `1xxx`、`2xxx`、`4xxx`、`5xxx`。
 - 同一代碼跨日期出現多個名稱時全部保留；`official_name` 取最後出現的名稱，其餘放 `aliases`。
 - 查詢以 `species_code` 為準；保留下來的名稱只用於名稱比對。
+- 儲存的是官方原始名稱；`GET /api/market/codes` 候選的 `aliases` 另含讀取時衍生的查詢名稱（`、` 列舉各段、`/` 替代名、括號別名、去除品質標記的基底名稱）與常見別名，不寫回本表。規則見 ADR-0016。
 
 ### `market_catalog_state`
 

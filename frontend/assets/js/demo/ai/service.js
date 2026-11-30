@@ -12,7 +12,7 @@ import {
 import { resolveReferent } from "./referents.js";
 import { shoppingReply } from "./shopping.js";
 import { marketReply } from "./market.js";
-import { matchCandidate } from "./listing-species.js";
+import { matchCandidate } from "./species-candidates.js";
 import { resetReply } from "./reset.js";
 
 /* ---- 上架照片 ---- */

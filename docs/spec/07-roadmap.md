@@ -71,7 +71,7 @@
 
 | ID | 狀態 | 說明 |
 | --- | --- | --- |
-| G-13 | ✅ 官方新鮮代碼字典（#21、market-code-catalog） | 執行時同步全部新鮮代碼，含官方名稱、別名與養殖旗標 |
+| G-13 | ✅ 官方新鮮代碼字典（#21、market-code-catalog） | 執行時同步全部新鮮代碼，含官方名稱、別名、名稱正規化、常見別名與養殖旗標 |
 | G-14 | ✅ 21 個市場簡稱 → 縣市對照（#21） | 未確認市場 `verified: false`，不參與縣市加權 |
 | G-15 | ✅ 按需抓取、快取與正規化（#22） | 查詢 API 每次重抓；CLI 保留 TTL 30 分鐘、negative cache、in-flight 去重、90 天 prune |
 | G-16 | ✅ 行情查詢 API 與歷史序列（#23） | `GET /api/market/prices`、`include=history` |

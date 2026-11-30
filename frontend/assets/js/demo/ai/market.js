@@ -5,6 +5,7 @@ import { findRegion, normalizeCityName } from "../../shared/regions.js";
 import { ensureCatalog, findSpeciesMention, findCatalogName } from "./species-catalog.js";
 import { hintedSpecies } from "./llm-slots.js";
 import { buildMarketQuoteCard } from "./market-quote-card.js";
+import { candidateQuestion, matchCandidate } from "./species-candidates.js";
 import { INTENT } from "./intents.js";
 import { detectIntent } from "./rules.js";
 
@@ -25,9 +26,6 @@ function replyWith(ctx, replies) {
 }
 
 function candidateReply(ctx, name, candidates, requestedRegion) {
-  const labels = candidates.map(function (row) {
-    return row.official_name;
-  }).join("、");
   return {
     context: Object.assign({}, ctx, {
       market_pending: {
@@ -36,7 +34,7 @@ function candidateReply(ctx, name, candidates, requestedRegion) {
         region: requestedRegion || null
       }
     }),
-    replies: [{ text: "搜尋到多種" + name + "，請問是哪一種" + name + "？請選擇：" + labels }]
+    replies: [{ text: candidateQuestion(name, candidates) }]
   };
 }
 
@@ -63,25 +61,6 @@ async function quoteFor(name, byCode, ctx, requestedRegion) {
   return replyWith(ctx, [{
     card: buildMarketQuoteCard(data, { speciesName: data.official_name })
   }]);
-}
-
-function namesOf(row) {
-  return [row.official_name].concat(row.aliases || []);
-}
-
-/* 先比完整名稱；只有一個候選被句子包含時才選，避免把「龍膽石斑」誤配到「石斑」。 */
-function matchCandidate(text, candidates) {
-  const source = String(text || "").trim();
-  const exact = candidates.filter(function (row) {
-    return namesOf(row).some(function (name) { return name === source; });
-  });
-  if (exact.length === 1) return exact[0];
-  if (exact.length > 1) return null;
-
-  const contained = candidates.filter(function (row) {
-    return namesOf(row).some(function (name) { return source.indexOf(name) !== -1; });
-  });
-  return contained.length === 1 ? contained[0] : null;
 }
 
 export async function marketReply(text, user, context, hints) {

@@ -127,3 +127,21 @@ test("名稱查無代碼與代碼格式錯誤有明確錯誤碼", async function
   assert.equal(badCode.status, 400);
   assert.equal(badCode.body.code, "INVALID_SPECIES");
 });
+
+test("官方名稱以「、」並列時，其中一段也能查整合行情", async function () {
+  seedCatalog([raw({ "品種代碼": 2191, "魚貨名稱": "龍尖、青嘴" })]);
+  useRows([raw({
+    "品種代碼": 2191,
+    "魚貨名稱": "龍尖、青嘴",
+    "市場名稱": "高雄",
+    "平均價": 235
+  })]);
+
+  const res = await getQuote("q=" + encodeURIComponent("青嘴") + "&region=高雄市");
+  assert.equal(res.status, 200);
+  assert.equal(res.body.data.found, true);
+  assert.equal(res.body.data.species_code, 2191);
+  assert.equal(res.body.data.official_name, "龍尖、青嘴");
+  assert.equal(res.body.data.price_per_kg, 235);
+  assert.equal(res.body.data.price_per_taijin, 141);
+});

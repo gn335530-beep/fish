@@ -7,7 +7,7 @@ import { setupAiTest, USER_CITY } from "./ai-fixtures.js";
 const CATALOG = [
   { species_code: 2141, official_name: "土魠", aliases: ["土魠魚"] },
   { species_code: 2722, official_name: "黑鯛", aliases: [] },
-  { species_code: 2201, official_name: "石斑魚", aliases: [] }
+  { species_code: 2201, official_name: "石斑魚", aliases: ["石斑"] }
 ];
 
 const PRODUCTS = [

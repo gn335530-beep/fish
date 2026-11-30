@@ -52,7 +52,7 @@
 | `GET` | `/api/deals` | 登入 | 交易紀錄列表 |
 | `POST` | `/api/reviews/submit` | 參與者 | 成交後評價對方 |
 | `GET` | `/api/reviews?user_id=&role=&sort=&rating=&offset=&limit=` | 公開 | 角色別評價、摘要、分布與商品照片 |
-| `GET` | `/api/market/codes` | 公開 | 官方代碼字典；帶 `q` 查名稱／別名／代碼，省略回完整字典 |
+| `GET` | `/api/market/codes` | 公開 | 官方代碼字典；帶 `q` 查官方名稱／衍生查詢名稱／常見別名／代碼，省略回完整字典 |
 | `GET` | `/api/market/quote` | 公開 | 名稱→代碼→價格整合查詢；支援 `q`、`region`、`date`、`include=history`、`days` |
 | `GET` | `/api/market/prices` | 公開 | 代碼查價；每次請求重抓，支援 `code`、`region`、`date`、`include=history`、`days` |
 | `GET` | `/api/market/markets` | 公開 | 市場對照表 |
@@ -62,7 +62,7 @@
 
 ### 官方代碼字典
 
-`GET /api/market/codes` 回傳官方代碼、官方名稱、別名、分類、養殖旗標與最後出現日期。字典在執行時同步最近 30 天官方資料，成功後快取 24 小時；同步失敗時沿用舊字典。查無名稱回 `404 SPECIES_NOT_FOUND`，字典不可用回 `503 CATALOG_UNAVAILABLE`。
+`GET /api/market/codes` 回傳官方代碼、官方名稱、別名、分類、養殖旗標與最後出現日期。字典在執行時同步最近 30 天官方資料，成功後快取 24 小時；同步失敗時沿用舊字典。查詢支援精確官方名稱、官方名稱衍生的查詢名稱（`、` 各段、`/` 替代名、括號別名、去除品質標記的基底名稱）、常見別名與數字代碼，不做部分字串或錯字比對。候選的 `aliases` 會包含衍生查詢名稱與常見別名；候選含 `species_code`，客戶端在官方名稱相同時應顯示代碼供選擇。查無名稱回 `404 SPECIES_NOT_FOUND`，字典不可用回 `503 CATALOG_UNAVAILABLE`。
 
 交易房由 `POST /api/deals/initiate-channel`（商品）或 `POST /api/deals/initiate-room`（個人資訊）開啟，房間唯一鍵是 `buyer_id + seller_id`，只計算現存房間；方向固定，同一釣客的多個商品會進同一筆草稿訂單。由個人資訊開啟且對方沒有商品時，房間沒有任何 `deals`，是純聊天房，購物車不顯示。交易房的系統訊息會計入未讀。助手房每次 `POST /api/conversations/assistant` 都是獨立一間，有自己的 `context` 與草稿；`GET /api/conversations` 的 `deletable` 目前恆為 true。任何房間都能刪；交易房刪除後未成交訂單消失，已成交訂單與評價保留，之後再交易會開新房間。
 

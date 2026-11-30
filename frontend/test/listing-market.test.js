@@ -125,6 +125,24 @@ test("魚種對到多個代碼時先讓使用者選擇，選定後才查行情",
   assert.equal(cardOf(picked).official_name, "龍膽石斑");
 });
 
+test("上架候選官方名稱相同時附代碼，可用代碼選定", async function () {
+  const user = { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" };
+  const started = await service.handleText(null, "我要賣石鱸 2尾 放血冰鎮", user);
+  const asked = await service.handlePhoto(started.context, "/uploads/a.jpg", user);
+  const text = textOf(asked);
+  assert.match(text, /1511/);
+  assert.match(text, /2511/);
+  assert.match(text, /也可直接回覆代碼/);
+  assert.equal(asked.context.draft.species_code, null);
+  assert.equal(cardOf(asked), null);
+
+  const picked = await service.handleText(asked.context, "1511", user);
+  assert.equal(picked.context.draft.fish_species, "石鱸");
+  assert.equal(picked.context.draft.species_code, 1511);
+  assert.equal(cardOf(picked).species_code, 1511);
+  assert.equal(cardOf(picked).official_name, "金龍、石鱸");
+});
+
 test("查無行情時回暫無行情，不編造數字", async function () {
   setMarket({ found: false, reason: "NO_TRADE_DATA" });
   const started = await service.handleText(null, "我要賣花枝 3公斤 2尾 放血冰鎮", { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });

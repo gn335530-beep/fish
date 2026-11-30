@@ -3,9 +3,6 @@
 import { lookupSpecies } from "../../api/market.js";
 import { guessUnknownSpecies } from "./conditions.js";
 
-/* 常見說法沒有列在官方名稱裡時，仍能在句子中辨識出魚種；實際代碼由後端別名表解析。 */
-const COMMON_NAMES = ["土魠魚", "嘉鱲", "赤鯮", "海鱸", "竹筴魚", "石斑", "吳郭魚", "鮭魚"];
-
 let rows = [];
 let loading = null;
 
@@ -35,9 +32,6 @@ export async function ensureCatalog() {
 export function findCatalogName(text) {
   const source = String(text || "");
   let best = "";
-  COMMON_NAMES.forEach(function (name) {
-    if (source.indexOf(name) !== -1 && name.length > best.length) best = name;
-  });
   rows.forEach(function (row) {
     [row.official_name].concat(row.aliases || []).forEach(function (name) {
       if (name && source.indexOf(name) !== -1 && name.length > best.length) best = name;

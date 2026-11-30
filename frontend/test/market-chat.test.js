@@ -125,3 +125,40 @@ test("字典不可用時回明確訊息", async function () {
   assert.match(text, /無法取得官方魚種代碼/);
   assert.doesNotMatch(text, /元／/);
 });
+
+test("候選官方名稱相同時附代碼，可用代碼完成查詢", async function () {
+  setMarket(apiError({
+    code: "AMBIGUOUS_SPECIES",
+    message: "魚種名稱對到多個代碼",
+    candidates: [
+      { species_code: 1511, official_name: "金龍、石鱸" },
+      { species_code: 2511, official_name: "金龍、石鱸" }
+    ]
+  }, 409));
+
+  const asked = await handleText(null, "石鱸多少錢", { city: "高雄市" });
+  const text = textOf(asked);
+  assert.match(text, /1511/);
+  assert.match(text, /2511/);
+  assert.match(text, /也可直接回覆代碼/);
+  assert.equal(asked.context.market_pending.candidates.length, 2);
+
+  setMarket(quote({ species_code: 1511, official_name: "金龍、石鱸" }));
+  const picked = await handleText(asked.context, "1511", { city: "高雄市" });
+  const card = cardOf(picked);
+  assert.equal(card.species_code, 1511);
+  assert.equal(card.official_name, "金龍、石鱸");
+  assert.match(decodeURIComponent(marketCalls().pop()), /code=1511/);
+});
+
+test("常見別名只靠字典 aliases 就能查行情", async function () {
+  setMarket(quote({ species_code: 2191, official_name: "龍尖、青嘴" }));
+  const first = await handleText(null, "青嘴仔現在多少錢", { city: "高雄市" });
+  assert.equal(cardOf(first).species_code, 2191);
+  assert.match(decodeURIComponent(marketCalls().pop()), /q=青嘴仔/);
+
+  setMarket(quote({ species_code: 1161, official_name: "加鱲" }));
+  const second = await handleText(null, "嘉鱲現在多少錢", { city: "高雄市" });
+  assert.equal(cardOf(second).species_code, 1161);
+  assert.match(decodeURIComponent(marketCalls().pop()), /q=嘉鱲/);
+});

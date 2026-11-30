@@ -75,7 +75,7 @@ test("候選包含代碼、官方名稱與養殖旗標", async function () {
   assert.deepEqual(seabass.body.data.candidates[0], {
     species_code: 1073,
     official_name: "七星鱸",
-    aliases: [],
+    aliases: ["海鱸"],
     category: "1",
     is_aquaculture: true,
     last_seen_date: "2026-10-22"

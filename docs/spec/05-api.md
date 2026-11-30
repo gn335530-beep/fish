@@ -313,7 +313,7 @@
 
 ### `GET /api/market/codes`
 
-公開官方新鮮代碼字典。省略 `q` 回完整字典；帶 `q` 可查精確官方名稱、精確別名或純數字代碼。
+公開官方新鮮代碼字典。省略 `q` 回完整字典；帶 `q` 可查精確官方名稱、精確查詢名稱（含官方名稱中以「、」並列的各段、`/` 替代名、括號別名與去除品質標記的基底名稱）、常見別名或純數字代碼。例如官方名稱「龍尖、青嘴」可用「青嘴」查到 2191，「黃臘鰺(紅杉)」可用「紅杉」查到 1181；不做部分字串或錯字比對。
 
 ```jsonc
 { "success": true, "data": { "query": "土魠魚", "candidates": [
@@ -322,9 +322,10 @@
 ] } }
 ```
 
-- 多候選依代碼由小到大排序，不自動選第一個。
+- 多候選依代碼由小到大排序，不自動選第一個。候選的 `official_name` 相同時，客戶端應顯示 `species_code` 供使用者選擇；使用者可直接用代碼查價或選定。
+- 候選的 `aliases` 包含官方名稱衍生的查詢名稱與常見別名；`official_name` 保留官方原始字串，不因查詢名稱而改寫。
 - 查無名稱回 404 `SPECIES_NOT_FOUND`；字典不可用回 503 `CATALOG_UNAVAILABLE`。
-- 同步失敗但已有舊字典時，查詢仍可用。
+- 同步失敗但已有舊字典時，查詢仍可用。衍生查詢名稱在讀取時計算，既有 24 小時快取不需要重新同步。
 
 ## 5. 對話
 
@@ -423,7 +424,7 @@
 - `intent`：`SELL`／`BUY`／`MARKET`／`CANCEL`／`EDIT`／`CHAT`／`WEB`／`PRODUCT_RECOMMEND`／`UNKNOWN`。
 - 平台意圖（`SELL`、`BUY`、`MARKET`、`CANCEL`、`EDIT`）不產生 `reply_text`，前端交由既有規則完成；`CHAT`／`WEB`／`PRODUCT_RECOMMEND` 才寫入文字。
 - 上架草稿進行中（`context.mode === "listing"` 且 `context.draft` 存在）改回 `listing` 契約，取代 `intent`／`slots`：`reply_text`（可為 `null`）、`corrections`（本輪修正告知 `[{ field, original, corrected }]`，`field` 只接受 `fish_species`、`condition`）、`draft_changes`（只接受 `fish_species`、`quantity`、`condition`、`price`、`price_per_taijin`；尾數與售價必須出現在釣客這一則訊息，否則整輪回 `LLM_GUARD_REJECTED`）、`correction_history`（累積修正紀錄，含 `time`）、`protected_names`（釣客要求保留的原始字串）、`condition_proposal`（待同意縮短版，可為 `null`）、`condition_ask_count`（處理方式回問計數，達兩次才接受提議）、`next_action`（`ask`／`show_market_card`／`show_draft_card`／`none`）。行情卡只能在非價格欄位完成後顯示、草稿卡只能在全部欄位完成後顯示，否則降級為 `ask`。模型不能發布、下架、刪除或修改已上架商品；白名單以外的 `draft_changes` 欄位一律丟棄。模型逾時、429、無金鑰、上游或格式錯誤由前端切換基本模式；`LLM_DISABLED` 維持規則模式。
-- listing 魚種以官方代碼字典為唯一權威：原字串精確查詢有候選（含合法別名）時保留原文；只有一個候選才由後端在 `draft_changes.species_code` 帶入官方代碼，商品名稱仍是原文；多候選或查無不帶代碼。魚種錯字修正需同時成立：原字串查無、修正後唯一候選、原值等於草稿、原字串不在 `protected_names`，否則整輪回 `LLM_GUARD_REJECTED`。listing 只提供唯讀 `lookup_species` 工具（精確比對，不做模糊搜尋）；字典未同步時不套用修正。
+- listing 魚種以官方代碼字典為唯一權威：原字串精確查詢有候選（含合法別名）時保留原文；只有一個候選才由後端在 `draft_changes.species_code` 帶入官方代碼，商品名稱仍是原文；多候選或查無不帶代碼。釣客回覆目前候選內的代碼時，後端設定 `species_code` 並保留草稿原有 `fish_species`；模型同輪改寫 `fish_species` 會被丟棄。草稿還沒有 `fish_species` 且釣客只回代碼時，後端用該候選的 `official_name` 建立名稱並設定代碼。代碼不在目前候選內時不改草稿，回覆重新請釣客選擇。`species_code` 只由後端產生，模型不得寫入 `draft_changes`。魚種錯字修正需同時成立：原字串查無、修正後唯一候選、原值等於草稿、原字串不在 `protected_names`，否則整輪回 `LLM_GUARD_REJECTED`。listing 只提供唯讀 `lookup_species` 工具（精確比對，不做模糊搜尋）；字典未同步時不套用修正。
 - listing 處理方式保留原句：`draft_changes.condition` 必須在 20 字內且含文字（不能只有數字或單位），否則整輪回 `LLM_GUARD_REJECTED`；處理方式錯字修正的編輯距離上限 2，超過視為改寫並丟棄。`condition_proposal` 必須是合法的 20 字內版本，且只在 `condition_ask_count` 達兩次後接受、未達兩次時丟棄並降級為回問；套用待同意版本時，值必須等於 `context.condition_proposal` 且釣客這一則訊息是明確同意（例如「好」「套用」），否則丟棄。長度縮短不寫入 `corrections`。
 - 唯讀工具：`get_market_price`（官方行情）、`search_products`（公開商品，最多 5 筆）、`get_local_conditions`（中央氣象署 F-D0047-091 縣市天氣預報，或 Open-Meteo 海域海況＋CWA 潮汐）、`web_search`（Tavily basic search）。每輪最多 2 次工具呼叫；模型不能使用寫入工具。工具結果視為不可信資料，平台數字、天氣、海況與潮汐數字只能來自使用者訊息或後端工具結果。
 - 第一輪依問題類型強制工具：需要縣市的天氣／海況／潮汐／釣魚建議 → `get_local_conditions`；國外地點天氣、一般新聞 → `web_search`；商品推薦／找魚 → `search_products`；平台意圖與一般知識不強制。工具結果回來後恢復自動輸出 JSON。
@@ -697,7 +698,8 @@
 - 縣市平均只納入 `market_locations.verified = true` 的市場；全國平均納入所有已抓到的市場，包含未確認市場。
 - `date` 用 ISO `YYYY-MM-DD`，語意「該日或之前最近交易日」；省略取該魚種最近交易日。
 - 代碼不是數字或缺少代碼 → 400 `INVALID_SPECIES`；字典查無此代碼 → 404 `SPECIES_NOT_FOUND`。
-- 名稱對到多個代碼 → 409 `AMBIGUOUS_SPECIES`，附 `candidates`。
+- `q` 接受官方名稱、衍生查詢名稱與常見別名；規則同 `/api/market/codes`，不做部分字串或錯字比對。
+- 名稱對到多個代碼 → 409 `AMBIGUOUS_SPECIES`，附 `candidates`；候選官方名稱相同時，客戶端應顯示 `species_code` 供選擇，選定後改用 `code` 查價。
 - 查無交易資料 → 200 `found:false, reason:"NO_TRADE_DATA"`。
 - 上游失敗且無快取 → 200 `found:false, reason:"UPSTREAM_UNAVAILABLE"`；有快取就回快取。
 - 行情 API 公開，不需 Token；字典快取與價格查詢是兩個不同快取層。

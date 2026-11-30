@@ -5,7 +5,9 @@ const CATALOG = [
   { species_code: 2166, official_name: "花枝", aliases: [], is_aquaculture: false },
   { species_code: 1073, official_name: "海鱸", aliases: [], is_aquaculture: true },
   { species_code: 2201, official_name: "石斑魚", aliases: [], is_aquaculture: false },
-  { species_code: 2202, official_name: "龍膽石斑", aliases: [], is_aquaculture: false }
+  { species_code: 2202, official_name: "龍膽石斑", aliases: [], is_aquaculture: false },
+  { species_code: 1511, official_name: "金龍、石鱸", aliases: ["金龍", "石鱸"], is_aquaculture: false },
+  { species_code: 2511, official_name: "金龍、石鱸", aliases: ["金龍", "石鱸"], is_aquaculture: false }
 ];
 
 const HISTORY = [];

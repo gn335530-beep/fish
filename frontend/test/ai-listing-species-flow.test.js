@@ -69,6 +69,40 @@ test("套用魚種與官方代碼，商品名稱仍用原文", async function ()
   assert.equal(draft.species_code, 2141);
 });
 
+test("後端只回代碼時，草稿保留釣客原本的魚名", async function () {
+  aiReply = reply({
+    reply_text: "好的，已選 1511。",
+    draft_changes: { species_code: 1511 }
+  });
+  store.update({
+    room: {
+      id: "conv_1",
+      type: "assistant",
+      context: listingContext(Object.assign({}, DRAFT, { fish_species: "石鱸" }))
+    }
+  });
+
+  await flow.submitText("1511");
+
+  const draft = store.state.room.context.draft;
+  assert.equal(draft.fish_species, "石鱸");
+  assert.equal(draft.species_code, 1511);
+});
+
+test("沒有魚名時，後端回傳的代碼與官方名稱都能寫入草稿", async function () {
+  aiReply = reply({
+    reply_text: "好的。",
+    draft_changes: { fish_species: "金龍、石鱸", species_code: 2511 }
+  });
+  store.update({ room: { id: "conv_1", type: "assistant", context: listingContext(DRAFT) } });
+
+  await flow.submitText("2511");
+
+  const draft = store.state.room.context.draft;
+  assert.equal(draft.fish_species, "金龍、石鱸");
+  assert.equal(draft.species_code, 2511);
+});
+
 test("魚種改變時行情快取失效", async function () {
   aiReply = reply({
     reply_text: "好的。",

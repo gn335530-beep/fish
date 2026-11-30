@@ -3,8 +3,26 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-globalThis.window = { HaisenAPI: {} };
+globalThis.window = {
+  HaisenAPI: {
+    request: async function (path) {
+      if (path.indexOf("/api/market/codes") === 0) {
+        return {
+          data: {
+            query: null,
+            candidates: [
+              { species_code: 2201, official_name: "石斑魚", aliases: ["石斑"] }
+            ]
+          }
+        };
+      }
+      throw new Error("unexpected path: " + path);
+    }
+  }
+};
 
+const { loadCatalog } = await import("../assets/js/demo/ai/species-catalog.js");
+await loadCatalog();
 const { extractSlots } = await import("../assets/js/demo/ai/slots.js");
 const { beginEdit } = await import("../assets/js/demo/ai/editing.js");
 const service = await import("../assets/js/demo/ai/service.js");

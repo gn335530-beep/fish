@@ -5,7 +5,11 @@ const CATALOG = [
   { species_code: 1051, official_name: "吳郭魚", aliases: [], is_aquaculture: false },
   { species_code: 1021, official_name: "鮭魚", aliases: [], is_aquaculture: false },
   { species_code: 2201, official_name: "石斑魚", aliases: [], is_aquaculture: false },
-  { species_code: 2202, official_name: "龍膽石斑", aliases: [], is_aquaculture: false }
+  { species_code: 2202, official_name: "龍膽石斑", aliases: [], is_aquaculture: false },
+  { species_code: 1511, official_name: "金龍、石鱸", aliases: ["金龍", "石鱸"], is_aquaculture: false },
+  { species_code: 2511, official_name: "金龍、石鱸", aliases: ["金龍", "石鱸"], is_aquaculture: false },
+  { species_code: 2191, official_name: "龍尖、青嘴", aliases: ["青嘴仔", "龍尖", "青嘴", "龍占"], is_aquaculture: false },
+  { species_code: 1161, official_name: "加鱲", aliases: ["嘉鱲"], is_aquaculture: false }
 ];
 
 let market = null;
