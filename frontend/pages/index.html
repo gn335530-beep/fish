@@ -9,16 +9,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&family=Noto+Serif+TC:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/base.css?v=v8">
-<link rel="stylesheet" href="../assets/css/layout.css?v=v9">
+<link rel="stylesheet" href="../assets/css/layout.css?v=v10">
 <link rel="stylesheet" href="../assets/css/product-card.css?v=v16">
 <link rel="stylesheet" href="../assets/css/product-card-photo.css?v=v13">
 <link rel="stylesheet" href="../assets/css/components.css?v=v9">
-<link rel="stylesheet" href="../assets/css/market.css?v=v8">
+<link rel="stylesheet" href="../assets/css/market.css?v=v9">
 <link rel="stylesheet" href="../assets/css/features.css?v=v8">
 <link rel="stylesheet" href="../assets/css/auth.css?v=v8">
 <link rel="stylesheet" href="../assets/css/deal-bot.css?v=v9">
 <link rel="stylesheet" href="../assets/css/deal-views.css?v=v9">
-<link rel="stylesheet" href="../assets/css/deal-cards.css?v=v10">
+<link rel="stylesheet" href="../assets/css/deal-cards.css?v=v11">
 <link rel="stylesheet" href="../assets/css/recommendation-card.css?v=v3">
 <link rel="stylesheet" href="../assets/css/market-card.css?v=v17">
 <link rel="stylesheet" href="../assets/css/market-card-chart.css?v=v10">
@@ -29,40 +29,42 @@
 <link rel="stylesheet" href="../assets/css/deal-room-header.css?v=v10">
 <link rel="stylesheet" href="../assets/css/chat-frame.css?v=v3">
 <link rel="stylesheet" href="../assets/css/chat-frame-content.css?v=v1">
-<link rel="stylesheet" href="../assets/css/chat-bubbles.css?v=v5">
+<link rel="stylesheet" href="../assets/css/chat-bubbles.css?v=v6">
 <link rel="stylesheet" href="../assets/css/deal-room-layout.css?v=v3">
 <link rel="stylesheet" href="../assets/css/deal-room-sheets.css?v=v2">
 <link rel="stylesheet" href="../assets/css/account.css?v=v9">
 <link rel="stylesheet" href="../assets/css/navigation.css?v=v8">
 <link rel="stylesheet" href="../assets/css/profile.css?v=v8">
 <link rel="stylesheet" href="../assets/css/grid.css?v=v8">
-<link rel="stylesheet" href="../assets/css/responsive.css?v=v8">
-<link rel="stylesheet" href="../assets/css/reviews.css?v=v8">
-<link rel="stylesheet" href="../assets/css/home-assistant.css?v=v8">
+<link rel="stylesheet" href="../assets/css/responsive.css?v=v9">
+<link rel="stylesheet" href="../assets/css/home-assistant.css?v=v9">
 </head>
 <body>
 <!-- 共用頁殼：導覽列 -->
 <div id="site-header" data-page="index" data-search="off"></div>
 <script src="../assets/js/app/00-shell.js?v=v8"></script>
-<!-- ============ Hero ============ -->
-<section class="hero">
-  <div class="hero__bg" style="background-image:url('../assets/images/hero-dawn.jpg?v=v8')"></div>
-  <div class="hero__scrim"></div>
-  <div class="wrap">
-    <div class="hero__inner">
-      <div class="hero__ket"><i></i>個人釣客直送</div>
-      <h1>今天釣到什麼<br>就賣什麼</h1>
-      <p class="lead">一支釣是一個讓個人釣客上網販售當日漁獲的平台。釣客清晨出海、當日回港，把親手釣到的魚直接上架；買家則能買到當日新鮮、數量有限、產地與捕獲時間都透明的漁獲。</p>
-      <div class="hero__cta">
-        <a href="products.html" class="btn btn--primary">我要買魚</a>
-        <a href="#" class="btn btn--ghost" data-open-assistant>我要賣魚</a>
-      </div>
-      <div class="hero__sign">
-        <div><b>當日現釣</b>釣獲當日上架、售完為止</div>
-        <div><b>產地透明</b>標示地區、處理方式與價格</div>
-        <div><b>新鮮直達</b>與釣客約定時間地點保證新鮮</div>
+<!-- ============ AI 上架小幫手 ============ -->
+<section class="section ha" id="assistant">
+  <div class="wrap ha__grid">
+    <div class="ha__intro">
+      <h1>AI 上架小幫手</h1>
+      <p class="ha__lead">說清楚魚種、尾數、處理與售價，就能上架；其他問題，直接問 AI。</p>
+      <div class="ha-tabs" role="tablist" aria-label="AI 上架小幫手功能">
+        <button type="button" role="tab" id="ha-tab-listing" aria-controls="ha-panel" aria-selected="true" tabindex="0" data-mode="listing"><b>上架工具</b><span>說魚種、尾數、處理與售價</span></button>
+        <button type="button" role="tab" id="ha-tab-find" aria-controls="ha-panel" aria-selected="false" tabindex="-1" data-mode="find"><b>找魚</b><span>說縣市、魚種或預算</span></button>
+        <button type="button" role="tab" id="ha-tab-market" aria-controls="ha-panel" aria-selected="false" tabindex="-1" data-mode="market"><b>問行情</b><span>官方平均價、日期與來源</span></button>
+        <button type="button" role="tab" id="ha-tab-weather" aria-controls="ha-panel" aria-selected="false" tabindex="-1" data-mode="weather"><b>問天氣</b><span>天氣、海況、潮汐與釣魚建議</span></button>
       </div>
     </div>
+    <figure class="ha-chat" data-ui id="ha-panel" role="tabpanel" aria-labelledby="ha-tab-listing">
+      <div class="ha-chat__head">
+        <span class="ha-chat__avatar" aria-hidden="true">魚</span>
+        <div class="ha-chat__title"><b>AI 上架小幫手</b><span id="ha-status">上架工具</span></div>
+        <span class="ha-chat__tag">範例</span>
+      </div>
+      <div class="ha-chat__body" id="ha-body"></div>
+      <button type="button" class="ha-chat__cta" id="ha-cta">用這個問題開始 <span aria-hidden="true">→</span></button>
+    </figure>
   </div>
 </section>
 <!-- ============ 今日漁獲 ============ -->
@@ -79,78 +81,6 @@
     <div class="grid grid--4 catch-grid" id="today-catch"><p class="state-msg">載入漁獲中…</p></div>
   </div>
 </section>
-<!-- ============ 助手 ============ -->
-<section class="section ha" id="assistant">
-  <div class="wrap ha__grid">
-    <div class="ha__intro">
-      <h2>助手幫你找魚，<br>也幫你上架。</h2>
-      <p>不用填表，也不用自己比價。問一句，助手從今天上架裡找，或把你要賣的魚整理成商品。</p>
-      <div class="ha-tabs" role="tablist" aria-label="助手功能">
-        <button type="button" role="tab" id="ha-tab-find" aria-controls="ha-panel" aria-selected="true" data-mode="find"><b>找魚</b><span>說縣市、魚種或預算</span></button>
-        <button type="button" role="tab" id="ha-tab-list" aria-controls="ha-panel" aria-selected="false" data-mode="list"><b>上架</b><span>說魚種、尾數、處理與售價</span></button>
-        <button type="button" role="tab" id="ha-tab-market" aria-controls="ha-panel" aria-selected="false" data-mode="market"><b>問行情</b><span>官方平均價、日期與來源</span></button>
-      </div>
-    </div>
-    <figure class="ha-chat" data-ui id="ha-panel" role="tabpanel" aria-labelledby="ha-tab-find">
-      <div class="ha-chat__head">
-        <span class="ha-chat__avatar" aria-hidden="true">魚</span>
-        <div class="ha-chat__title"><b>一支釣小幫手</b><span id="ha-status">找魚</span></div>
-        <span class="ha-chat__tag">範例</span>
-      </div>
-      <div class="ha-chat__body" id="ha-body"></div>
-      <button type="button" class="ha-chat__cta" id="ha-cta">用這個問題開始 <span aria-hidden="true">→</span></button>
-    </figure>
-  </div>
-</section>
-<!-- ============ 平台怎麼運作 ============ -->
-<section class="section">
-  <div class="wrap">
-    <div class="section-head center">
-      <span class="eyebrow">How It Works</span>
-      <h2>從釣客的冰箱，到你的餐桌</h2>
-      <p class="lead" style="margin:14px auto 0">沒有盤商、沒有中盤，只有釣客與你。</p>
-    </div>
-    <div class="timeline">
-      <div class="tl__item"><span class="tl__dot">STEP 01</span><div class="tl__time">釣客出海捕撈</div><p>依當日情況，釣到什麼不一定</p></div>
-      <div class="tl__item"><span class="tl__dot">STEP 02</span><div class="tl__time">回港上架</div><h3>在助手房對話上架</h3><p>說清楚魚種、尾數與售價</p></div>
-      <div class="tl__item"><span class="tl__dot">STEP 03</span><div class="tl__time">買家選購</div><h3>尋找商品</h3><p>與釣客確認魚況後洽談</p></div>
-      <div class="tl__item"><span class="tl__dot">STEP 04</span><div class="tl__time">與釣客聊聊</div><h3>確認面交位置</h3><p>出發前往面交地點</p></div>
-      <div class="tl__item"><span class="tl__dot">STEP 05</span><div class="tl__time">交易完成</div><h3>留下你的寶貴評論</h3><p>期待下次回購</p></div>
-    </div>
-  </div>
-</section>
-<!-- ============ 評價 ============ -->
-<section class="section" style="background:var(--surface)">
-  <div class="wrap">
-    <div class="section-head section-head--split">
-      <div>
-        <span class="eyebrow">After The Deal</span>
-        <h2>成交後，雙方留下評價</h2>
-        <p class="lead" style="margin-top:14px">一筆訂單，買家與釣客各評一次。星等、標籤與評語都會公開，讓下一個人更好決定。</p>
-      </div>
-      <a href="products.html" class="btn btn--quiet">看今天的漁獲</a>
-    </div>
-    <div class="review-demo">
-      <article class="review-demo__card" data-ui>
-        <span class="review-demo__who">買家給釣客 · 範例</span>
-        <div class="review-demo__stars" aria-label="5 顆星">★★★★★</div>
-        <p>面交準時，魚貨新鮮，處理方式也寫得很清楚。</p>
-        <div class="review-demo__tags"><span>準時守約</span><span>魚貨新鮮</span><span>溝通良好</span></div>
-      </article>
-      <article class="review-demo__card" data-ui>
-        <span class="review-demo__who">釣客給買家 · 範例</span>
-        <div class="review-demo__stars" aria-label="5 顆星">★★★★★</div>
-        <p>準時到面交地點，溝通清楚，交易順利。</p>
-        <div class="review-demo__tags"><span>準時守約</span><span>溝通良好</span></div>
-      </article>
-      <ul class="review-demo__rules">
-        <li><b>一筆訂單，各評一次</b><span>成交後才能評，評價會公開。</span></li>
-        <li><b>星等、標籤、評語</b><span>最多選 3 個標籤，評語最多 100 字。</span></li>
-        <li><b>買家與釣客互相評</b><span>看得到對方怎麼說，也留下自己的紀錄。</span></li>
-      </ul>
-    </div>
-  </div>
-</section>
 <div id="site-footer"></div>
 <script src="../assets/js/config.js?v=v8"></script>
 <script src="../assets/js/api/client.js?v=v10"></script>
@@ -161,7 +91,7 @@
 <script src="../assets/js/shared/regions-data.js?v=v8"></script>
 <script src="../assets/js/app/04-regions.js?v=v8"></script>
 <script src="../assets/js/app/05-product-view.js?v=v14"></script>
-<script type="module" src="../assets/js/demo/main.js?v=v21"></script>
+<script type="module" src="../assets/js/demo/main.js?v=v22"></script>
 <script src="../assets/js/app/06-drawer.js?v=v10"></script>
 <script src="../assets/js/app/07-drawer-panels.js?v=v9"></script>
 <script src="../assets/js/app/08-api-init.js?v=v8"></script>
@@ -170,7 +100,7 @@
 <script src="../assets/js/app/10-trade-history.js?v=v9"></script>
 <script src="../assets/js/app/11-listing-history.js?v=v4"></script>
 <script src="../assets/js/app/12-listing-actions.js?v=v2"></script>
-<script src="../assets/js/pages/home-assistant.js?v=v8"></script>
+<script type="module" src="../assets/js/pages/home-assistant.js?v=v9"></script>
 <script src="../assets/js/pages/index.js?v=v8"></script>
 </body>
 </html>

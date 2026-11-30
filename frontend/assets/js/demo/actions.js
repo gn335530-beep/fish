@@ -3,7 +3,9 @@
 import { state, update } from "./store.js";
 import * as api from "./api.js";
 import { refreshRooms } from "./poll.js";
-import { openRoom, viewOf, createAssistantRoom, deleteConversation } from "./rooms.js";
+import {
+  openRoom, viewOf, createAssistantRoom, deleteConversation, latestAssistant
+} from "./rooms.js";
 import { initDealActions, handleDealAction } from "./deal-actions.js";
 import { initDealReplies } from "./deal-replies.js";
 import { initDealReviews } from "./deal-reviews.js";
@@ -54,6 +56,27 @@ export async function startProfileRoom(sellerId) {
     update({ view: viewOf(room) });
     panel.open();
     render();
+  } catch (error) {
+    notify(error);
+  }
+}
+
+/* 首頁 CTA：切到最近的助手房（沒有就建立），開啟面板並帶入範例問題。 */
+export async function openAssistantWithPrompt(prompt) {
+  if (!api.isLoggedIn()) {
+    panel.open();
+    render();
+    return;
+  }
+  try {
+    if (!state.user) update({ user: await api.fetchMe() });
+    await refreshRooms();
+    const room = latestAssistant(state.conversations);
+    if (room) await openRoom(room);
+    else await createAssistantRoom();
+    panel.open();
+    render();
+    panel.setInput(prompt);
   } catch (error) {
     notify(error);
   }

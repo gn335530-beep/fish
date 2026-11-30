@@ -1,5 +1,6 @@
 /* 面板外殼：組合標題列、內文區與頁尾，加上檔案選擇與開啟按鈕。 */
 
+import { ASSISTANT_TITLE } from "./assistant-title.js";
 import { headerHtml } from "./panel-header.js";
 import { footerHtml } from "./panel-footer.js";
 
@@ -11,7 +12,7 @@ const OVERLAYS = "" +
   '</button>';
 
 export function shellHtml() {
-  return '<section class="fm-panel" id="fm-panel" hidden aria-label="AI 聊天小幫手">' +
+  return '<section class="fm-panel" id="fm-panel" hidden aria-label="' + ASSISTANT_TITLE + '">' +
     headerHtml() +
     '  <div class="fm-panel__body" id="fm-body" aria-live="polite"></div>' +
     footerHtml() +

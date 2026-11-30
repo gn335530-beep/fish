@@ -1,5 +1,7 @@
 /* 面板標題列：標題、動態副標與視窗按鈕。 */
 
+import { ASSISTANT_TITLE } from "./assistant-title.js";
+
 const ICONS = {
   inbox: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   minimize: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
@@ -10,7 +12,7 @@ export function headerHtml() {
   return '  <header class="fm-panel__head">' +
     '    <span class="fm-panel__avatar" aria-hidden="true">魚</span>' +
     '    <div class="fm-panel__title">' +
-    '      <div class="fm-panel__who"><b id="fm-title">AI 聊天小幫手</b>' +
+    '      <div class="fm-panel__who"><b id="fm-title">' + ASSISTANT_TITLE + '</b>' +
     '<div class="fm-panel__sub" id="fm-sub" hidden></div></div>' +
     '      <div class="fm-panel__aside" id="fm-aside" hidden></div>' +
     '    </div>' +

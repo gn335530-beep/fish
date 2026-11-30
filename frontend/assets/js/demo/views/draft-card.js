@@ -10,7 +10,10 @@ export function renderDraftCard(card, publishing) {
     ? ""
     : '<button type="button" data-action="edit-draft"' + disabled + '>修改草稿</button>';
   return '<div class="fm-card fm-card--draft"' + busy + '>' +
+    '<div class="fm-draft__head">' +
     '<b>上架草稿</b>' +
+    '<span class="fm-draft__status">尚未上架</span>' +
+    '</div>' +
     '<dl>' +
     definitionRow("魚種", draft.fish_species) +
     definitionRow("尾數", draft.quantity + " 尾") +

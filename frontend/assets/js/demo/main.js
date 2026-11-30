@@ -7,11 +7,14 @@ import { renderAssistant, renderLogin } from "./views/assistant.js";
 import { renderDealRoom } from "./views/deal.js";
 import { dealRoomHeader, peerForHeader } from "./views/deal-room-header.js";
 import { renderInbox } from "./views/inbox.js";
+import { ASSISTANT_TITLE } from "./views/assistant-title.js";
 import { escapeHtml } from "./views/html.js";
-import { startPolling, pollNow } from "./poll.js";
+import { startPolling, pollNow, refreshRooms } from "./poll.js";
 import { initFlow, ensureRoom, submitText, submitPhoto } from "./flow.js";
 import { initListingActions } from "./listing-actions.js";
-import { initActions, handleAction, startDeal, startProfileRoom } from "./actions.js";
+import {
+  initActions, handleAction, startDeal, startProfileRoom, openAssistantWithPrompt
+} from "./actions.js";
 import { handleFieldInput, handleAddonSelect } from "./deal-actions.js";
 import { setDealItemQuantity } from "./deal-cart-actions.js";
 import { handleCancelNote } from "./deal-cancel-actions.js";
@@ -83,7 +86,7 @@ function render() {
 
   const header = state.view === "deal" && state.room && state.room.type === "deal"
     ? dealRoomHeader(peerForHeader(state.deal, state.room))
-    : { title: "AI 聊天小幫手", sub: "" };
+    : { title: ASSISTANT_TITLE, sub: "" };
   panel.setHeader(header.title, header.sub, header.aside, header.titleHtml);
   panel.setBadge(state.user ? totalUnread() : 0);
   panel.setFooter(state.view !== "inbox" && !!state.user && !!state.room);
@@ -170,6 +173,7 @@ if (window.console && console.info) {
 
 window.FishMatchBot = {
   open: function () { panel.open(); },
+  openWithPrompt: openAssistantWithPrompt,
   close: function () { panel.close(); },
   toggle: function () { panel.toggle(); },
   refresh: function () { return pollNow(); },

@@ -15,6 +15,6 @@ test("seed 買家登入後可開啟助手面板", async function ({ page }) {
 
   await page.locator("#fm-toggle").click();
   await expect(page.locator("#fm-panel")).toBeVisible();
-  await expect(page.locator("#fm-title")).toHaveText("AI 聊天小幫手");
+  await expect(page.locator("#fm-title")).toHaveText("AI 上架小幫手");
   await expect(page.locator("#fm-body")).not.toContainText("登入後就能用對話買魚、賣魚。");
 });

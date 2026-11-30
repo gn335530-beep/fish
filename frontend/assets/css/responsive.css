@@ -13,7 +13,6 @@
   .layout > *{grid-column:1 / -1}
   .filters{position:static}
   .pd{grid-template-columns:1fr;gap:48px}
-  .timeline{grid-template-columns:repeat(2,1fr)}
   .footer__grid{grid-template-columns:1fr 1fr}
   .nav__links{gap:22px}
 }
@@ -29,11 +28,6 @@
   .grid--4,.grid--3,.grid--2{grid-template-columns:1fr}
   .grid{gap:1px}
   .field-row{grid-template-columns:1fr;gap:0}
-  .hero{min-height:auto}
-  .hero__inner{padding:72px 0 52px}
-  .hero__sign{gap:26px}
-  .timeline{grid-template-columns:1fr}
-  .tl__item{padding:22px 0 0 0}
   .spec{grid-template-columns:1fr}
   .spec div:nth-child(odd){padding-bottom:0;border-bottom:none;padding-right:0}
   .spec div:nth-child(even){padding-top:4px}

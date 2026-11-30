@@ -31,12 +31,15 @@ function context(overrides) {
   }, overrides || {});
 }
 
-test("草稿卡只留三個動作，沒有總重與自動計算", function () {
+test("草稿卡有標題列、尚未上架狀態與三個動作，沒有總重與自動計算", function () {
   const html = renderCard({ type: "draft", draft: draft({ price_auto: true }) }, "msg_1");
-  assert.match(html, /上架草稿/);
-  assert.match(html, /確認上架/);
-  assert.match(html, /修改草稿/);
-  assert.match(html, /取消上架/);
+  assert.match(html, /class="fm-card fm-card--draft"/);
+  assert.match(html, /class="fm-draft__head"/);
+  assert.match(html, />上架草稿</);
+  assert.match(html, /尚未上架/);
+  assert.match(html, /class="fm-card__primary"[^>]*data-action="publish"/);
+  assert.match(html, /data-action="edit-draft"/);
+  assert.match(html, /data-action="cancel-listing"/);
   assert.doesNotMatch(html, /確認發布/);
   assert.doesNotMatch(html, /重新填寫/);
   assert.doesNotMatch(html, /總重|kg/);

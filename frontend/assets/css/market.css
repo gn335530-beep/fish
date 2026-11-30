@@ -30,15 +30,3 @@
   color:var(--muted);font-size:.9rem;line-height:1.9;
 }
 .state-msg--error{color:var(--coral)}
-
-/* ---------- 當日流程時間軸 ---------- */
-.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:1px solid var(--rule)}
-.tl__item{padding:34px 22px 0 0;position:relative}
-.tl__dot{
-  font-family:var(--font-mono);font-size:.72rem;color:var(--muted-2);
-  display:block;margin-bottom:16px;letter-spacing:.08em;
-}
-.tl__time{font-family:var(--font-display);font-weight:600;color:var(--ink);font-size:1rem;letter-spacing:.04em}
-.tl__item h3{font-size:.94rem;margin:5px 0 8px;font-family:var(--font-display)}
-.tl__item p{font-size:.79rem;color:var(--muted);line-height:1.85}
-.tl__item::before{content:"";position:absolute;top:-1px;left:0;width:26px;height:1px;background:var(--ink)}

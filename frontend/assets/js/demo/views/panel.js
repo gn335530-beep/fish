@@ -49,6 +49,10 @@ api = {
     refs.badge.hidden = value <= 0;
     refs.badge.textContent = value > 99 ? "99+" : String(value);
   },
+  setInput: function (value) {
+    refs.input.value = value == null ? "" : String(value);
+    refs.input.focus();
+  },
   scrollToEnd: function (force) {
     const body = refs.body;
     const nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 80;

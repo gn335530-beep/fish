@@ -13,24 +13,118 @@
 .fm-card--plain { padding: 10px; font-size: .78rem; }
 .fm-card__thumb { width: 100%; max-height: 140px; object-fit: cover; }
 
-.fm-card--draft { padding: 12px; }
-.fm-card--draft > b { font-size: .82rem; }
+/* 草稿卡：白底、16px 圓角、細邊框與柔和陰影，和商品卡、行情卡同一套語言。 */
+.fm-card--draft {
+  --draft-btn: #3561C0;
+  --draft-btn-hover: #2B4FA3;
+  width: 329px;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 14px;
+  gap: 10px;
+  border: 1px solid var(--rule-2);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .1);
+}
+
+.fm-draft__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fm-draft__head > b {
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.fm-draft__status {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--muted);
+  font-size: .66rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
 
 .fm-card--draft dl {
   display: grid;
-  gap: 4px;
+  gap: 0;
   margin: 0;
-  font-size: .74rem;
+  font-size: .76rem;
 }
 
 .fm-card--draft dl div {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--rule-2);
+}
+
+.fm-card--draft dl div:first-child {
+  border-top: 0;
 }
 
 .fm-card--draft dt { color: var(--muted); }
-.fm-card--draft dd { margin: 0; color: var(--ink); }
+
+.fm-card--draft dd {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.fm-card--draft .fm-card__thumb {
+  border-radius: 10px;
+}
+
+.fm-card--draft .fm-card__acts {
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.fm-card--draft .fm-card__acts button {
+  flex: 1;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font-size: .72rem;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.fm-card--draft .fm-card__acts button:hover {
+  background: var(--rule-2);
+  color: var(--ink);
+}
+
+.fm-card--draft .fm-card__acts button:disabled:hover {
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+
+.fm-card--draft .fm-card__acts .fm-card__primary {
+  border-color: var(--draft-btn) !important;
+  background: var(--draft-btn) !important;
+  color: #fff !important;
+}
+
+.fm-card--draft .fm-card__acts .fm-card__primary:hover {
+  border-color: var(--draft-btn-hover) !important;
+  background: var(--draft-btn-hover) !important;
+  color: #fff !important;
+}
 
 .fm-card__acts { display: flex; gap: 6px; }
 

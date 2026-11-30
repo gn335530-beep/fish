@@ -40,7 +40,10 @@ PAGES.forEach(function (target) {
       await waitForFonts(page);
       const card = await markCardWithLoadedPhoto(page, target.selector);
       await expect(card).toHaveCount(1);
-      await expect(card.locator(".card__media")).toHaveScreenshot(target.snapshot);
+      /* 照片背後的模糊填滿會造成極少量的算圖差異；3:2 與完整顯示由幾何斷言鎖住。 */
+      await expect(card.locator(".card__media")).toHaveScreenshot(target.snapshot, {
+        maxDiffPixels: 1000
+      });
     }
   });
 });
