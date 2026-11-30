@@ -77,10 +77,13 @@ function audit(listing, ctx, userText) {
     .concat(updatedClaimIssues(listing));
 }
 
-/* 守門驗證失敗（LLM_GUARD_REJECTED）的具體原因轉成一致格式。 */
+/* 守門驗證失敗（LLM_GUARD_REJECTED）的具體原因轉成一致格式，附通用行動要求。 */
 function issueFromError(error) {
   if (!error || error.code !== "LLM_GUARD_REJECTED") return [];
-  return [{ fact: error.message || "輸出未通過平台驗證", action: null }];
+  return [{
+    fact: error.message || "輸出未通過平台驗證",
+    action: "請依上述事實修正並重新輸出，不要編造數字或改寫不允許的欄位"
+  }];
 }
 
 /* 組回饋文字：事實＋行動（第 2 檔）。 */

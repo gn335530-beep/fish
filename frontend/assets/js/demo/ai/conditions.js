@@ -11,8 +11,8 @@ const CONDITION_WORDS = [
 export const MAX_CONDITION = 10;
 const CONDITION_UNITS = /(公斤|kg|KG|Kg|台斤|斤|尾|條|隻|份|元|塊)/g;
 
-/* 處理方式必須有文字；只有數字與單位不算。 */
-export function hasConditionText(value) {
+/* 處理方式必須有文字；只有數字與單位不算（內部使用，validCondition 對外）。 */
+function hasConditionText(value) {
   return /[A-Za-z\u4e00-\u9fff]/.test(String(value || "").replace(CONDITION_UNITS, ""));
 }
 
