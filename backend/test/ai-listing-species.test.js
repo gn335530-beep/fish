@@ -10,7 +10,9 @@ const ROWS = [
   raw({ "品種代碼": 2141, "魚貨名稱": "土魠" }),
   raw({ "品種代碼": 2201, "魚貨名稱": "石斑魚" }),
   raw({ "品種代碼": 2202, "魚貨名稱": "龍膽石斑" }),
-  raw({ "品種代碼": 2101, "魚貨名稱": "鬼頭刀" })
+  raw({ "品種代碼": 2101, "魚貨名稱": "鬼頭刀" }),
+  raw({ "品種代碼": 1011, "魚貨名稱": "吳郭魚" }),
+  raw({ "品種代碼": 1012, "魚貨名稱": "尼羅紅魚" })
 ];
 
 function draft(overrides) {
@@ -53,6 +55,19 @@ test("合法別名保留原文，草稿帶入官方代碼", async function () {
   const changes = result.body.data.listing.draft_changes;
   assert.equal(changes.fish_species, "土魠魚");
   assert.equal(changes.species_code, 2141);
+});
+
+test("吳郭魚精確官方名稱只帶入 1011，不因尼羅紅魚別名變成候選", async function () {
+  const room = await h.createRoom();
+  const message = await h.sendUser(room.id, "吳郭魚");
+  h.useJson({
+    reply_text: "好的。",
+    draft_changes: { fish_species: "吳郭魚" },
+    next_action: "ask"
+  });
+
+  const result = await h.reply(room.id, message.id, undefined, listingContext(draft()));
+  assert.equal(result.body.data.listing.draft_changes.species_code, 1011);
 });
 
 test("多候選時不自動帶入代碼", async function () {

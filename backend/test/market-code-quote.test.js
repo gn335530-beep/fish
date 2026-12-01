@@ -72,6 +72,24 @@ test("整合查詢遇到多候選時回 AMBIGUOUS_SPECIES 與候選清單", asyn
   }), [2201, 2202]);
 });
 
+test("吳郭魚精確官方名稱直接查 1011，不再回多候選", async function () {
+  seedCatalog([
+    raw({ "品種代碼": 1011, "魚貨名稱": "吳郭魚" }),
+    raw({ "品種代碼": 1012, "魚貨名稱": "尼羅紅魚" })
+  ]);
+  useRows([raw({
+    "品種代碼": 1011,
+    "魚貨名稱": "吳郭魚",
+    "市場名稱": "高雄",
+    "平均價": 100,
+    "交易量": 10
+  })]);
+  const res = await getQuote("q=" + encodeURIComponent("吳郭魚") + "&region=高雄市");
+  assert.equal(res.status, 200);
+  assert.equal(res.body.data.species_code, 1011);
+  assert.equal(res.body.data.official_name, "吳郭魚");
+});
+
 test("有代碼但當日無交易時回 NO_TRADE_DATA 且不帶價格", async function () {
   seedTuotuo();
   useRows([]);

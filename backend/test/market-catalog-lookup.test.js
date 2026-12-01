@@ -48,6 +48,26 @@ test("吳郭魚與鮭魚等官方名稱也能查到候選", async function () {
   assert.equal((await getCodes("鮭魚")).body.data.candidates[0].species_code, 1021);
 });
 
+test("精確官方名稱優先，不併入其他魚種的常見別名", async function () {
+  seedCatalog([
+    raw({ "品種代碼": 1011, "魚貨名稱": "吳郭魚" }),
+    raw({ "品種代碼": 1012, "魚貨名稱": "尼羅紅魚" })
+  ]);
+  assert.deepEqual((await getCodes("吳郭魚")).body.data.candidates.map(function (row) {
+    return row.species_code;
+  }), [1011]);
+  assert.deepEqual((await getCodes("尼羅紅魚")).body.data.candidates.map(function (row) {
+    return row.species_code;
+  }), [1012]);
+});
+
+test("沒有精確官方名稱時，常見別名仍可 fallback", async function () {
+  seedCatalog([raw({ "品種代碼": 1012, "魚貨名稱": "尼羅紅魚" })]);
+  assert.deepEqual((await getCodes("吳郭魚")).body.data.candidates.map(function (row) {
+    return row.species_code;
+  }), [1012]);
+});
+
 test("石斑這類名稱回傳多個候選，順序固定且不自動選第一個", async function () {
   seed();
   const res = await getCodes("石斑");

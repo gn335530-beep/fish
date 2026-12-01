@@ -1,15 +1,21 @@
-/* 官方代碼字典查詢：精確官方名稱、衍生查詢名稱、常見別名或純數字代碼；不做模糊比對。 */
+/* 官方代碼字典查詢：官方名稱與衍生查詢名稱優先，其次常見別名或純數字代碼；不做模糊比對。 */
 
 const catalogStore = require("./catalog-store");
-const { aliasesOf } = require("./catalog-names");
+const { searchNames } = require("./catalog-names");
 const commonAliases = require("./catalog-common-aliases");
 
 function allAliases(row) {
-  const names = aliasesOf(row);
-  commonAliases.aliasesFor(row && row.official_name).forEach(function (name) {
+  const official = String((row && row.official_name) || "").trim();
+  const names = searchNames(row).filter(function (name) { return name !== official; });
+  commonAliases.aliasesFor(official).forEach(function (name) {
     if (names.indexOf(name) === -1) names.push(name);
   });
   return names;
+}
+
+/* 官方名稱與它衍生出的查詢名稱；不含常見別名。 */
+function matchesOfficial(row, text) {
+  return searchNames(row).indexOf(text) !== -1;
 }
 
 function allNames(row) {
@@ -47,6 +53,10 @@ function lookup(query) {
       }).map(candidate)
     };
   }
+
+  /* 官方名稱與其衍生名稱優先；常見別名只在沒有官方名稱命中時才使用。 */
+  const official = rows.filter(function (row) { return matchesOfficial(row, text); });
+  if (official.length > 0) return { candidates: official.map(candidate) };
 
   const wanted = new Set([text].concat(commonAliases.targetsOf(text)));
   return {

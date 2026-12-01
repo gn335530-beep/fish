@@ -144,7 +144,8 @@ test("常見別名表的現行名稱也能查到", async function () {
   assert.deepEqual(await codesOf("加鱲"), [1161, 2011]);
   assert.deepEqual(await codesOf("竹筴魚"), [2074]);
   assert.deepEqual(await codesOf("巴闌"), [2074]);
-  assert.deepEqual(await codesOf("吳郭魚"), [1011, 1012]);
+  assert.deepEqual(await codesOf("吳郭魚"), [1011]);
+  assert.deepEqual(await codesOf("尼羅紅魚"), [1012]);
 });
 
 test("「其他」開頭的名稱不拆段，完整名稱仍可查", async function () {
