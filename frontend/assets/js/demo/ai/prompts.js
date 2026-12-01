@@ -10,6 +10,8 @@ export const QUESTIONS = {
   price: "請問整批要賣多少錢？（也可以一併說每台斤價格）"
 };
 
+export const DRAFT_CONFIRM = "資料都齊了，請確認內容後按「確認上架」。";
+
 /* 使用者答非所問時只差在語氣，其餘沿用一般提問。 */
 export const ASK_AGAIN = Object.assign({}, QUESTIONS, {
   quantity: "請問總共幾尾？",

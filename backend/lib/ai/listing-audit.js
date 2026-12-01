@@ -2,7 +2,7 @@
    檢查是通用規則、可擴充；守門驗證失敗的具體原因由 issueFromError 轉成相同格式。 */
 
 const { validCondition } = require("../condition-rules");
-const { effectiveDraft } = require("./listing-draft");
+const { effectiveDraft, hasValue } = require("./listing-draft");
 
 const FIELD_HINTS = [
   { field: "fish_species", label: "魚種", re: /魚種|什麼魚|哪種魚/ },
@@ -16,8 +16,11 @@ const MISSING_RE = /還差|還缺|缺少|尚未|還沒/;
 const UPDATED_RE = /已更新|已改|改成|改為|已填|已設定|已記錄/;
 const TOO_LONG_RE = /太長|過長|有點長|縮短/;
 
-function hasValue(value) {
-  return value !== undefined && value !== null && value !== "";
+/* 矛盾判斷以句子為單位：同一個句子同時出現宣稱與欄位才算，避免追問句被誤判。 */
+function sentencesOf(text) {
+  return String(text || "").split(/[。！？!?\n]+/).map(function (sentence) {
+    return sentence.trim();
+  }).filter(Boolean);
 }
 
 function candidateOf(listing, userText) {
@@ -42,10 +45,12 @@ function lengthClaimIssues(listing, userText) {
 function missingClaimIssues(listing, ctx) {
   const draft = (ctx && ctx.draft) || {};
   const effective = effectiveDraft(draft, (listing && listing.draft_changes) || {});
-  const reply = String((listing && listing.reply_text) || "");
-  if (!MISSING_RE.test(reply)) return [];
+  const claims = sentencesOf(listing && listing.reply_text).filter(function (sentence) {
+    return MISSING_RE.test(sentence);
+  });
   return FIELD_HINTS.filter(function (hint) {
-    return hint.re.test(reply) && hasValue(effective[hint.field]);
+    return claims.some(function (sentence) { return hint.re.test(sentence); }) &&
+      hasValue(effective[hint.field]);
   }).map(function (hint) {
     return {
       fact: "草稿已有" + hint.label + "，回覆卻說還缺",
@@ -57,10 +62,12 @@ function missingClaimIssues(listing, ctx) {
 /* 回覆說「已更新 X」，但 draft_changes 沒有 X。 */
 function updatedClaimIssues(listing) {
   const applied = (listing && listing.draft_changes) || {};
-  const reply = String((listing && listing.reply_text) || "");
-  if (!UPDATED_RE.test(reply)) return [];
+  const claims = sentencesOf(listing && listing.reply_text).filter(function (sentence) {
+    return UPDATED_RE.test(sentence);
+  });
   return FIELD_HINTS.filter(function (hint) {
-    return hint.re.test(reply) && !hasValue(applied[hint.field]);
+    return claims.some(function (sentence) { return hint.re.test(sentence); }) &&
+      !hasValue(applied[hint.field]);
   }).map(function (hint) {
     return {
       fact: "回覆說已更新" + hint.label + "，但草稿沒有變動",

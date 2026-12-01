@@ -10,6 +10,7 @@ const { remainingMs } = require("../deadline");
 const { LISTING_PROMPT } = require("./listing-prompt");
 const { parseListingOutput } = require("./listing-validate");
 const draftHelpers = require("./listing-draft");
+const flow = require("./listing-flow");
 const species = require("./listing-species");
 const { buildResult } = require("./listing-result");
 const { audit, issueFromError, feedback } = require("./listing-audit");
@@ -34,7 +35,10 @@ function logListing(baseLog, started, errorCode, report, extra) {
 async function buildInput(options, config, deadline) {
   const context = contextSummary(options.context);
   const draft = options.context.draft || {};
+  const marketQuoted = options.context.market_quoted === true;
   context.missing_fields = draftHelpers.missingFields(draft);
+  context.market_quoted = marketQuoted;
+  context.stage = flow.stageOf(draft, marketQuoted);
   if (draft.fish_species) {
     const budget = Math.min(remainingMs(deadline), 3000);
     const found = await species.lookup(draft.fish_species, budget);
@@ -88,6 +92,7 @@ async function reply(options, config, baseLog, started) {
 
       if (!issues.length) {
         logListing(baseLog, started, null, report, {
+          model_action: parsed.next_action || null,
           repair_attempts: repairAttempts,
           repair_reason: repairReason
         });

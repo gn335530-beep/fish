@@ -21,8 +21,8 @@ function draft(overrides) {
   }, overrides || {});
 }
 
-function listingContext(draftValue) {
-  return { mode: "listing", draft: draftValue, last_cards: [] };
+function listingContext(draftValue, overrides) {
+  return Object.assign({ mode: "listing", draft: draftValue, last_cards: [] }, overrides || {});
 }
 
 test.before(start);
@@ -62,7 +62,7 @@ test("非價格欄位完成且尚未問售價時，保留行情卡", async funct
   assert.equal(result.body.data.listing.next_action, "show_market_card");
 });
 
-test("售價尚未完成時，草稿卡降級為 ask", async function () {
+test("行情卡尚未顯示時，模型要求草稿卡會先轉行情卡", async function () {
   const room = await h.createRoom();
   const message = await h.sendUser(room.id, "2尾");
   h.useJson({
@@ -72,7 +72,7 @@ test("售價尚未完成時，草稿卡降級為 ask", async function () {
   });
 
   const result = await h.reply(room.id, message.id, undefined, listingContext(draft()));
-  assert.equal(result.body.data.listing.next_action, "ask");
+  assert.equal(result.body.data.listing.next_action, "show_market_card");
 });
 
 test("所有欄位完成後顯示草稿卡，並補上「想修改直接告訴我」", async function () {
@@ -84,7 +84,7 @@ test("所有欄位完成後顯示草稿卡，並補上「想修改直接告訴�
     next_action: "show_draft_card"
   });
 
-  const ctx = listingContext(draft({ quantity: 2 }));
+  const ctx = listingContext(draft({ quantity: 2 }), { market_quoted: true });
   const result = await h.reply(room.id, message.id, undefined, ctx);
   const listing = result.body.data.listing;
   assert.equal(listing.next_action, "show_draft_card");
@@ -100,7 +100,7 @@ test("模型已寫提示時不重複附加", async function () {
     next_action: "show_draft_card"
   });
 
-  const ctx = listingContext(draft({ quantity: 2 }));
+  const ctx = listingContext(draft({ quantity: 2 }), { market_quoted: true });
   const result = await h.reply(room.id, message.id, undefined, ctx);
   const matches = result.body.data.listing.reply_text.match(/想修改直接告訴我/g) || [];
   assert.equal(matches.length, 1);

@@ -13,8 +13,8 @@
 - **數字嚴格防護。** `quantity`、`price`、`price_per_taijin` 必須出現在釣客這一則訊息，否則整輪丟棄（`LLM_GUARD_REJECTED`）。
 - **魚種以官方代碼字典為唯一權威。** 合法別名保留原文；只有唯一候選才由後端帶入官方代碼，商品名稱仍是原文。多候選回問、查無問一次、釣客可保留原字串。錯字修正需原字串查無、修正後唯一候選、原值等於草稿、原字串不在 `protected_names`，後端會再驗一次。listing 只提供唯讀 `lookup_species` 工具，精確比對、不做模糊搜尋。
 - **處理方式保留原句。** 只接受編輯距離 2 以內的錯字修正（草稿已有處理方式時原文須等於草稿現值，草稿還沒有時原文須來自釣客這一則訊息）；超過 10 字或只有數字／單位時整輪丟棄，由模型回問並顯示字數。縮短版存在 `condition_proposal`，只在 `condition_ask_count` 達兩次後接受、未達兩次時丟棄並降級為回問，釣客明確同意後才套用；長度縮短不寫入 `corrections`，`corrections` 只接受魚種與處理方式欄位。
-- **卡片時機由程式把關。** `next_action` 只有 `ask`／`show_market_card`／`show_draft_card`／`none` 四種；行情卡只能在非價格欄位完成後顯示，草稿卡只能在全部欄位完成後顯示，不符就降級為 `ask`。
-- **回覆與草稿矛盾時重問一次。** 後端對模型回覆做通用矛盾檢查（回覆說「太長」但候選值合法、說還缺某欄位但草稿已有、說已更新但草稿沒變），也把守門驗證失敗的具體原因納入；發現問題就把「事實＋行動」回饋給模型、重問一次，第二次仍矛盾回 `LLM_GUARD_REJECTED` 退回規則。逾時、429、上游錯誤與格式錯誤不重問，剩餘時間不足也跳過。
+- **卡片時機由程式把關，階段決定下一步。** `next_action` 只有 `ask`／`show_market_card`／`show_draft_card`／`none` 四種，但實際值由後端依草稿與 `market_quoted` 推導的四階段決定：收集（缺非價格欄位）→ 行情（`market_quoted` 為 `false`）→ 價格（價格為空）→ 草稿（全部完成）。模型輸出的 `next_action` 只作參考與 log；模型回 `ask`／`none` 但欄位已齊、回 `show_draft_card` 但行情卡未顯示、或回 `ask` 問價但照片未完成時，都由後端改回目前階段的正確動作。行情卡一定先於價格問題，查無行情顯示「暫無行情」後仍可問價；提前給價時保留價格，先補行情卡再直接顯示草稿卡。收集階段會移除模型的價格問句與按鈕指示，缺少固定問句時由後端補上。
+- **回覆與草稿矛盾時重問一次。** 後端對模型回覆做通用矛盾檢查（回覆說「太長」但候選值合法、說還缺某欄位但草稿已有、說已更新但草稿沒變），也把守門驗證失敗的具體原因納入；檢查以句子為單位，避免後端補上的追問句被當成宣稱。發現問題就把「事實＋行動」回饋給模型、重問一次，第二次仍矛盾回 `LLM_GUARD_REJECTED` 退回規則。逾時、429、上游錯誤與格式錯誤不重問，剩餘時間不足也跳過。
 - **基本模式。** 模型逾時、429、無金鑰、上游錯誤或格式錯誤時，前端把該房 `basic_mode` 設為 `true`、顯示一次「AI 暫時無法協助，已切換基本模式；你仍可完成上架」，改走規則引擎，草稿卡恢復「修改草稿」；`basic_mode` 寫進 context，開新助手房才重試模型。欄位驗證失敗只丟棄該輪、改用規則，不切換基本模式。`LLM_ENABLED=false` 是正常規則模式，不算故障、不顯示提示。
 - **草稿卡按鈕由卡片資料決定。** 模型模式草稿卡只有「確認上架」與「取消上架」，不顯示「修改草稿」；基本／規則模式恢復「修改草稿」。
 - **交易房不變。** 交易房永遠不呼叫 LLM；此限制沿用 ADR-0011。
@@ -48,5 +48,5 @@
 
 - 取代 ADR-0011 對「上架流程由規則引擎執行」的限制；交易房不呼叫 LLM 的限制不變。
 - `POST /api/ai/reply` 在 listing 模式新增 `listing` 契約；失敗仍回 200 + `handled:false`，錯誤碼維持既有語意（`LLM_INVALID_OUTPUT` 為格式錯誤，`LLM_GUARD_REJECTED` 為欄位驗證失敗）。
-- conversation context 新增 `basic_mode`、`correction_history`、`protected_names`、`condition_proposal`、`condition_ask_count`；舊草稿缺欄位視為空值，不需遷移。
+- conversation context 新增 `basic_mode`、`correction_history`、`protected_names`、`condition_proposal`、`condition_ask_count`；listing 模型 context 另含推導的 `stage` 與 `market_quoted`、`missing_fields`，`stage` 不寫入資料庫；舊草稿缺欄位視為空值，不需遷移。
 - 草稿卡在模型模式不顯示「修改草稿」，由卡片資料 `hide_edit` 標記決定。

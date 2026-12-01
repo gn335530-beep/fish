@@ -25,7 +25,7 @@ const CACHE_LOCKED_FILES = [
   { file: "components.css", minVersion: 9, pages: ALL_PAGES },
   { file: "responsive.css", minVersion: 9, pages: ALL_PAGES },
   { file: "deal-cards.css", minVersion: 11, pages: ALL_PAGES },
-  { file: "main.js", minVersion: 22, pages: ALL_PAGES },
+  { file: "main.js", minVersion: 23, pages: ALL_PAGES },
   { file: "home-assistant.css", minVersion: 9, pages: ["首頁"] },
   { file: "home-assistant.js", minVersion: 9, pages: ["首頁"] }
 ];

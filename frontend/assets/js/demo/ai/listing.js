@@ -3,7 +3,7 @@
 import { extractSlots } from "./slots.js";
 import { cleanCondition, validCondition, MAX_CONDITION } from "./conditions.js";
 import { mergeDraft, nextMissingSlot, missingNonPriceSlots } from "./draft.js";
-import { QUESTIONS, ASK_AGAIN, batchFollowupPrompt } from "./prompts.js";
+import { QUESTIONS, ASK_AGAIN, DRAFT_CONFIRM, batchFollowupPrompt } from "./prompts.js";
 import { INTENT } from "./intents.js";
 import { detectIntent } from "./rules.js";
 import { quoteForDraft, hasPrice } from "./listing-market.js";
@@ -94,7 +94,7 @@ export async function advance(ctx, user) {
     return { context: next, replies: replies };
   }
 
-  replies.push({ text: "資料都齊了，請確認內容後按「確認上架」。" });
+  replies.push({ text: DRAFT_CONFIRM });
   replies.push({ card: { type: "draft", draft: next.draft } });
   return { context: next, replies: replies };
 }

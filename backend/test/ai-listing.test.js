@@ -49,13 +49,15 @@ test("模型回傳尾數時，回傳契約含草稿變更與下一個動作", as
     next_action: "ask"
   });
 
-  const result = await h.reply(room.id, message.id, undefined, listingContext());
+  const result = await h.reply(room.id, message.id, undefined,
+    listingContext({ market_quoted: true }));
   assert.equal(result.status, 200);
   const body = result.body.data;
   assert.equal(body.handled, true);
   assert.ok(body.listing, "listing 模式要回 listing 契約");
   assert.equal(body.listing.draft_changes.quantity, 3);
-  assert.equal(body.listing.reply_text, "好的，已更新為 3 尾。");
+  assert.match(body.listing.reply_text, /^好的，已更新為 3 尾。/);
+  assert.match(body.listing.reply_text, /請問整批要賣多少錢/);
   assert.equal(body.listing.next_action, "ask");
   assert.deepEqual(body.listing.corrections, []);
   assert.deepEqual(body.listing.correction_history, []);
@@ -93,7 +95,7 @@ test("草稿變更不接受白名單以外的欄位", async function () {
   assert.equal(result.body.data.error_code, "LLM_GUARD_REJECTED");
 });
 
-test("草稿未完成時，模型要求顯示草稿卡會降級為 ask", async function () {
+test("行情卡未顯示時，模型要求顯示草稿卡會先轉行情卡", async function () {
   const room = await h.createRoom();
   const message = await h.sendUser(room.id, "3尾");
   h.useJson({
@@ -104,7 +106,7 @@ test("草稿未完成時，模型要求顯示草稿卡會降級為 ask", async f
 
   const result = await h.reply(room.id, message.id, undefined, listingContext());
   assert.equal(result.body.data.handled, true);
-  assert.equal(result.body.data.listing.next_action, "ask");
+  assert.equal(result.body.data.listing.next_action, "show_market_card");
 });
 
 test("修正紀錄不接受白名單以外的欄位", async function () {

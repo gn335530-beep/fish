@@ -3,6 +3,7 @@
 const { validateDraftChanges, validateCorrections, guardRejected } =
   require("./listing-validate");
 const draftHelpers = require("./listing-draft");
+const flow = require("./listing-flow");
 const species = require("./listing-species");
 const condition = require("./listing-condition");
 const codeReply = require("./listing-code-reply");
@@ -115,28 +116,32 @@ async function buildResult(parsed, ctx, userText, config) {
   if (parsed.condition_ask === true) askCount += 1;
   if (conditionWritten) askCount = 0;
 
-  /* 提議縮短版只在回問兩次後接受；未達兩次就丟棄並降級成回問。 */
+  /* 提議縮短版只在回問兩次後接受；未達兩次就丟棄，下一步仍由階段決定。 */
   let proposal = null;
-  let proposalDropped = false;
   if (parsed.condition_proposal != null) {
     if (!condition.validCondition(parsed.condition_proposal)) throw guardRejected("condition_proposal 必須是合法的 10 字內版本");
     if (askCount >= 2) proposal = parsed.condition_proposal;
-    else proposalDropped = true;
   } else if (!conditionWritten) {
     proposal = ctx.condition_proposal || null;
   }
 
   const effective = draftHelpers.effectiveDraft(draft, applied);
-  let nextAction = draftHelpers.validateNextAction(parsed.next_action, effective);
-  if (proposalDropped || reply.invalid) nextAction = "ask";
-  const replyText = nextAction === "show_draft_card" ? withEditHint(reply.reply) : reply.reply;
+  /* 魚種真的改變時舊行情失效，同一輪就要先補新行情卡。 */
+  const speciesChanged = Object.prototype.hasOwnProperty.call(applied, "fish_species") &&
+    String(applied.fish_species) !== String(draft.fish_species || "");
+  const stage = flow.stageOf(effective, ctx.market_quoted === true && !speciesChanged);
+  const nextAction = reply.invalid ? "ask" : flow.nextAction(stage);
+  const replyText = reply.invalid
+    ? reply.reply
+    : flow.composeReply(stage, reply.reply, effective);
+  const finalText = nextAction === "show_draft_card" ? withEditHint(replyText) : replyText;
 
   return {
     handled: true,
     intent: "SELL",
     slots: {},
     listing: {
-      reply_text: replyText || null,
+      reply_text: finalText || null,
       corrections: corrections,
       draft_changes: applied,
       correction_history: appendHistory(ctx.correction_history, corrections),

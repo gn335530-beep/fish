@@ -1,4 +1,4 @@
-/* listing 草稿輔助：合併變更、完成度與卡片顯示時機。 */
+/* listing 草稿輔助：合併變更、非價格完成度與缺欄位。 */
 
 const NON_PRICE_FIELDS = ["fish_species", "quantity", "condition", "photo_url"];
 
@@ -16,17 +16,8 @@ function nonPriceComplete(draft) {
   return NON_PRICE_FIELDS.every(function (slot) { return hasValue(draft[slot]); });
 }
 
-function allComplete(draft) {
-  return nonPriceComplete(draft) && hasValue(draft.price);
-}
-
-/* 顯示時機由程式把關：卡片只能在全欄位／非價格欄位完成後顯示。 */
-function validateNextAction(action, draft) {
-  if (action === "show_market_card" && !(nonPriceComplete(draft) && !hasValue(draft.price))) {
-    return "ask";
-  }
-  if (action === "show_draft_card" && !allComplete(draft)) return "ask";
-  return action || "ask";
+function firstMissingNonPrice(draft) {
+  return NON_PRICE_FIELDS.find(function (slot) { return !hasValue(draft[slot]); }) || null;
 }
 
 /* 缺哪些欄位：非價格先問，售價最後；照片只由使用者上傳。 */
@@ -37,9 +28,9 @@ function missingFields(draft) {
 }
 
 module.exports = {
+  hasValue: hasValue,
   effectiveDraft: effectiveDraft,
   nonPriceComplete: nonPriceComplete,
-  allComplete: allComplete,
-  validateNextAction: validateNextAction,
+  firstMissingNonPrice: firstMissingNonPrice,
   missingFields: missingFields
 };
