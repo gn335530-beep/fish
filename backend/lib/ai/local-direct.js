@@ -3,10 +3,11 @@
 const conditions = require("./tools/conditions");
 const { localReply } = require("./local-reply");
 const { directReply } = require("./reply-output");
-const { localSources, withSourceNote } = require("./sources");
+const { localSourceParts } = require("./sources");
 
-function replyText(result, wantsSources, sources) {
-  return withSourceNote(localReply(result), wantsSources, sources);
+/* 在地直回文字與來源：工具結果轉固定段落，模型失敗後備也共用。 */
+function sourceParts(result, wantsSources) {
+  return localSourceParts(localReply(result), result, wantsSources);
 }
 
 /* options.local 是本輪已決定的在地模式、縣市或海域。 */
@@ -31,11 +32,22 @@ async function run(options) {
 
 async function reply(options) {
   const runResult = await run(options);
-  const sources = options.wantsSources ? localSources(runResult.result) : [];
-  return directReply(options.baseLog, options.started,
-    replyText(runResult.result, options.wantsSources, sources),
+  const parts = sourceParts(runResult.result, options.wantsSources);
+  return directReply(options.baseLog, options.started, parts.text,
     { local: runResult.result },
-    { sources: sources, tools: [runResult.toolRun] });
+    { sources: parts.sources, tools: [runResult.toolRun] });
 }
 
-module.exports = { reply: reply, run: run };
+/* 模型在取得在地結果後才失敗：用同一輪結果組後備，不重查上游。 */
+function fallback(options) {
+  const parts = sourceParts(options.result, options.wantsSources);
+  return directReply(options.baseLog, options.started, parts.text,
+    { local: options.result },
+    {
+      sources: parts.sources,
+      tools: options.tools || [],
+      logErrorCode: options.logErrorCode || null
+    });
+}
+
+module.exports = { reply: reply, run: run, fallback: fallback };

@@ -23,7 +23,8 @@ test("沒有觀測氣溫時一定標示目前氣溫暫無資料", function () {
     observation_error: "UPSTREAM_TIMEOUT"
   }));
 
-  assert.match(text, /目前氣溫暫無資料/);
+  assert.equal(text.split("\n")[1], "目前氣溫暫無資料");
+  assert.doesNotMatch(text, /目前氣溫：目前氣溫/);
   assert.match(text, /天氣現象：陰/);
   assert.match(text, /今日高低溫：22–22°C/);
   assert.match(text, /降雨機率：0%/);

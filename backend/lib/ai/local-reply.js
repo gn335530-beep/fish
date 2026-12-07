@@ -34,7 +34,7 @@ function windValues(weather) {
 
 function temperatureLine(weather, observation) {
   const temperature = weather.current_temperature_c;
-  if (!hasValue(temperature)) return "目前氣溫：" + TEMP_MISSING_TEXT;
+  if (!hasValue(temperature)) return TEMP_MISSING_TEXT;
   const observedAt = observation && observation.observed_at;
   const time = observedAt ? "（觀測時間：" + observationTime(observedAt) + "）" : "";
   return "目前氣溫：" + temperature + "°C" + time;

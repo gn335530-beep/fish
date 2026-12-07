@@ -45,6 +45,7 @@ function classify(text) {
     foreignPlace: foreignPlace,
     foreign: foreignPlace && !city && !seaArea,
     weather: questions.isWeatherQuestion(value),
+    futureWeather: questions.isFutureWeatherQuestion(value),
     sea: questions.isSeaTopicQuestion(value),
     localInfo: questions.isLocalInfoQuestion(value),
     cityOnly: Boolean(city) && cityOnly(value, city),

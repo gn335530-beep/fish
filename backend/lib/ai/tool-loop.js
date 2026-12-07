@@ -59,7 +59,7 @@ async function run(input, options, report) {
   /* 在地天氣／海況：後端已知工具與參數（mode、縣市、海域），直接執行並預填結果，
      省一次模型決策回合。web_search／search_products 仍要模型產生查詢或魚種，不預填。 */
   if (options.prefilledLocal) {
-    toolResults.local = options.prefilledLocal;
+    report.local = options.prefilledLocal;
     report.toolRuns.push(options.prefilledRun);
     toolRounds.push({
       calls: [],
@@ -74,7 +74,7 @@ async function run(input, options, report) {
       timeoutMs: localTimeout("get_local_conditions", remaining, options)
     });
     const result = await runTool({ name: "get_local_conditions", args: {} }, ctx, report);
-    toolResults.local = result;
+    report.local = result;
     toolRounds.push({
       calls: [],
       results: [{ name: "get_local_conditions", id: null, result: tools.modelResult("get_local_conditions", result) }]
@@ -123,7 +123,7 @@ async function run(input, options, report) {
         result: tools.modelResult(call.name, result)
       });
       if (call.name === "get_market_price") toolResults.market = result;
-      if (call.name === "get_local_conditions") toolResults.local = result;
+      if (call.name === "get_local_conditions") report.local = result;
       if (call.name === "search_products") {
         toolResults.products = result.products || [];
         productRegion = result.region || null;
@@ -146,6 +146,7 @@ async function run(input, options, report) {
     if (calls.length > remaining) throw llmError("LLM_GUARD_REJECTED");
   }
   if (!finalRaw) throw llmError("LLM_GUARD_REJECTED");
+  if (report.local) toolResults.local = report.local;
 
   return {
     raw: finalRaw,

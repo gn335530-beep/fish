@@ -3,6 +3,7 @@
 const { CITIES, normalizeArea } = require("../regions");
 
 const WEATHER = /(天氣|氣象|下雨|降雨|氣溫|溫度|風速|風向)/;
+const FUTURE_WEATHER = /(明天|明日|後天|這週|這周|本週|本周)/;
 const SEA = /(海況|浪況|浪高|浪向|浪週期|海浪|風浪|海溫|海上情況|海象|浪大|浪小)/;
 const TIDE = /(潮汐|潮水|滿潮|乾潮)/;
 const FISHING = /((適合|可以|能不能|能|要注意|注意什麼)[^。？！]{0,8}(釣魚|海釣|磯釣|去海邊)|釣魚嗎|磯釣嗎)/;
@@ -18,6 +19,12 @@ const GENERIC_PLACE = /(台灣|臺灣|全台|全省|北部|中部|南部|東部|
 
 function isWeatherQuestion(text) {
   return WEATHER.test(String(text || ""));
+}
+
+/* 明確指定明天、後天或這週的天氣；今天／現在不在此列，維持快速直回。 */
+function isFutureWeatherQuestion(text) {
+  const value = String(text || "");
+  return FUTURE_WEATHER.test(value) && isWeatherQuestion(value);
 }
 
 function isSeaQuestion(text) {
@@ -70,6 +77,7 @@ function hasForeignPlace(text) {
 
 module.exports = {
   isWeatherQuestion: isWeatherQuestion,
+  isFutureWeatherQuestion: isFutureWeatherQuestion,
   isSeaQuestion: isSeaQuestion,
   isLocalInfoQuestion: isLocalInfoQuestion,
   isFishingQuestion: isFishingQuestion,

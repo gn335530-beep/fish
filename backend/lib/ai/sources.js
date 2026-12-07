@@ -40,10 +40,17 @@ function withSourceNote(text, wantsSources, sources) {
   return text + "\n" + NO_SOURCE_TEXT;
 }
 
+/* 在地直回與後備共用：來源陣列與沒來源時的補字。 */
+function localSourceParts(text, local, wantsSources) {
+  const sources = wantsSources ? localSources(local) : [];
+  return { text: withSourceNote(text, wantsSources, sources), sources: sources };
+}
+
 module.exports = {
   NO_SOURCE_TEXT: NO_SOURCE_TEXT,
   safeSources: safeSources,
   sourcesOf: sourcesOf,
   localSources: localSources,
-  withSourceNote: withSourceNote
+  withSourceNote: withSourceNote,
+  localSourceParts: localSourceParts
 };

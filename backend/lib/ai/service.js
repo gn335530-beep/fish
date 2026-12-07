@@ -9,8 +9,9 @@ const sourceRequest = require("./source-request");
 const { parseOutput, normalizeOutput, finalIntent, isPlatformIntent } = require("./validate");
 const tools = require("./tools");
 const toolLoop = require("./tool-loop");
+const errorReply = require("./error-reply");
 const { logReply } = require("./log");
-const { failure, mapError, webFailureCode } = require("./result");
+const { failure, mapError } = require("./result");
 const { llmError } = require("./error");
 const listing = require("./listing");
 const { directReply, foreignWeatherFailure, localFallback, replySuffix, NO_PRODUCTS_TEXT } =
@@ -60,8 +61,8 @@ async function reply(options) {
     local: localContext.toolContext(local)
   };
 
-  /* 天氣、海況、潮汐直回：不呼叫模型，也不受 LLM 開關與金鑰影響。 */
-  if (local.mode && !wantsAdvice) {
+  /* 天氣、海況、潮汐直回：不呼叫模型，也不受 LLM 開關與金鑰影響；未來天氣改走模型。 */
+  if (local.mode && !local.futureWeather && !wantsAdvice) {
     try {
       return await localDirect.reply(Object.assign({
         baseLog: baseLog, started: started, wantsSources: wantsSources,
@@ -76,6 +77,12 @@ async function reply(options) {
   /* 釣魚建議先取得資料；缺資料或無法使用模型時直接回缺少項目／後備資料。 */
   const fishingTurn = Boolean(wantsAdvice && local.mode === "sea");
   const adviceDeadline = started + config.adviceTimeoutMs;
+  if (configProblem && local.futureWeather) {
+    return errorReply.futureWeatherFailure({
+      baseLog: baseLog, started: started, wantsSources: wantsSources,
+      logErrorCode: configProblem
+    });
+  }
   if (configProblem && !fishingTurn) return failReply(configProblem, false, baseLog, started);
 
   let adviceData = null;
@@ -174,26 +181,11 @@ async function reply(options) {
     }));
     return Object.assign({ handled: true }, output, { error_code: null, retryable: false });
   } catch (error) {
-    const mapped = mapError(error);
-    if (fishingTurn && adviceData && adviceData.local && !mapped.retryable) {
-      return adviceFlow.fallback({
-        baseLog: baseLog, started: started, wantsSources: wantsSources,
-        localResult: adviceData.local, tools: report.toolRuns, logErrorCode: mapped.code
-      });
-    }
-    const webFailure = foreignWeather ? webFailureCode(report) : "";
-    if (webFailure) {
-      return directReply(baseLog, started, foreignWeatherFailure(wantsSources), {},
-        { logErrorCode: webFailure });
-    }
-    logReply(Object.assign({}, baseLog, {
-      intent: intent,
-      tokens: report.usage,
-      duration_ms: Date.now() - started,
-      error_code: mapped.code,
-      tools: report.toolRuns
-    }));
-    return failure(mapped.code, mapped.retryable);
+    return errorReply.replyForError({
+      error: error, baseLog: baseLog, started: started, report: report, intent: intent,
+      wantsSources: wantsSources, fishingTurn: fishingTurn, adviceData: adviceData,
+      futureWeather: local.futureWeather, foreignWeather: foreignWeather
+    });
   }
 }
 

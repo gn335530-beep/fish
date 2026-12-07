@@ -72,6 +72,7 @@ test("目前氣溫欄位為 null 時，直回標示目前氣溫暫無資料且�
   const data = (await h.reply(room.id, message.id)).body.data;
   assert.equal(data.handled, true, JSON.stringify(data));
   assert.equal((data.reply_text.match(/目前氣溫暫無資料/g) || []).length, 1);
+  assert.doesNotMatch(data.reply_text, /目前氣溫：目前氣溫/);
   assert.equal(data.tool_results.local.weather.current_temperature_c, null);
   assert.equal(data.tool_results.local.observation, null);
   assert.equal(data.tool_results.local.observation_error, "UPSTREAM_TIMEOUT");

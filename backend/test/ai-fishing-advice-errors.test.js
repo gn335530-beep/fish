@@ -44,6 +44,23 @@ test("模型 429 時保留 retryable，不改成資料後備", async function ()
   assert.equal(h.calls.length, 1);
 });
 
+test("關閉預填時模型逾時仍回海況資料後備", async function () {
+  h.reset({ CWA_API_KEY: "test-key", LLM_PREFILL_TOOL: "false" });
+  const upstream = c.fakeOpenMeteo();
+  const tide = c.fakeTide();
+  h.useError(h.providerError({ code: "LLM_TIMEOUT", message: "timeout" }));
+
+  const data = await ask();
+
+  assert.equal(data.handled, true, JSON.stringify(data));
+  assert.match(data.reply_text, /浪高：1\.5 公尺/);
+  assert.match(data.reply_text, /這輪無法產生釣魚建議/);
+  assert.ok(data.tool_results.local.tide);
+  assert.equal(h.calls.length, 1, "後備不重新呼叫模型");
+  assert.equal(upstream.urls.length, 2, "後備不重新查上游");
+  assert.equal(tide.urls.length, 1);
+});
+
 test("LLM 關閉後備的內部 log 保留 LLM_DISABLED", async function () {
   h.reset({ LLM_ENABLED: false, CWA_API_KEY: "test-key" });
   c.fakeOpenMeteo();

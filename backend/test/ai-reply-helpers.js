@@ -68,6 +68,11 @@ function useError(error) {
   });
 }
 
+function providerError(fields) {
+  const error = new Error(fields.message || "provider failed");
+  return Object.assign(error, fields);
+}
+
 async function createRoom(token) {
   const room = await call("POST", "/api/conversations/assistant", { token: token || tokens.buyer });
   return room.body.data;
@@ -113,6 +118,7 @@ module.exports = {
   useJson: useJson,
   useSequence: useSequence,
   useError: useError,
+  providerError: providerError,
   createRoom: createRoom,
   sendUser: sendUser,
   sendAi: sendAi,

@@ -17,7 +17,7 @@ function cityForTurn(options) {
 function turn(values) {
   return Object.assign({
     active: false, needsCity: false, usesLocalTool: false, city: "", mode: "", seaArea: "",
-    askCity: false, askSea: false, ackCity: "", ackSeaArea: ""
+    futureWeather: false, askCity: false, askSea: false, ackCity: "", ackSeaArea: ""
   }, values || {});
 }
 
@@ -83,7 +83,8 @@ function prepare(options) {
   const mode = sea ? "sea" : (info.weather ? "weather" : "");
   return turn({
     active: active, needsCity: needsCity, usesLocalTool: needsCity || info.cityOnly,
-    city: city, mode: mode, seaArea: seaArea
+    city: city, mode: mode, seaArea: seaArea,
+    futureWeather: info.futureWeather && mode === "weather"
   });
 }
 
