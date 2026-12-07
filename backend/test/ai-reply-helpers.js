@@ -100,7 +100,7 @@ async function reply(roomId, messageId, token, context) {
     body: {
       conversation_id: roomId,
       message_id: messageId,
-      context: context === undefined ? { mode: "idle", draft: null, last_cards: [] } : context
+      context: context === undefined ? { mode: "idle", draft: null } : context
     }
   });
 }

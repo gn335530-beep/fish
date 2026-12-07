@@ -1,11 +1,10 @@
-/* 回覆輸出：直接回覆、來源補充、在地失敗文案與查詢範圍後綴。 */
+/* 回覆輸出：直接回覆、來源補充與在地失敗文案。 */
 
 const { logReply } = require("./log");
 const { withSourceNote } = require("./sources");
 const advice = require("./fishing-advice");
 const { llmError } = require("./error");
 
-const NO_PRODUCTS_TEXT = "目前沒有符合條件的商品，可以換個魚種、地區或預算再試。";
 const FOREIGN_WEATHER_NOT_FOUND = "查不到國外地點天氣，請稍後再試。";
 const WEATHER_FAILED_TEXT = "查不到即時天氣，請稍後再試。";
 const SEA_WEATHER_FAILED_TEXT = "查不到海況與天氣，請稍後再試。";
@@ -111,15 +110,7 @@ function localFallback(local, options) {
   return failure ? result(failure) : null;
 }
 
-function replySuffix(intent, replyText, scope) {
-  return intent === "PRODUCT_RECOMMEND" && replyText &&
-    String(replyText).indexOf(scope) === -1
-    ? "（查詢範圍：" + scope + "）"
-    : "";
-}
-
 module.exports = {
-  NO_PRODUCTS_TEXT: NO_PRODUCTS_TEXT,
   FOREIGN_WEATHER_NOT_FOUND: FOREIGN_WEATHER_NOT_FOUND,
   WEATHER_FAILED_TEXT: WEATHER_FAILED_TEXT,
   SEA_WEATHER_FAILED_TEXT: SEA_WEATHER_FAILED_TEXT,
@@ -135,6 +126,5 @@ module.exports = {
   assertWeatherOnly: assertWeatherOnly,
   withNotes: withNotes,
   localFailureText: localFailureText,
-  localFallback: localFallback,
-  replySuffix: replySuffix
+  localFallback: localFallback
 };

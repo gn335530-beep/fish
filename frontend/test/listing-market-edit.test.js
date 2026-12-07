@@ -8,7 +8,7 @@ import {
 
 test.beforeEach(resetFixture);
 
-const USER = { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" };
+const USER = { city: "高雄市" };
 
 function completedDraft(overrides) {
   return Object.assign({

@@ -8,7 +8,7 @@ globalThis.window = { HaisenAPI: {} };
 const slots = await import("../assets/js/demo/ai/slots.js");
 const service = await import("../assets/js/demo/ai/service.js");
 
-const USER = { seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" };
+const USER = { };
 
 function textOf(result) {
   return result.replies.map(function (reply) { return reply.text || ""; }).join("\n");

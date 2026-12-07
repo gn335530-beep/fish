@@ -31,11 +31,12 @@ test("歷史只取最近 10 則使用者／助手訊息，卡片以一行摘要�
   });
   await h.sendAi(room.id, {
     card: {
-      type: "product",
-      product_id: "prd_a",
-      fish_species: "花枝",
-      quantity: 2,
-      price: 1000
+      type: "market_quote",
+      species_code: 2166,
+      official_name: "花枝",
+      species_name: "花枝",
+      price_per_taijin: 200,
+      trade_date: "2026-10-22"
     }
   });
   const current = await h.sendUser(room.id, "吳郭魚口感如何");
@@ -47,12 +48,12 @@ test("歷史只取最近 10 則使用者／助手訊息，卡片以一行摘要�
   assert.equal(input.messages[9].text, "吳郭魚口感如何");
   assert.equal(input.messages[9].role, "user");
   assert.equal(input.messages[8].role, "assistant");
-  assert.equal(input.messages[8].text, "商品卡：花枝，2 尾，整批 1000 元");
+  assert.equal(input.messages[8].text, "行情卡：花枝，200 元／台斤，2026-10-22");
 
-  const serialized = JSON.stringify(input);
+  const serialized = JSON.stringify({ messages: input.messages, context: input.context });
   assert.doesNotMatch(serialized, /系統訊息不送模型|照片不送模型/);
   assert.doesNotMatch(serialized, /\/uploads\/photo\.jpg/);
-  assert.doesNotMatch(serialized, /"card"|"product_id"/);
+  assert.doesNotMatch(serialized, /"card"|"species_code"/);
 });
 
 test("歷史中的長文字回覆截短，避免模型重複先前內容", async function () {
@@ -110,8 +111,8 @@ test("訊息與 context 的電話、Email、身分證與地址先遮蔽再送 pr
   assert.equal(input.context.draft.fish_species, "花枝");
   assert.equal(input.context.draft.quantity, 2);
   assert.equal(input.context.draft.photo_url, undefined);
-  assert.equal(input.context.last_cards[0].fish_species, "石斑");
-  assert.equal(input.context.last_cards[0].photo_url, undefined);
+  assert.equal(input.context.last_cards, undefined);
+  assert.equal(input.context.selected_product_id, undefined);
   assert.equal(input.context.phone, undefined);
   assert.doesNotMatch(serialized, /secret\.jpg|avatar_url|username/);
 });

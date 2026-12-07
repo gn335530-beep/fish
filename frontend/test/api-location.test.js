@@ -15,8 +15,6 @@ const marketApi = read("../assets/js/api/market.js");
 const CALLERS = [
   "../assets/js/demo/flow.js",
   "../assets/js/demo/deal-order-actions.js",
-  "../assets/js/demo/ai/service.js",
-  "../assets/js/demo/ai/shopping.js",
   "../assets/js/demo/ai/market.js",
   "../assets/js/demo/ai/listing-market.js"
 ];
@@ -47,10 +45,7 @@ test("products／market 呼叫端都 import assets/js/api/", function () {
   });
 });
 
-test("頁面以 module 載入 products API，並在 DOM ready 後才呼叫", function () {
-  ["index.html", "products.html"].forEach(function (page) {
-    assert.match(read("../pages/" + page), /type="module" src="\.\.\/assets\/js\/api\/products\.js/);
-  });
-  assert.match(read("../assets/js/pages/index.js"), /DOMContentLoaded/);
-  assert.match(read("../assets/js/pages/products.js"), /DOMContentLoaded/);
+test("首頁不再載入 products API；個人頁由 profile.js 使用", function () {
+  assert.doesNotMatch(read("../pages/index.html"), /assets\/js\/api\/products\.js/);
+  assert.match(read("../assets/js/pages/profile.js"), /profile\/products-controller\.js/);
 });

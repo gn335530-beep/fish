@@ -8,7 +8,6 @@ const web = require("../lib/ai/tools/web");
 const openMeteo = require("../lib/conditions/open-meteo");
 const cwaTide = require("../lib/conditions/cwa-tide");
 const regionStore = require("../lib/ai/region-store");
-const { create } = require("./product-helpers");
 const { fakeTavily } = require("./ai-web-helpers");
 const c = require("./ai-conditions-helpers");
 
@@ -76,27 +75,4 @@ test("下一句要求網路來源時重跑 Tavily 查詢", async function () {
   assert.equal(data.handled, true, JSON.stringify(data));
   assert.equal(data.sources.length, 3);
   assert.equal(tavily.calls.length, 2);
-});
-
-test("商品推薦要求來源時仍使用商品工具，不被來源流程改成網路搜尋", async function () {
-  await create({
-    fish_species: "來源測試魚",
-    quantity: 1,
-    price: 100,
-    region: "新北市",
-    photo_url: "/uploads/source-test.jpg"
-  });
-  h.useSequence([
-    { tool_calls: [{ name: "search_products", args: { species: "來源測試魚" } }] },
-    c.finalChat("找到 1 筆來源測試魚。", { intent: "PRODUCT_RECOMMEND" })
-  ]);
-  const room = await h.createRoom(tokens.buyer);
-  const message = await h.sendUser(room.id, "推薦來源測試魚，有來源嗎？");
-
-  const data = (await h.reply(room.id, message.id)).body.data;
-  assert.equal(data.handled, true, JSON.stringify(data));
-  assert.equal(data.intent, "PRODUCT_RECOMMEND");
-  assert.equal(data.tool_results.products.length, 1);
-  assert.deepEqual(data.sources, []);
-  assert.match(data.reply_text, /沒有可提供的來源/);
 });

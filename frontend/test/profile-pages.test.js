@@ -66,7 +66,6 @@ test("商品卡釣客資訊是帶 id 的連結；推薦小卡沒有這個按鈕"
   assert.match(productView, /href="profile\.html\?id=/);
   assert.match(productView, /釣客資訊/);
   assert.doesNotMatch(productView, /data-action="seller-info"/);
-  assert.doesNotMatch(read("../assets/js/demo/views/product-card.js"), /釣客資訊/);
 });
 
 test("設定頁未登入導到登入頁，儲存後同步本機會員與導覽列", function () {

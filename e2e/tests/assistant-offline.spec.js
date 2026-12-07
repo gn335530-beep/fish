@@ -1,4 +1,4 @@
-/* LLM 關閉時的助手：規則式上架、找魚、行情正常；交易房不呼叫 AI。 */
+/* LLM 關閉時的助手：規則式上架與行情正常；不提供找魚；交易房不呼叫 AI。 */
 
 const { test, expect } = require("@playwright/test");
 const { loginAsBuyer } = require("../helpers/auth");
@@ -16,7 +16,7 @@ test.beforeEach(async function ({ page }) {
   await preparePage(page);
 });
 
-test("LLM_ENABLED=false 時規則式助手仍可上架、找魚、查行情，交易房不呼叫 AI", async function ({ page }) {
+test("LLM_ENABLED=false 時規則式助手仍可上架、查行情，且不提供找魚", async function ({ page }) {
   const aiCalls = [];
   const external = [];
 
@@ -37,16 +37,13 @@ test("LLM_ENABLED=false 時規則式助手仍可上架、找魚、查行情，�
   await expect(page.locator("#fm-body")).toContainText("你好，我是小幫手");
 
   await send(page, "澎湖有什麼魚");
-  await expect(page.locator(".fm-card--product").first()).toBeVisible();
-  await expect(page.locator("#fm-body")).toContainText("找到");
+  await expect(page.locator(".fm-card--product")).toHaveCount(0);
+  await expect(page.locator("#fm-body")).toContainText("你可以說「我要賣魚」");
 
   await send(page, "今天花枝行情如何");
   await expect(page.locator(".fm-card--market").first()).toBeVisible();
 
   await send(page, "我要賣魚");
-  await expect(page.locator("#fm-body")).toContainText(/想要販售什麼魚類|販賣魚貨前/);
-  const legal = page.locator('[data-action="legal-accept"]');
-  if (await legal.isVisible()) await legal.click();
   await expect(page.locator("#fm-body")).toContainText("請問想要販售什麼魚類？");
   await send(page, "花枝");
   await expect(page.locator("#fm-body")).toContainText("尾數");

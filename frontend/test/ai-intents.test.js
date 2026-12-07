@@ -11,14 +11,6 @@ const ai = await setupAiTest({
     if (path === "/api/ai/reply") return { data: aiReply };
     if (path.indexOf("/api/market/codes") === 0) return { data: { candidates: [] } };
     if (path.indexOf("/api/market/quote") === 0) return { data: { found: false } };
-    if (path.indexOf("/api/products") === 0) {
-      return {
-        data: [
-          { id: "prd_a", fish_species: "石斑", region: "新北市", quantity: 2, price: 1000, condition: "活體" },
-          { id: "prd_b", fish_species: "黑鯛", region: "新北市", quantity: 2, price: 900, condition: "活體" }
-        ]
-      };
-    }
     throw new Error("unexpected path: " + path);
   }
 });
@@ -79,47 +71,32 @@ test("行情魚種以 LLM 優先，不採規則式誤抽", async function () {
   assert.doesNotMatch(url, /知道土魠/);
 });
 
-test("找魚由既有規則完成，不寫入重複 AI 文字", async function () {
-  aiReply = {
-    handled: true,
-    intent: "BUY",
-    slots: { fish_species: "石斑", region: "新北市" },
-    reply_text: "AI 的找魚回答",
-    sources: [],
-    tool_results: {}
-  };
+test("找魚與商品推薦不再產生商品卡", async function () {
+  for (const intent of ["BUY", "PRODUCT_RECOMMEND"]) {
+    ai.reset();
+    aiReply = {
+      handled: true,
+      intent: intent,
+      slots: { fish_species: "石斑", region: "新北市" },
+      reply_text: "AI 的找魚回答",
+      sources: [],
+      tool_results: {
+        products: [{ id: "prd_a", fish_species: "石斑", region: "新北市" }]
+      }
+    };
 
-  await flow.submitText("今天有什麼魚");
+    await flow.submitText("今天有什麼魚");
 
-  assert.doesNotMatch(latestAssistantText(), /AI 的找魚回答/);
-  const cards = store.state.messages.filter(function (message) {
-    return message.card && message.card.type === "product";
-  });
-  assert.equal(cards.length, 1);
-  assert.equal(cards[0].card.product_id, "prd_a");
+    assert.doesNotMatch(latestAssistantText(), /AI 的找魚回答/, intent);
+    const cards = store.state.messages.filter(function (message) {
+      return message.card && message.card.type === "product";
+    });
+    assert.equal(cards.length, 0, intent);
+    assert.match(latestAssistantText(), /你可以說「我要賣魚」/, intent);
+  }
 });
 
-test("導購魚種以 LLM 優先，不採規則式抽取", async function () {
-  aiReply = {
-    handled: true,
-    intent: "BUY",
-    slots: { fish_species: "黑鯛" },
-    reply_text: "AI 的找魚回答",
-    sources: [],
-    tool_results: {}
-  };
-
-  await flow.submitText("幫我找石斑");
-
-  assert.doesNotMatch(latestAssistantText(), /AI 的找魚回答/);
-  const cards = store.state.messages.filter(function (message) {
-    return message.card && message.card.type === "product";
-  });
-  assert.equal(cards.length, 1);
-  assert.equal(cards[0].card.product_id, "prd_b");
-});
-
-test("規則判為 BUY 但後端回 CHAT 時仍採用模型文字", async function () {
+test("後端回 CHAT 時仍採用模型文字", async function () {
   aiReply = {
     handled: true,
     intent: "CHAT",

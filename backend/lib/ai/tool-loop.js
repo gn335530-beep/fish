@@ -53,11 +53,10 @@ async function run(input, options, report) {
   let webResults = [];
   const startedAt = Date.now();
   let deadline = startedAt + options.timeoutMs;
-  let productRegion = null;
   let finalRaw = null;
 
   /* 在地天氣／海況：後端已知工具與參數（mode、縣市、海域），直接執行並預填結果，
-     省一次模型決策回合。web_search／search_products 仍要模型產生查詢或魚種，不預填。 */
+     省一次模型決策回合。web_search 仍要模型產生查詢，不預填。 */
   if (options.prefilledLocal) {
     report.local = options.prefilledLocal;
     report.toolRuns.push(options.prefilledRun);
@@ -124,10 +123,6 @@ async function run(input, options, report) {
       });
       if (call.name === "get_market_price") toolResults.market = result;
       if (call.name === "get_local_conditions") report.local = result;
-      if (call.name === "search_products") {
-        toolResults.products = result.products || [];
-        productRegion = result.region || null;
-      }
       if (call.name === "web_search") {
         webResults = webResults.concat(result.results || []);
       }
@@ -151,8 +146,7 @@ async function run(input, options, report) {
   return {
     raw: finalRaw,
     toolResults: toolResults,
-    webResults: webResults,
-    productRegion: productRegion
+    webResults: webResults
   };
 }
 

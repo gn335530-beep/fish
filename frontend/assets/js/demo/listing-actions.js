@@ -1,7 +1,6 @@
-/* 草稿修改、取消上架與法規確認的對話動作。 */
+/* 草稿修改與取消上架的對話動作。 */
 
 import { state, update } from "./store.js";
-import * as api from "./api.js";
 import * as ai from "./ai/service.js";
 import { deleteConversation, createAssistantRoom } from "./rooms.js";
 import { runReplies } from "./flow.js";
@@ -57,29 +56,6 @@ export async function confirmCancelListing() {
     if (window.toast) window.toast("已取消上架");
   } catch (error) {
     ui.render();
-    ui.notify(error);
-  }
-}
-
-export async function acceptSellerConsent() {
-  const context = state.room && state.room.context;
-  if (!context || context.awaiting_consent !== true) return;
-  try {
-    const payload = await api.sellerConsent();
-    if (!payload || !payload.user) throw new Error("無法記錄販賣確認，請稍後再試");
-    update({ user: payload.user });
-    await runReplies(await ai.resumeAfterConsent(payload.user));
-  } catch (error) {
-    ui.notify(error);
-  }
-}
-
-export async function declineSellerConsent() {
-  const context = state.room && state.room.context;
-  if (!context || context.awaiting_consent !== true) return;
-  try {
-    await runReplies(ai.declineConsent(context));
-  } catch (error) {
     ui.notify(error);
   }
 }

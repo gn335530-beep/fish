@@ -58,11 +58,11 @@ test("工具回合保留 thoughtSignature 與 id，且先呼叫再回應", async
       tool_rounds: [{
         calls: [
           { name: "web_search", args: { query: "x" }, id: "call_1", thoughtSignature: "sig" },
-          { name: "search_products", args: { species: "石斑" }, id: "call_2" }
+          { name: "lookup_species", args: { name: "石斑" }, id: "call_2" }
         ],
         results: [
           { name: "web_search", id: "call_1", result: { results: [] } },
-          { name: "search_products", id: "call_2", result: { products: [] } }
+          { name: "lookup_species", id: "call_2", result: { candidates: [] } }
         ]
       }],
       tools: [{ name: "web_search", parameters: { type: "OBJECT", properties: {} } }],

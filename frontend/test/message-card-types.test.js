@@ -1,4 +1,4 @@
-/* 卡片訊息型別：草稿、商品與行情各自使用對應的 fm-msg class。 */
+/* 卡片訊息型別：草稿與行情各自使用對應的 fm-msg class。 */
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -39,23 +39,6 @@ test("草稿卡訊息使用 fm-msg--draft，卡片本身就是訊息內容", fun
   assert.match(html, /fm-msg--other fm-msg--draft/);
   assert.match(html, /fm-card--draft/);
   assert.match(html, /尚未上架/);
-});
-
-test("商品卡訊息仍使用 fm-msg--product", function () {
-  const html = render({
-    type: "product",
-    product_id: "prd_1",
-    fish_species: "花枝",
-    quantity: 2,
-    condition: "放血冰鎮",
-    region: "高雄市",
-    price: 1000,
-    available: 2,
-    photo_url: "images/squid.jpg"
-  });
-
-  assert.match(html, /fm-msg--other fm-msg--product/);
-  assert.match(html, /fm-card--product/);
 });
 
 test("行情卡訊息仍使用 fm-msg--market", function () {

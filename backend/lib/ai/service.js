@@ -14,8 +14,7 @@ const { logReply } = require("./log");
 const { failure, mapError } = require("./result");
 const { llmError } = require("./error");
 const listing = require("./listing");
-const { directReply, foreignWeatherFailure, localFallback, replySuffix, NO_PRODUCTS_TEXT } =
-  require("./reply-output");
+const { directReply, foreignWeatherFailure, localFallback } = require("./reply-output");
 const { prepareTurn } = require("./prepare");
 
 function failReply(code, retryable, baseLog, started, intent) {
@@ -129,21 +128,7 @@ async function reply(options) {
       }
     }
 
-    const productToolUsed = report.toolRuns.some(function (run) {
-      return run.name === "search_products" && !run.error_code;
-    });
-    if (parsed.intent === "PRODUCT_RECOMMEND" && !productToolUsed) {
-      throw llmError("LLM_GUARD_REJECTED");
-    }
-    const products = Array.isArray(loop.toolResults.products) ? loop.toolResults.products : [];
-    if (parsed.intent === "PRODUCT_RECOMMEND" && productToolUsed && !products.length) {
-      /* 有查商品但沒有符合結果：回文字，不進商品推薦卡流程。 */
-      parsed.intent = "CHAT";
-      parsed.reply_text = NO_PRODUCTS_TEXT;
-    }
-
     intent = finalIntent(parsed.intent, loop.webResults);
-    const scope = loop.productRegion || "全省";
     const includeSources = wantsSources && !isPlatformIntent(parsed.intent);
     const sources = includeSources
       ? sourceRequest.sourcesFromTools({
@@ -158,8 +143,7 @@ async function reply(options) {
         .map(function (run) { return run.name; }),
       webResults: loop.webResults,
       includeSources: includeSources,
-      sources: sources,
-      replySuffix: replySuffix(intent, parsed.reply_text, scope)
+      sources: sources
     });
     if (loop.toolResults.market && loop.toolResults.market.found === false) {
       const text = output.reply_text || "";

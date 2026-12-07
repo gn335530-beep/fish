@@ -1,9 +1,9 @@
 /* AI 前端測試共用：假 API、flow 初始化、房間與訊息、store 重設。 */
 
-export const USER = { id: 2, seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" };
-/* 需要個人檔案縣市的測試（例如導購範圍）使用這個 fixture。 */
+export const USER = { id: 2 };
+/* 需要個人檔案縣市的測試（例如行情查詢範圍）使用這個 fixture。 */
 export const USER_CITY = Object.assign({}, USER, { city: "高雄市" });
-export const IDLE = { mode: "idle", draft: null, last_cards: [] };
+export const IDLE = { mode: "idle", draft: null };
 
 export function createMessageFactory() {
   let seq = 0;

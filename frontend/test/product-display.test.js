@@ -1,4 +1,4 @@
-/* 首頁與漁獲列表的直式商品卡：魚種、處理、尾數、雙價、地區與兩個按鈕。 */
+/* 個人頁的直式商品卡：魚種、處理、尾數、雙價、地區與兩個按鈕。 */
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -172,7 +172,7 @@ test("管理模式依狀態顯示下架、重新上架或刪除", function () {
 test("商品詳情頁與腳本已刪除，全站沒有指向它的連結", function () {
   assert.equal(fs.existsSync(new URL("../pages/product-detail.html", import.meta.url)), false);
   assert.equal(fs.existsSync(new URL("../assets/js/pages/product-detail.js", import.meta.url)), false);
-  ["../pages/index.html", "../pages/products.html", "../assets/js/app/05-product-view.js"].forEach(function (path) {
+  ["../pages/profile.html", "../assets/js/app/05-product-view.js"].forEach(function (path) {
     assert.doesNotMatch(read(path), /product-detail|查看詳情/);
   });
 });

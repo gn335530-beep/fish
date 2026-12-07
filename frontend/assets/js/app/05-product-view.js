@@ -1,4 +1,4 @@
-/* 商品（products API）的顯示轉換與首頁／今日漁獲共用的直式商品卡。 */
+/* 商品（products API）的顯示轉換與個人頁直式商品卡。 */
 
 /* 格式化集中於 shared/format.js；這裡用延遲取值，classic 腳本不依賴載入順序。 */
 function productEscape(value) { return window.HaisenFormat.escapeHtml(value); }

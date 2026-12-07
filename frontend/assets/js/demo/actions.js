@@ -10,11 +10,10 @@ import { initDealActions, handleDealAction } from "./deal-actions.js";
 import { initDealReplies } from "./deal-replies.js";
 import { initDealReviews } from "./deal-reviews.js";
 import {
-  submitText, retryReply, publishDraft, explainProduct, beginDeal
+  submitText, retryReply, publishDraft, beginDeal
 } from "./flow.js";
 import {
-  editDraft, cancelListing, dismissCancelListing, confirmCancelListing,
-  acceptSellerConsent, declineSellerConsent
+  editDraft, cancelListing, dismissCancelListing, confirmCancelListing
 } from "./listing-actions.js";
 
 let panel = null;
@@ -124,22 +123,6 @@ export async function handleAction(action, data) {
   }
   if (action === "cancel-listing-dismiss") {
     dismissCancelListing();
-    return;
-  }
-  if (action === "legal-accept") {
-    acceptSellerConsent();
-    return;
-  }
-  if (action === "legal-decline") {
-    declineSellerConsent();
-    return;
-  }
-  if (action === "ask-product") {
-    explainProduct(data.product);
-    return;
-  }
-  if (action === "start-deal") {
-    startDeal(data.product);
     return;
   }
   if (action === "inbox") {

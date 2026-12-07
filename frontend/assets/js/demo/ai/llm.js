@@ -8,14 +8,12 @@ import { draftSlots } from "./llm-slots.js";
 import { applyLlmEdit, platformReply } from "./platform.js";
 import { handleText } from "./service.js";
 import { isBasicModeError, enterBasicMode, applyListingReply } from "./listing-llm.js";
+import { GUIDE_TEXT } from "./texts.js";
 
-const RECOMMEND_BLOCKERS = [INTENT.SELL, INTENT.MARKET, INTENT.CANCEL, INTENT.EDIT];
-const FALLBACK = /你是想賣魚，還是想找魚/;
-
-/* 規則是否只回了通用的「賣魚或找魚」引導；配額提示會取代這句話。 */
+/* 規則是否只回了通用引導；配額提示會取代這句話。 */
 export function isFallbackReply(result) {
   const replies = (result && result.replies) || [];
-  return replies.length === 1 && FALLBACK.test(replies[0].text || "");
+  return replies.length === 1 && (replies[0].text || "") === GUIDE_TEXT;
 }
 
 function mergeListingSlots(ctx, llm) {
@@ -56,10 +54,6 @@ export async function handleMessage(context, text, user, llm) {
     const merged = mergeListingSlots(ctx, llm);
     return { origin: "rules", result: await handleText(merged, userText, user) };
   }
-
-  const productRecommendation = llm && llm.handled && llmIntent === INTENT.PRODUCT_RECOMMEND &&
-    llm.reply_text && RECOMMEND_BLOCKERS.indexOf(ruleIntent) === -1;
-  if (productRecommendation) return { origin: "llm", llm: llm };
 
   if (RULE_PRIORITY_INTENTS.indexOf(ruleIntent) !== -1) {
     /* CANCEL 走既有規則服務，保留修改中與確認中的特殊處理。 */

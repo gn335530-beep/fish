@@ -4,10 +4,6 @@ const MARKET_KEYS = [
   "species_code", "official_name", "scope", "region", "trade_date",
   "price_per_kg", "price_per_taijin", "is_aquaculture"
 ];
-const PRODUCT_KEYS = [
-  "fish_species", "condition", "price", "price_per_taijin",
-  "quantity", "available", "reserved_quantity", "region"
-];
 
 function pick(source, keys) {
   const out = {};
@@ -20,14 +16,6 @@ function pick(source, keys) {
 function marketText(market) {
   if (!market || market.found !== true) return "";
   return JSON.stringify(pick(market, MARKET_KEYS));
-}
-
-function productsText(products) {
-  const rows = (products || []).map(function (product) {
-    return pick(product, PRODUCT_KEYS);
-  });
-  /* count 讓「找到 N 筆」有依據；N 必須等於工具回傳的商品數。 */
-  return JSON.stringify({ count: rows.length, products: rows });
 }
 
 function webText(results) {
@@ -59,14 +47,12 @@ function officialText(toolResults, toolNames) {
   const used = toolNames || [];
   const parts = [];
   if (used.indexOf("get_market_price") !== -1) parts.push(marketText(toolResults && toolResults.market));
-  if (used.indexOf("search_products") !== -1) parts.push(productsText(toolResults && toolResults.products));
   if (used.indexOf("get_local_conditions") !== -1) parts.push(localText(toolResults && toolResults.local));
   return parts.filter(Boolean).join("\n");
 }
 
 module.exports = {
   marketText: marketText,
-  productsText: productsText,
   webText: webText,
   localText: localText,
   officialText: officialText

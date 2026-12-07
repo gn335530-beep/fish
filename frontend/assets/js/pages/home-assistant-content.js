@@ -5,21 +5,6 @@ import { renderMessageBubble } from "../demo/views/messages.js";
 const DEMO_AT = "2026-12-01T09:24:00+08:00";
 const PHOTO = "images/amberjack.png";
 
-const PRODUCT = {
-  type: "product",
-  product_id: "demo_amberjack",
-  fish_species: "紅魽",
-  quantity: 3,
-  condition: "放血冰鎮",
-  region: "澎湖縣",
-  price: 9000,
-  price_per_taijin: 1800,
-  available: 3,
-  reserved_quantity: 0,
-  status: "ACTIVE",
-  photo_url: PHOTO
-};
-
 const DRAFT = {
   type: "draft",
   draft: {
@@ -63,7 +48,6 @@ const MARKET = {
 };
 
 const LISTING_TEXT = "我要賣魚，紅魽 3 尾，放血冰鎮，整批 9000";
-const FIND_TEXT = "我想找今天澎湖釣的紅魽";
 const MARKET_TEXT = "今天花枝的行情？";
 const WEATHER_ASK = "這週末澎湖適合出海嗎？";
 
@@ -103,14 +87,6 @@ export const MODES = {
       return text("me", LISTING_TEXT, "demo-listing-me") +
         text("bot", "資料都齊了，請確認內容後按『確認上架』。", "demo-listing-reply") +
         card(DRAFT, "demo-listing-draft");
-    }
-  },
-  find: {
-    prompt: FIND_TEXT,
-    html: function () {
-      return text("me", FIND_TEXT, "demo-find-me") +
-        text("bot", "澎湖縣找到 1 個商品。", "demo-find-reply") +
-        card(PRODUCT, "demo-find-product");
     }
   },
   market: {

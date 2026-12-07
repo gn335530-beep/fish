@@ -5,18 +5,17 @@ const { preparePage } = require("../helpers/prepare-page");
 
 const PAGES = [
   { name: "首頁", path: "/pages/index.html" },
-  { name: "商品列表", path: "/pages/products.html" },
   { name: "個人資訊", path: "/pages/profile.html?id=1" },
   { name: "登入頁", path: "/pages/login.html" }
 ];
-const ALL_PAGES = ["首頁", "商品列表", "登入頁"];
+const ALL_PAGES = ["首頁", "個人資訊", "登入頁"];
 
 const CACHE_LOCKED_FILES = [
+  { file: "00-shell.js", minVersion: 9, pages: ALL_PAGES },
   { file: "layout.css", minVersion: 10, pages: ALL_PAGES },
   { file: "market.css", minVersion: 9, pages: ALL_PAGES },
-  { file: "product-card-photo.css", minVersion: 13, pages: ["首頁", "商品列表"] },
-  /* 設定頁需要登入，未納入快取檢查；其餘公開頁都鎖定。 */
-  { file: "05-product-view.js", minVersion: 14, pages: ["首頁", "商品列表", "個人資訊"] },
+  { file: "product-card-photo.css", minVersion: 13, pages: ["個人資訊"] },
+  { file: "05-product-view.js", minVersion: 15, pages: ["個人資訊"] },
   { file: "chat-frame.css", minVersion: 3, pages: ALL_PAGES },
   { file: "chat-frame-content.css", minVersion: 1, pages: ALL_PAGES },
   { file: "chat-bubbles.css", minVersion: 6, pages: ALL_PAGES },
@@ -27,7 +26,7 @@ const CACHE_LOCKED_FILES = [
   { file: "deal-cards.css", minVersion: 11, pages: ALL_PAGES },
   { file: "main.js", minVersion: 23, pages: ALL_PAGES },
   { file: "home-assistant.css", minVersion: 9, pages: ["首頁"] },
-  { file: "home-assistant.js", minVersion: 9, pages: ["首頁"] }
+  { file: "home-assistant.js", minVersion: 10, pages: ["首頁"] }
 ];
 
 function localAssets() {

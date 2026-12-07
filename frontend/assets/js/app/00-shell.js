@@ -15,7 +15,6 @@
       '    </a>' +
       '    <nav class="nav__links">' +
       '      <a href="index.html" class="' + active("index") + '">首頁</a>' +
-      '      <a href="products.html" class="' + active("products") + '">今日漁獲</a>' +
       '    </nav>' +
       '    <div class="nav__right">' +
       (showSearch
@@ -45,10 +44,9 @@
       '    <div class="footer__grid">' +
       '      <div>' +
       '        <div class="brand"><span class="brand__mark">一</span><span>一支釣<small></small></span></div>' +
-      '        <p>個人釣客上網販售當日新鮮漁獲的平台<br>今天釣到什麼就賣什麼</p>' +
+      '        <p>把當日漁獲放上菜單，分享給別人<br>登入就能用對話上架</p>' +
       '      </div>' +
-      '      <div><h3>買家</h3><a href="products.html">今日漁獲列表</a><a href="products.html">依魚類與地區篩選</a></div>' +
-      '      <div><h3>釣客</h3><a href="#" data-open-assistant>今日漁獲上架</a><a href="login.html">釣客登入</a></div>' +
+      '      <div><h3>開始使用</h3><a href="#" data-open-assistant>AI 上架小幫手</a><a href="login.html">登入／註冊</a></div>' +
       '    </div>' +
       '    <div class="footer__bottom"><span>© 2026 一支釣 </span></div>' +
       '  </div>' +

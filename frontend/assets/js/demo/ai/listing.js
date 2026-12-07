@@ -9,33 +9,27 @@ import { detectIntent } from "./rules.js";
 import { quoteForDraft, hasPrice } from "./listing-market.js";
 import { resolveCandidates, candidateReply } from "./listing-species.js";
 
-function makeContext(mode, draft, lastCards) {
+function makeContext(mode, draft) {
   return {
     mode: mode,
     draft: draft,
-    last_cards: lastCards,
-    selected_product_id: null,
     editing: null,
     choosing_edit: null,
     market_quoted: false,
-    pending_sale_text: null,
-    awaiting_consent: false,
     detail_asked: false
   };
 }
 
 export function resetContext() {
-  return makeContext("idle", null, []);
+  return makeContext("idle", null);
 }
 
-/* 保留未知的 context 欄位（例如法規確認狀態），不要用固定欄位覆寫整個物件。 */
+/* 保留未知的 context 欄位，不要用固定欄位覆寫整個物件。 */
 export function normalize(context) {
   const source = context || {};
   return Object.assign({}, source, {
     mode: source.mode || "idle",
     draft: source.draft || null,
-    last_cards: source.last_cards || [],
-    selected_product_id: source.selected_product_id || null,
     editing: source.editing || null,
     market_quoted: source.market_quoted === true,
     detail_asked: source.detail_asked === true,
@@ -102,8 +96,6 @@ export async function advance(ctx, user) {
 export async function startListing(text, user, base) {
   const draft = mergeDraft(null, extractSlots(text, null));
   const ctx = withDraft(base, draft, {
-    last_cards: [],
-    selected_product_id: null,
     editing: null,
     market_quoted: false,
     detail_asked: false

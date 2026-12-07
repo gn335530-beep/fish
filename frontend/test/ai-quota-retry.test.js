@@ -61,7 +61,7 @@ test("規則無法處理時顯示提示與重試按鈕，不寫入一般引導�
   assert.equal(notifyError, null);
   assert.equal(store.state.aiRetry.messageId, "msg_1");
   assert.equal(store.state.aiRetry.roomId, "conv_1");
-  assert.doesNotMatch(assistantTexts().join("\n"), /你是想賣魚/);
+  assert.doesNotMatch(assistantTexts().join("\n"), /你可以說「我要賣魚」/);
   assert.match(html(), /目前無法上網查詢/);
   assert.match(html(), /data-action="ai-retry"/);
   assert.match(html(), /重試/);
@@ -108,7 +108,7 @@ test("非可重試錯誤維持靜默 fallback，不顯示技術錯誤", async fu
 
   assert.equal(store.state.aiRetry, null);
   assert.equal(notifyError, null);
-  assert.match(assistantTexts().join("\n"), /你是想賣魚/);
+  assert.match(assistantTexts().join("\n"), /你可以說「我要賣魚」/);
   assert.doesNotMatch(html(), /LLM_TIMEOUT|data-action="ai-retry"/);
 });
 
@@ -122,7 +122,7 @@ test("重試後變成非可重試錯誤時安靜回到規則", async function ()
   await flow.retryReply();
 
   assert.equal(store.state.aiRetry, null);
-  assert.match(assistantTexts().join("\n"), /你是想賣魚/);
+  assert.match(assistantTexts().join("\n"), /你可以說「我要賣魚」/);
   assert.doesNotMatch(html(), /data-action="ai-retry"/);
 });
 

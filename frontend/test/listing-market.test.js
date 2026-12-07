@@ -8,13 +8,23 @@ import {
 
 test.beforeEach(resetFixture);
 
+test("第一次賣魚直接進入上架，不顯示法規告知卡", async function () {
+  const result = await service.handleText(null, "我要賣魚", { city: "高雄市" });
+  assert.equal(result.context.mode, "listing");
+  assert.equal(result.context.draft.fish_species, "");
+  assert.equal(result.replies.some(function (reply) {
+    return reply.card && reply.card.type === "legal_consent";
+  }), false);
+  assert.match(textOf(result), /想要販售什麼魚類/);
+});
+
 test("非價格欄位齊了先送行情卡，再問售價", async function () {
   const started = await service.handleText(
     null,
     "我要賣花枝 3公斤 2尾 放血冰鎮",
-    { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" }
+    { city: "高雄市" }
   );
-  const result = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
+  const result = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市" });
   const card = cardOf(result);
   assert.ok(card, "應有行情卡");
   assert.equal(result.context.draft.species_code, 2166);
@@ -46,9 +56,9 @@ test("已提供售價時行情卡後直接顯示草稿，不重問價格", async
   const started = await service.handleText(
     null,
     "我要賣花枝 2尾 放血冰鎮 整批 1000 每台斤 200",
-    { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" }
+    { city: "高雄市" }
   );
-  const result = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
+  const result = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市" });
   assert.ok(cardOf(result));
   assert.doesNotMatch(textOf(result), /多少錢|整批要賣多少錢/);
   assert.ok(result.replies.some(function (reply) {
@@ -60,9 +70,9 @@ test("補完照片後只出一次行情卡", async function () {
   const started = await service.handleText(
     null,
     "我要賣花枝 2尾 放血冰鎮 整批 1000 每台斤 200",
-    { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" }
+    { city: "高雄市" }
   );
-  const photographed = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
+  const photographed = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市" });
   assert.doesNotMatch(textOf(photographed), /多少錢/);
   assert.ok(photographed.replies.some(function (reply) {
     return reply.card && reply.card.type === "draft";
@@ -77,10 +87,10 @@ test("上架土魠魚時草稿保存 fish_species 與官方代碼", async functi
   const started = await service.handleText(
     null,
     "我要賣土魠魚 3公斤 2尾 放血冰鎮",
-    { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" }
+    { city: "高雄市" }
   );
   const result = await service.handlePhoto(started.context, "/uploads/a.jpg", {
-    city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z"
+    city: "高雄市"
   });
   assert.equal(result.context.draft.fish_species, "土魠魚");
   assert.equal(result.context.draft.species_code, 2141);
@@ -93,9 +103,9 @@ test("查無代碼仍顯示暫無行情並可繼續定價", async function () {
   const started = await service.handleText(
     null,
     "我要賣鮭魚 3公斤 2尾 放血冰鎮",
-    { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" }
+    { city: "高雄市" }
   );
-  const result = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
+  const result = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市" });
   assert.equal(result.context.draft.species_code, null);
   assert.match(textOf(result), /暫無行情/);
   assert.match(textOf(result), /整批要賣多少錢/);
@@ -106,10 +116,10 @@ test("魚種對到多個代碼時先讓使用者選擇，選定後才查行情",
   const started = await service.handleText(
     null,
     "我要賣石斑 3公斤 2尾 放血冰鎮",
-    { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" }
+    { city: "高雄市" }
   );
   const asked = await service.handlePhoto(started.context, "/uploads/a.jpg", {
-    city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z"
+    city: "高雄市"
   });
   assert.match(textOf(asked), /搜尋到多種石斑，請問是哪一種石斑？請選擇：/);
   assert.match(textOf(asked), /龍膽石斑/);
@@ -118,7 +128,7 @@ test("魚種對到多個代碼時先讓使用者選擇，選定後才查行情",
   assert.equal(cardOf(asked), null);
 
   const picked = await service.handleText(asked.context, "龍膽石斑", {
-    city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z"
+    city: "高雄市"
   });
   assert.equal(picked.context.draft.fish_species, "石斑");
   assert.equal(picked.context.draft.species_code, 2202);
@@ -129,7 +139,7 @@ test("魚種對到多個代碼時先讓使用者選擇，選定後才查行情",
 });
 
 test("上架候選官方名稱相同時附代碼，可用代碼選定", async function () {
-  const user = { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" };
+  const user = { city: "高雄市" };
   const started = await service.handleText(null, "我要賣石鱸 2尾 放血冰鎮", user);
   const asked = await service.handlePhoto(started.context, "/uploads/a.jpg", user);
   const text = textOf(asked);
@@ -149,8 +159,8 @@ test("上架候選官方名稱相同時附代碼，可用代碼選定", async fu
 
 test("查無行情時回暫無行情，不編造數字", async function () {
   setMarket({ found: false, reason: "NO_TRADE_DATA" });
-  const started = await service.handleText(null, "我要賣花枝 3公斤 2尾 放血冰鎮", { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
-  const result = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
+  const started = await service.handleText(null, "我要賣花枝 3公斤 2尾 放血冰鎮", { city: "高雄市" });
+  const result = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市" });
   assert.match(textOf(result), /暫無行情/);
   assert.doesNotMatch(textOf(result), /沒有今天的/);
   assert.doesNotMatch(textOf(result), /\d|元／/);
@@ -159,30 +169,28 @@ test("查無行情時回暫無行情，不編造數字", async function () {
 
 test("上游失敗時回暫無行情，仍可繼續定價", async function () {
   setMarket({ found: false, reason: "UPSTREAM_UNAVAILABLE" });
-  const started = await service.handleText(null, "我要賣花枝 3公斤 2尾 放血冰鎮", { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
-  const result = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
+  const started = await service.handleText(null, "我要賣花枝 3公斤 2尾 放血冰鎮", { city: "高雄市" });
+  const result = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市" });
   assert.match(textOf(result), /暫無行情/);
   assert.doesNotMatch(textOf(result), /暫時無法取得/);
   assert.match(textOf(result), /整批要賣多少錢/);
 });
 
-test("保留未知的 context 欄位，法規確認狀態不被清掉", async function () {
+test("保留未知的 context 欄位", async function () {
   const context = {
     mode: "idle",
     draft: null,
     last_cards: [],
-    pending_sale_text: "我要賣花枝",
-    awaiting_consent: true
+    marker: "keep"
   };
-  const result = await service.handleText(context, "我要賣花枝 3公斤 2尾 放血冰鎮", { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
-  assert.equal(result.context.pending_sale_text, "我要賣花枝");
-  assert.equal(result.context.awaiting_consent, true);
+  const result = await service.handleText(context, "我要賣花枝 3公斤 2尾 放血冰鎮", { city: "高雄市" });
+  assert.equal(result.context.marker, "keep");
 });
 
 test("行情回應缺少 history 時仍顯示卡片，不編造走勢", async function () {
   setMarket(quote({ history: [] }));
-  const started = await service.handleText(null, "我要賣花枝 3公斤 2尾 放血冰鎮", { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
-  const result = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市", seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
+  const started = await service.handleText(null, "我要賣花枝 3公斤 2尾 放血冰鎮", { city: "高雄市" });
+  const result = await service.handlePhoto(started.context, "/uploads/a.jpg", { city: "高雄市" });
   const card = cardOf(result);
   assert.equal(card.history.length, 0);
   assert.equal(card.high, null);

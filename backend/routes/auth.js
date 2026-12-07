@@ -24,7 +24,6 @@ function newUser(data) {
     completed_deals: 0,
     no_show_count: 0,
     is_blacklisted: false,
-    seller_terms_accepted_at: null,
     bank_code: "",
     bank_account: "",
     bank_account_name: ""
@@ -153,14 +152,6 @@ router.put("/api/users/profile", requireUser, function (req, res) {
 
   const updated = patch("users", req.user.id, changes) || findById("users", req.user.id);
   ok(res, publicUser(updated), "個人檔案已更新");
-});
-
-router.post("/api/users/seller-consent", requireUser, function (req, res) {
-  const existing = req.user.seller_terms_accepted_at;
-  const updated = existing
-    ? req.user
-    : patch("users", req.user.id, { seller_terms_accepted_at: new Date().toISOString() });
-  ok(res, { user: publicUser(updated) }, "已記錄販賣確認");
 });
 
 module.exports = router;

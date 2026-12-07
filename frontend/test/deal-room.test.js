@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 const calls = [];
 
 globalThis.window = {
-  location: { pathname: "/pages/products.html", href: "" },
+  location: { pathname: "/pages/profile.html", href: "" },
   HaisenAPI: {
     getToken: function () { return "token"; },
     request: async function (path) {

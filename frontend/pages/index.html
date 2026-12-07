@@ -4,14 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg?v=v8">
-<title>一支釣 — 個人釣客的當日漁獲，直接賣給你</title>
-<meta name="description" content="一支釣：個人釣客上網販售當日新鮮漁獲，買家為一般個人消費者。今天釣到什麼就賣什麼，與釣客約定面交。">
+<title>一支釣 — 智能上架工具</title>
+<meta name="description" content="一支釣：用對話把當日漁獲上架，查行情、天氣與海況，個人頁就是可分享的菜單。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&family=Noto+Serif+TC:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/base.css?v=v8">
 <link rel="stylesheet" href="../assets/css/layout.css?v=v10">
-<link rel="stylesheet" href="../assets/css/product-card.css?v=v16">
-<link rel="stylesheet" href="../assets/css/product-card-photo.css?v=v13">
 <link rel="stylesheet" href="../assets/css/components.css?v=v9">
 <link rel="stylesheet" href="../assets/css/market.css?v=v9">
 <link rel="stylesheet" href="../assets/css/features.css?v=v8">
@@ -19,7 +17,6 @@
 <link rel="stylesheet" href="../assets/css/deal-bot.css?v=v9">
 <link rel="stylesheet" href="../assets/css/deal-views.css?v=v9">
 <link rel="stylesheet" href="../assets/css/deal-cards.css?v=v11">
-<link rel="stylesheet" href="../assets/css/recommendation-card.css?v=v3">
 <link rel="stylesheet" href="../assets/css/market-card.css?v=v17">
 <link rel="stylesheet" href="../assets/css/market-card-chart.css?v=v10">
 <link rel="stylesheet" href="../assets/css/market-card-calc.css?v=v15">
@@ -42,7 +39,7 @@
 <body>
 <!-- 共用頁殼：導覽列 -->
 <div id="site-header" data-page="index" data-search="off"></div>
-<script src="../assets/js/app/00-shell.js?v=v8"></script>
+<script src="../assets/js/app/00-shell.js?v=v9"></script>
 <!-- ============ AI 上架小幫手 ============ -->
 <section class="section ha" id="assistant">
   <div class="wrap ha__grid">
@@ -51,7 +48,6 @@
       <p class="ha__lead">說清楚魚種、尾數、處理與售價，就能上架；其他問題，直接問 AI。</p>
       <div class="ha-tabs" role="tablist" aria-label="AI 上架小幫手功能">
         <button type="button" role="tab" id="ha-tab-listing" aria-controls="ha-panel" aria-selected="true" tabindex="0" data-mode="listing"><b>上架工具</b><span>說魚種、尾數、處理與售價</span></button>
-        <button type="button" role="tab" id="ha-tab-find" aria-controls="ha-panel" aria-selected="false" tabindex="-1" data-mode="find"><b>找魚</b><span>說縣市、魚種或預算</span></button>
         <button type="button" role="tab" id="ha-tab-market" aria-controls="ha-panel" aria-selected="false" tabindex="-1" data-mode="market"><b>問行情</b><span>官方平均價、日期與來源</span></button>
         <button type="button" role="tab" id="ha-tab-weather" aria-controls="ha-panel" aria-selected="false" tabindex="-1" data-mode="weather"><b>問天氣</b><span>天氣、海況、潮汐與釣魚建議</span></button>
       </div>
@@ -67,30 +63,14 @@
     </figure>
   </div>
 </section>
-<!-- ============ 今日漁獲 ============ -->
-<section class="section catch-section" style="background:var(--surface)">
-  <div class="wrap">
-    <div class="section-head section-head--split">
-      <div>
-        <span class="eyebrow">Today's Catch</span>
-        <h2>今日漁獲</h2>
-        <p class="lead" style="margin-top:14px">各地釣客今日上架的新鮮漁獲，今日共 <b id="today-catch-count">0</b> 筆，數量有限、售完為止。</p>
-      </div>
-      <a href="products.html" class="btn btn--quiet">查看全部今日漁獲</a>
-    </div>
-    <div class="grid grid--4 catch-grid" id="today-catch"><p class="state-msg">載入漁獲中…</p></div>
-  </div>
-</section>
 <div id="site-footer"></div>
 <script src="../assets/js/config.js?v=v8"></script>
 <script src="../assets/js/api/client.js?v=v10"></script>
 <script src="../assets/js/api/auth.js?v=v10"></script>
-<script type="module" src="../assets/js/api/products.js?v=v10"></script>
 <script src="../assets/js/app/02-account.js?v=v10"></script>
 <script src="../assets/js/app/03-ui.js?v=v8"></script>
 <script src="../assets/js/shared/regions-data.js?v=v8"></script>
 <script src="../assets/js/app/04-regions.js?v=v8"></script>
-<script src="../assets/js/app/05-product-view.js?v=v14"></script>
 <script type="module" src="../assets/js/demo/main.js?v=v23"></script>
 <script src="../assets/js/app/06-drawer.js?v=v10"></script>
 <script src="../assets/js/app/07-drawer-panels.js?v=v9"></script>
@@ -100,7 +80,6 @@
 <script src="../assets/js/app/10-trade-history.js?v=v9"></script>
 <script src="../assets/js/app/11-listing-history.js?v=v4"></script>
 <script src="../assets/js/app/12-listing-actions.js?v=v2"></script>
-<script type="module" src="../assets/js/pages/home-assistant.js?v=v9"></script>
-<script src="../assets/js/pages/index.js?v=v8"></script>
+<script type="module" src="../assets/js/pages/home-assistant.js?v=v10"></script>
 </body>
 </html>

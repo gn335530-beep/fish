@@ -64,7 +64,7 @@ test("handled:false 時走既有規則，不顯示技術錯誤", async function 
 
   assert.equal(notifyError, null);
   assert.equal(assistantTexts().length, 1);
-  assert.match(assistantTexts()[0], /你是想賣魚，還是想找魚/);
+  assert.match(assistantTexts()[0], /你可以說「我要賣魚」/);
 });
 
 test("等待期間顯示「小幫手正在輸入…」，回覆後消失", async function () {
@@ -111,8 +111,7 @@ test("上架流程進行中仍呼叫 AI，但 CHAT 文字被忽略並繼續追�
   };
   const listingContext = {
     mode: "listing",
-    draft: { fish_species: "花枝", quantity: null, condition: "放血冰鎮", photo_url: "/uploads/a.jpg", price: null },
-    last_cards: []
+    draft: { fish_species: "花枝", quantity: null, condition: "放血冰鎮", photo_url: "/uploads/a.jpg", price: null }
   };
   store.update({ room: { id: "conv_1", type: "assistant", context: listingContext } });
 
@@ -139,7 +138,7 @@ test("等待中送出的第二則訊息不會遺失", async function () {
 test("每間助手房只用自己的 context 呼叫 AI", async function () {
   aiReply = { handled: true, intent: "CHAT", reply_text: "好的。", sources: [], slots: {}, tool_results: {} };
   const first = { mode: "listing", draft: { fish_species: "花枝", quantity: 2 } };
-  const second = { mode: "shopping", draft: null, last_cards: ["prd_b"] };
+  const second = { mode: "idle", draft: null, marker: "room-b" };
 
   store.update({ room: { id: "conv_a", type: "assistant", context: first }, messages: [] });
   await flow.submitText("第一間");

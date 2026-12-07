@@ -45,11 +45,9 @@ test("國外地點天氣第一輪要求 web_search", async function () {
   });
 });
 
-test("商品推薦第一輪要求 search_products", async function () {
+test("找魚問題不再強制商品工具", async function () {
   const input = await ask("有什麼適合乾煎、500 元以內的白肉魚？");
-  assert.deepEqual(input.toolConfig, {
-    functionCallingConfig: { mode: "ANY", allowedFunctionNames: ["search_products"] }
-  });
+  assert.equal(input.toolConfig, undefined);
 });
 
 test("一般知識與平台意圖不強制工具", async function () {

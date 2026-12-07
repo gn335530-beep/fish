@@ -1,4 +1,4 @@
-/* 首頁助手區：四個分頁、真實卡面、鍵盤操作、面板標題與視覺基準。 */
+/* 首頁助手區：三個分頁、真實卡面、鍵盤操作、面板標題與視覺基準。 */
 
 const { test, expect } = require("@playwright/test");
 const { VISUAL_BASELINE } = require("../config");
@@ -31,21 +31,11 @@ test("首頁預設上架工具與草稿卡，切換分頁顯示真正的卡面",
   expect(draftWidth).toBeCloseTo(329, 0);
   await expect(page.locator("#ha-body .fm-card--draft button").first()).toHaveAttribute("tabindex", "-1");
 
-  await page.locator("#ha-tab-find").click();
-  await expect(page.locator("#ha-tab-find")).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator("#ha-tab-listing")).toHaveAttribute("aria-selected", "false");
-  await expect(page.locator("#ha-status")).toHaveText("找魚");
-  await expect(page.locator("#ha-panel")).toHaveAttribute("aria-labelledby", "ha-tab-find");
-  await expect(page.locator("#ha-body .fm-card--product")).toBeVisible();
-  await expect(page.locator("#ha-body")).toContainText("澎湖縣找到 1 個商品。");
-  const productWidth = await page.locator("#ha-body .fm-card--product").evaluate(function (node) {
-    return node.getBoundingClientRect().width;
-  });
-  expect(productWidth).toBeCloseTo(329, 0);
-
   await page.locator("#ha-tab-market").click();
   await expect(page.locator("#ha-tab-market")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#ha-tab-listing")).toHaveAttribute("aria-selected", "false");
   await expect(page.locator("#ha-status")).toHaveText("問行情");
+  await expect(page.locator("#ha-panel")).toHaveAttribute("aria-labelledby", "ha-tab-market");
   await expect(page.locator("#ha-body .fm-card--market")).toBeVisible();
   const marketWidth = await page.locator("#ha-body .fm-card--market").evaluate(function (node) {
     return node.getBoundingClientRect().width;
@@ -69,24 +59,22 @@ test("分頁支援方向鍵切換並同步面板副標", async function ({ page 
 
   await page.locator("#ha-tab-listing").focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#ha-tab-find")).toBeFocused();
-  await expect(page.locator("#ha-tab-find")).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator("#ha-status")).toHaveText("找魚");
-
-  await page.keyboard.press("ArrowDown");
   await expect(page.locator("#ha-tab-market")).toBeFocused();
   await expect(page.locator("#ha-tab-market")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#ha-status")).toHaveText("問行情");
 
-  await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#ha-tab-weather")).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#ha-tab-listing")).toBeFocused();
-  await expect(page.locator("#ha-tab-listing")).toHaveAttribute("aria-selected", "true");
-
-  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowDown");
   await expect(page.locator("#ha-tab-weather")).toBeFocused();
   await expect(page.locator("#ha-tab-weather")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#ha-status")).toHaveText("問天氣");
+
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#ha-tab-listing")).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#ha-tab-market")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("#ha-tab-listing")).toBeFocused();
+  await expect(page.locator("#ha-tab-listing")).toHaveAttribute("aria-selected", "true");
   await expectNoHorizontalOverflow(page);
 });
 
@@ -103,7 +91,7 @@ test("未登入按 CTA 開啟真正的助手並顯示登入引導", async functi
   await page.goto("/pages/index.html");
   await page.locator("#ha-cta").click();
   await expect(page.locator("#fm-panel")).toBeVisible();
-  await expect(page.locator("#fm-body")).toContainText("登入後就能用對話買魚、賣魚。");
+  await expect(page.locator("#fm-body")).toContainText("登入後就能用對話上架漁獲");
 });
 
 test("登入後 CTA 從收件匣切回助手房並帶入目前範例問題", async function ({ page }) {
@@ -121,10 +109,10 @@ test("登入後 CTA 從收件匣切回助手房並帶入目前範例問題", asy
   await expect(page.locator("#fm-input")).toHaveValue("我要賣魚，紅魽 3 尾，放血冰鎮，整批 9000");
 
   await page.locator('#fm-panel [data-action="close"]').click();
-  await page.locator("#ha-tab-find").click();
-  await expect(page.locator("#ha-cta")).toHaveAttribute("data-ha-prompt", "我想找今天澎湖釣的紅魽");
+  await page.locator("#ha-tab-weather").click();
+  await expect(page.locator("#ha-cta")).toHaveAttribute("data-ha-prompt", "這週末澎湖適合出海嗎？");
   await page.locator("#ha-cta").click();
-  await expect(page.locator("#fm-input")).toHaveValue("我想找今天澎湖釣的紅魽");
+  await expect(page.locator("#fm-input")).toHaveValue("這週末澎湖適合出海嗎？");
 });
 
 test("首頁助手區視覺基準", async function ({ page }) {

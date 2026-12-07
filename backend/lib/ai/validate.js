@@ -13,10 +13,10 @@ const { sanitizeSlots } = require("./slots");
 /* intent 常數與前端 `frontend/assets/js/demo/ai/intents.js` 對應（前後端各別維護，改任一邊要同步另一邊）：
    INTENTS ↔ INTENT、PLATFORM_INTENTS ↔ PLATFORM_INTENTS、REPLY_INTENTS ↔ REPLY_INTENTS。 */
 const INTENTS = [
-  "SELL", "BUY", "MARKET", "CANCEL", "EDIT", "CHAT", "WEB", "PRODUCT_RECOMMEND", "UNKNOWN"
+  "SELL", "MARKET", "CANCEL", "EDIT", "CHAT", "WEB", "UNKNOWN"
 ];
-const PLATFORM_INTENTS = ["SELL", "BUY", "MARKET", "CANCEL", "EDIT"];
-const REPLY_INTENTS = ["CHAT", "WEB", "PRODUCT_RECOMMEND"];
+const PLATFORM_INTENTS = ["SELL", "MARKET", "CANCEL", "EDIT"];
+const REPLY_INTENTS = ["CHAT", "WEB"];
 const MAX_REPLY = 500;
 const URL_RE = /https?:\/\/[^\s<>"'，。！？；：、（）【】\u4e00-\u9fff]+/gi;
 
@@ -73,11 +73,6 @@ function normalizeOutput(parsed, options) {
   let replyText = parsed.reply_text == null ? null : parsed.reply_text;
   if (replyText !== null && typeof replyText !== "string") throw invalidOutput();
   if (replyText !== null) replyText = stripUrls(replyText) || null;
-  /* 查詢範圍後綴只在加入後仍不超過上限時附加；超限就省略，保留原回覆。 */
-  if (replyText && options.replySuffix &&
-    replyText.length + options.replySuffix.length <= MAX_REPLY) {
-    replyText += options.replySuffix;
-  }
   if (replyText !== null && replyText.length > MAX_REPLY) throw invalidOutput();
 
   const platform = PLATFORM_INTENTS.indexOf(parsed.intent) !== -1;
@@ -87,7 +82,7 @@ function normalizeOutput(parsed, options) {
     throw invalidOutput();
   }
   const notes = [];
-  if (!platform && parsed.intent !== "PRODUCT_RECOMMEND") {
+  if (!platform) {
     if (needsTemperatureNote(replyText, localResults)) notes.push(TEMP_MISSING_TEXT);
     if (needsTideNote(replyText, localResults)) notes.push(TIDE_MISSING_TEXT);
   }
@@ -107,9 +102,6 @@ function normalizeOutput(parsed, options) {
   let replyEvidence = officialText;
   if (parsed.intent === "WEB") {
     replyEvidence = localUsed ? webText + "\n" + localText : webText;
-  }
-  if (parsed.intent === "PRODUCT_RECOMMEND") {
-    replyEvidence = evidence.productsText(options.toolResults && options.toolResults.products);
   }
 
   const replyPool = parsed.intent === "WEB"

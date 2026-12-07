@@ -91,6 +91,23 @@ test("CHAT 回傳結構化結果且不寫入任何訊息", async function () {
   assert.equal((await h.messages(room.id)).length, before);
 });
 
+test("舊的 BUY 與 PRODUCT_RECOMMEND 輸出視為無效，不產生商品卡", async function () {
+  for (const intent of ["BUY", "PRODUCT_RECOMMEND"]) {
+    h.reset();
+    h.useJson(Object.assign({}, CHAT, {
+      intent: intent,
+      reply_text: "找魚結果",
+      tool_results: { products: [{ id: "prd_a" }] }
+    }));
+    const room = await h.createRoom();
+    const message = await h.sendUser(room.id, "今天有什麼魚");
+
+    const data = (await h.reply(room.id, message.id)).body.data;
+    assert.equal(data.handled, false, intent);
+    assert.equal(data.error_code, "LLM_INVALID_OUTPUT", intent);
+  }
+});
+
 test("LLM_MODEL 可更換，一般回覆 timeout 預設 15 秒", async function () {
   h.reset({ LLM_MODEL: "gemini-custom" });
   h.useJson(CHAT);

@@ -11,7 +11,8 @@ test.beforeEach(async function ({ page }) {
 
 test("首頁沒有水平溢出，助手面板可開啟與關閉", async function ({ page }) {
   await page.goto("/pages/index.html");
-  await expect(page.locator("#today-catch .catch-card").first()).toBeVisible();
+  await expect(page.locator("#ha-panel")).toBeVisible();
+  await expect(page.locator("#today-catch")).toHaveCount(0);
   await waitForFonts(page);
   await expectNoHorizontalOverflow(page);
 
@@ -23,7 +24,7 @@ test("首頁沒有水平溢出，助手面板可開啟與關閉", async function
   await toggle.click();
   await expect(panel).toBeVisible();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#fm-body")).toContainText("登入後就能用對話買魚、賣魚。");
+  await expect(page.locator("#fm-body")).toContainText("登入後就能用對話上架漁獲");
 
   const box = await panel.boundingBox();
   const viewport = page.viewportSize();

@@ -1,8 +1,8 @@
-/* 對話流程：送出訊息、上傳照片、發布草稿、商品諮詢。 */
+/* 對話流程：送出訊息、上傳照片、發布草稿。 */
 
 import { state, update, replaceMessages, appendMessages } from "./store.js";
 import * as api from "./api.js";
-import { getProduct, createProduct } from "../api/products.js";
+import { createProduct } from "../api/products.js";
 import * as ai from "./ai/service.js";
 import { resetContext } from "./ai/listing.js";
 import { sendAiReply, retryAiReply } from "./ai/reply-flow.js";
@@ -57,7 +57,7 @@ export async function runReplies(result, roomId) {
   if (result.context && isCurrentRoom(targetId)) {
     update({ room: Object.assign({}, state.room, { context: result.context }) });
   }
-  /* 法規確認後只留新的提問，先前的對話紀錄一併從後端清除。 */
+  /* 需要清除歷史的回覆只保留這一輪新訊息。 */
   if (result.clear_history && created.length) {
     let clearError = null;
     try {
@@ -127,11 +127,6 @@ export async function publishDraft() {
   const roomId = room.id;
   update({ publishing: true });
   try {
-    if (ai.needsConsent(state.user)) {
-      await runReplies(ai.requestConsent(context, context.pending_sale_text || "我要賣魚"), roomId);
-      return;
-    }
-
     const product = await createProduct(draftToProduct(draft, state.user));
     const notice = "已上架：" + product.title;
     const message = await api.sendMessage(roomId, {
@@ -156,15 +151,6 @@ export async function publishDraft() {
     if (isCurrentRoom(roomId)) ui.notify(error);
   } finally {
     update({ publishing: false });
-  }
-}
-
-export async function explainProduct(productId) {
-  try {
-    const product = await getProduct(productId);
-    await runReplies(await ai.explainProduct(product, state.room.context));
-  } catch (error) {
-    ui.notify(error);
   }
 }
 

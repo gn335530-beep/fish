@@ -64,7 +64,7 @@ test("一句話同時有賣魚與其他問題時只處理賣魚", async function
   assert.match(assistantText(), /商品照片/);
 });
 
-test("平台意圖優先於商品推薦", async function () {
+test("平台意圖優先於模型誤判的商品推薦", async function () {
   aiReply = {
     handled: true,
     intent: "PRODUCT_RECOMMEND",
@@ -92,7 +92,7 @@ test("LLM_GUARD_REJECTED 時前端 fallback，不寫入訊息", async function (
   await flow.submitText("吳郭魚口感如何");
 
   assert.doesNotMatch(assistantText(), /999|花枝每台斤/);
-  assert.match(assistantText(), /你是想賣魚，還是想找魚/);
+  assert.match(assistantText(), /你可以說「我要賣魚」/);
 });
 
 test("SELL slots 保留官方代碼，魚種與代碼都寫進草稿", async function () {

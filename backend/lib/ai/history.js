@@ -1,6 +1,6 @@
 /* 對話歷史與 context 摘要：只把模型需要的欄位送出，卡片不送完整 JSON。 */
 
-const { all, findById } = require("../store");
+const { all } = require("../store");
 const { redactText, redactFields } = require("./redact");
 
 const DRAFT_KEYS = [
@@ -36,7 +36,6 @@ function cardSummary(card) {
   }
   if (type === "deal_cancelled") return "取消協議卡";
   if (type === "review") return "評價卡";
-  if (type === "legal_consent") return "法規告知卡";
   if (type === "draft_cancel") return "取消上架確認卡";
   if (type === "sources") return "資料來源卡";
   return "卡片：" + oneLine(type || "未知");
@@ -95,18 +94,6 @@ function draftSummary(draft) {
   return out;
 }
 
-function productBrief(id) {
-  const product = findById("products", String(id));
-  if (!product) return { id: String(id) };
-  return {
-    id: String(id),
-    fish_species: product.fish_species || "",
-    condition: product.condition || "",
-    price: Number(product.price) || 0,
-    region: product.region || ""
-  };
-}
-
 /* context 只留模型需要的欄位；照片、電話、地址與其他前端狀態一律不送。 */
 function contextSummary(context) {
   const source = context && typeof context === "object" && !Array.isArray(context) ? context : {};
@@ -114,12 +101,8 @@ function contextSummary(context) {
   if (source.mode) out.mode = oneLine(source.mode).slice(0, 20);
   const draft = draftSummary(source.draft);
   if (draft) out.draft = draft;
-  if (Array.isArray(source.last_cards)) {
-    out.last_cards = source.last_cards.slice(0, 5).map(productBrief);
-  }
-  if (source.selected_product_id) out.selected_product_id = String(source.selected_product_id);
   if (source.editing && source.editing.slot) out.editing = { slot: String(source.editing.slot) };
-  /* listing context 的修正歷史、使用者確認字串與待同意縮短版，只送模型需要的欄位。 */
+  /* listing context 的修正歷史、使用者確認字串與處理方式提議，只送模型需要的欄位。 */
   if (Array.isArray(source.correction_history)) {
     out.correction_history = source.correction_history.slice(-20);
   }

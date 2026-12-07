@@ -22,7 +22,7 @@ npm run test:e2e
 - `deviceScaleFactor: 1`、`zh-TW`、`Asia/Taipei`。
 - 截圖前停用動畫並等待 `document.fonts.ready`。
 - 行情 API 由 `e2e/fixtures/market.js` 的固定資料在瀏覽器層攔截；不得呼叫真實批發行情上游。
-- 測試後端以 `LLM_ENABLED=false` 啟動；助手房使用規則引擎，頁面不得呼叫 Gemini 或 Tavily。交易房不得呼叫 `/api/ai/reply`。`assistant-offline.spec.js` 覆蓋上架、找魚、行情與交易房。
+- 測試後端以 `LLM_ENABLED=false` 啟動；助手房使用規則引擎，頁面不得呼叫 Gemini 或 Tavily。交易房不得呼叫 `/api/ai/reply`。`assistant-offline.spec.js` 覆蓋上架、行情與交易房。
 
 ## Baseline 規則
 
@@ -45,7 +45,6 @@ e2e/
   helpers/market-fixture.js 行情 API 攔截
   helpers/market-card-page.js 載入行情卡 fixture
   helpers/prepare-page.js  每個 spec 共用的頁面前置
-  helpers/product-card.js  商品卡照片框量測
   helpers/test-api.js      把前台 API base 指到測試後端
   scripts/start-backend.js 重建測試資料庫並啟動後端
   tests/*.spec.js          瀏覽器案例

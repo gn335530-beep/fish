@@ -1,11 +1,10 @@
-/* AI 回覆批次：文字、行情卡、資料來源卡與商品卡；卡片只由工具結果產生。 */
+/* AI 回覆批次：文字、行情卡與資料來源卡；卡片只由工具結果產生。 */
 
 import * as api from "../api.js";
 import { INTENT } from "./intents.js";
 import { handleMessage } from "./llm.js";
 import { hintedSpecies } from "./llm-slots.js";
 import { buildMarketQuoteCard } from "./market-quote-card.js";
-import { productCard, shoppingContext } from "./shopping.js";
 import { safeSources } from "./sources.js";
 
 export async function requestReply(room, message, userText, user) {
@@ -25,11 +24,6 @@ function marketCard(market, llm) {
   return buildMarketQuoteCard(market, { speciesName: usedName });
 }
 
-function productCards(llm) {
-  if (!llm.tool_results || !Array.isArray(llm.tool_results.products)) return [];
-  return llm.tool_results.products.slice(0, 5);
-}
-
 export function llmBatch(llm) {
   const replies = [];
   if (llm.reply_text) replies.push({ text: llm.reply_text });
@@ -42,11 +36,5 @@ export function llmBatch(llm) {
   const sources = safeSources(llm.sources);
   if (sources.length) replies.push({ card: { type: "sources", sources: sources } });
 
-  if (llm.intent !== INTENT.PRODUCT_RECOMMEND) return { replies: replies };
-  const products = productCards(llm);
-  products.forEach(function (product) { replies.push({ card: productCard(product) }); });
-  const context = products.length
-    ? shoppingContext(products.map(function (product) { return product.id; }))
-    : null;
-  return { replies: replies, context: context };
+  return { replies: replies };
 }

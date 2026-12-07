@@ -1,7 +1,6 @@
 /* 唯讀工具目錄：模型只能使用這裡宣告的工具，沒有寫入能力。 */
 
 const market = require("./market");
-const products = require("./products");
 const web = require("./web");
 const conditions = require("./conditions");
 const species = require("./species");
@@ -16,20 +15,6 @@ const MARKET_TOOL = {
       species_name: { type: "STRING", description: "魚種名稱，例如石斑魚" },
       species_code: { type: "STRING", description: "官方魚種代碼；已知時優先使用" },
       region: { type: "STRING", description: "縣市；省略時使用使用者縣市" }
-    }
-  }
-};
-
-const PRODUCT_TOOL = {
-  name: "search_products",
-  description: "搜尋平台公開商品，只回 ACTIVE／PARTIALLY_RESERVED，最多 5 筆。",
-  parameters: {
-    type: "OBJECT",
-    properties: {
-      species: { type: "STRING", description: "魚種名稱關鍵字" },
-      region: { type: "STRING", description: "縣市；省略時使用使用者縣市" },
-      max_price: { type: "NUMBER", description: "整批售價上限（元）" },
-      condition: { type: "STRING", description: "處理方式關鍵字" }
     }
   }
 };
@@ -76,13 +61,13 @@ const SPECIES_TOOL = {
 
 function definitions(config) {
   const settings = config || {};
-  const tools = [MARKET_TOOL, PRODUCT_TOOL];
+  const tools = [MARKET_TOOL];
   if (settings.localEnabled !== false) tools.push(CONDITIONS_TOOL);
   if (settings.webEnabled) tools.push(WEB_TOOL);
   return tools;
 }
 
-/* listing 模式只提供唯讀字典工具，不提供行情、商品、網路或在地工具。 */
+/* listing 模式只提供唯讀字典工具，不提供行情、網路或在地工具。 */
 function listingDefinitions() {
   return [SPECIES_TOOL];
 }
@@ -90,7 +75,6 @@ function listingDefinitions() {
 async function execute(name, args, ctx) {
   const input = args && typeof args === "object" && !Array.isArray(args) ? args : {};
   if (name === "get_market_price") return market.run(input, ctx);
-  if (name === "search_products") return products.run(input, ctx);
   if (name === "lookup_species") return species.run(input, ctx);
   if (name === "get_local_conditions") {
     if (ctx.localEnabled === false) throw llmError("LLM_INVALID_OUTPUT", { message: "local conditions is disabled" });

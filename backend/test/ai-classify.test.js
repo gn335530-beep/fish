@@ -26,11 +26,11 @@ test("台灣天氣與海況強制在地條件工具；國外地點與時效性�
   assert.equal(forceToolFor("今天台南天氣如何？", noWeb), "get_local_conditions");
 });
 
-test("商品推薦與找魚問題強制 search_products", function () {
-  assert.equal(forceToolFor("有什麼適合乾煎、500 元以內的白肉魚？", web), "search_products");
-  assert.equal(forceToolFor("我想找石斑", web), "search_products");
-  assert.equal(forceToolFor("附近有什麼魚", web), "search_products");
-  assert.equal(forceToolFor("推薦一下今天的魚", web), "search_products");
+test("找魚與商品推薦問題不再強制工具", function () {
+  assert.equal(forceToolFor("有什麼適合乾煎、500 元以內的白肉魚？", web), null);
+  assert.equal(forceToolFor("我想找石斑", web), null);
+  assert.equal(forceToolFor("附近有什麼魚", web), null);
+  assert.equal(forceToolFor("推薦一下今天的魚", web), null);
 });
 
 test("平台意圖與一般知識不強制工具", function () {

@@ -2,8 +2,6 @@
 
 const { classify, isPlatformText } = require("./local-classification");
 
-const PRODUCT = /(推薦|想找|想買|預算|有什麼[^？?]{0,20}(魚|海鮮)|附近有什麼|找[^。？！]{0,8}(魚|海鮮)|挑[^。？！]{0,8}(魚|海鮮))/;
-
 function forceToolFor(text, options) {
   const value = String(text || "");
   const webEnabled = Boolean(options && options.webEnabled);
@@ -21,7 +19,6 @@ function forceToolFor(text, options) {
       : "get_local_conditions";
   }
   if (info.localInfo) return webEnabled ? "web_search" : null;
-  if (PRODUCT.test(value)) return "search_products";
   return null;
 }
 

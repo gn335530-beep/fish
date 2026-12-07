@@ -1,13 +1,11 @@
-/* 平台意圖處理：賣魚、找魚、行情、取消與修改；路由只決定呼叫哪一個。 */
+/* 平台意圖處理：賣魚、行情、取消與修改；路由只決定呼叫哪一個。 */
 
 import { INTENT } from "./intents.js";
 import { extractSlots } from "./slots.js";
 import { mergeDraft } from "./draft.js";
 import { advance, withDraft } from "./listing.js";
 import { beginEdit, applyEditValue } from "./editing.js";
-import { needsConsent, requestConsent } from "./consent.js";
 import { marketReply } from "./market.js";
-import { shoppingReply } from "./shopping.js";
 import { handleText } from "./service.js";
 import { llmSlots, draftSlots, slotHints } from "./llm-slots.js";
 import { resetReply } from "./reset.js";
@@ -22,12 +20,9 @@ export function applyLlmEdit(ctx, llm) {
 }
 
 async function sellReply(ctx, userText, user, llm) {
-  if (needsConsent(user)) return requestConsent(ctx, userText);
   const found = Object.assign({}, extractSlots(userText, null), draftSlots(llm));
   const draft = mergeDraft(null, found);
   const next = withDraft(ctx, draft, {
-    last_cards: [],
-    selected_product_id: null,
     editing: null,
     choosing_edit: null,
     market_quoted: false,
@@ -36,18 +31,9 @@ async function sellReply(ctx, userText, user, llm) {
   return advance(next, user);
 }
 
-async function buyOrMarketReply(ctx, userText, user, intent, hints) {
-  if (intent === INTENT.BUY) return shoppingReply(userText, user, hints);
-  const result = await marketReply(userText, user, ctx, hints);
-  return { context: result.context || ctx, replies: result.replies || [] };
-}
-
-async function buyReply(ctx, userText, user, llm) {
-  return buyOrMarketReply(ctx, userText, user, INTENT.BUY, slotHints(llm));
-}
-
 async function marketOnlyReply(ctx, userText, user, llm) {
-  return buyOrMarketReply(ctx, userText, user, INTENT.MARKET, slotHints(llm));
+  const result = await marketReply(userText, user, ctx, slotHints(llm));
+  return { context: result.context || ctx, replies: result.replies || [] };
 }
 
 async function editReply(ctx, userText, user, llm) {
@@ -59,7 +45,6 @@ async function editReply(ctx, userText, user, llm) {
 
 const PLATFORM_REPLIES = {
   [INTENT.SELL]: sellReply,
-  [INTENT.BUY]: buyReply,
   [INTENT.MARKET]: marketOnlyReply,
   [INTENT.CANCEL]: resetReply,
   [INTENT.EDIT]: editReply

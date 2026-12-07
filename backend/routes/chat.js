@@ -31,7 +31,7 @@ router.post("/api/conversations/assistant", requireUser, function (req, res) {
     buyer_id: null,
     seller_id: null,
     mode: "AI",
-    context: { mode: "idle", draft: null, last_cards: [] },
+    context: { mode: "idle", draft: null },
     archived: false,
     read_at: {},
     created_at: now,
@@ -44,7 +44,7 @@ router.post("/api/conversations/assistant", requireUser, function (req, res) {
     conversation_id: conversation.id,
     sender_id: "ai",
     type: "text",
-    text: "你好，我是小幫手。想賣魚就說「我要賣魚」，想找魚就說「今天有什麼魚」。",
+    text: "你好，我是小幫手。想上架就說「我要賣魚」，也可以問行情、天氣或一般問題。",
     image_url: null,
     card: null,
     created_at: now

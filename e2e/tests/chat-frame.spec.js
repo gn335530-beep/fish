@@ -7,7 +7,7 @@ const { preparePage } = require("../helpers/prepare-page");
 
 const PAGES = [
   { name: "首頁", path: "/pages/index.html" },
-  { name: "商品列表", path: "/pages/products.html" },
+  { name: "個人資訊", path: "/pages/profile.html?id=1" },
   { name: "登入頁", path: "/pages/login.html" }
 ];
 
@@ -39,7 +39,7 @@ test.beforeEach(async function ({ page }) {
   await preparePage(page);
 });
 
-test("首頁、商品列表與登入頁的面板外殼一致", async function ({ page }) {
+test("首頁、個人資訊與登入頁的面板外殼一致", async function ({ page }) {
   const shells = [];
 
   for (const target of PAGES) {
@@ -67,13 +67,13 @@ test("首頁、商品列表與登入頁的面板外殼一致", async function ({
 });
 
 test("交易房沿用同一外殼，發送交易與加購面板會取代商品條", async function ({ page }) {
-  await page.goto("/pages/products.html");
+  await page.goto("/pages/profile.html?id=1");
   await page.locator("#fm-toggle").click();
   const pageShell = await page.evaluate(shellStyles);
   await page.locator('#fm-panel [data-action="close"]').click();
 
   await loginAsBuyer(page);
-  await page.goto("/pages/products.html");
+  await page.goto("/pages/profile.html?id=1");
 
   const buy = page.locator("[data-deal-product]").first();
   await expect(buy).toBeVisible();

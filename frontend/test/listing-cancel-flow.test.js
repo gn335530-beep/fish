@@ -1,4 +1,4 @@
-/* 法規確認與取消上架的流程：呼叫端點、接回上架、刪除舊房並開新房。 */
+/* 取消上架的流程：刪除舊房並開新房，不碰法規確認。 */
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -30,9 +30,6 @@ globalThis.window = {
     request: async function (path, options) {
       const method = options && options.method ? options.method : "GET";
       calls.push(method + " " + path);
-      if (path === "/api/users/seller-consent") {
-        return { data: { user: { id: 2, city: "高雄市", seller_terms_accepted_at: "2026-10-27T01:00:00.000Z" } } };
-      }
       if (path === "/api/chat/message") {
         seq += 1;
         const body = options.body || {};
@@ -90,11 +87,9 @@ function room() {
     id: "conv_1",
     type: "assistant",
     context: {
-      mode: "idle",
-      draft: null,
-      last_cards: [],
-      pending_sale_text: "我要賣花枝",
-      awaiting_consent: true
+      mode: "listing",
+      draft: { fish_species: "花枝", quantity: 2, condition: "放血冰鎮", photo_url: "/uploads/a.jpg", price: 1000 },
+      last_cards: []
     },
     peer: { id: "ai", display_name: "小幫手" },
     order: null,
@@ -110,25 +105,13 @@ test.beforeEach(function () {
   errors = [];
   failCreate = false;
   update({
-    user: { id: 2, city: "高雄市", seller_terms_accepted_at: null },
+    user: { id: 2, city: "高雄市" },
     room: room(),
     conversations: [room()],
     messages: [],
     lastSeq: 0,
     view: "assistant"
   });
-});
-
-test("確認法規後清除對話紀錄，只留下想賣什麼魚類的提問", async function () {
-  await listingActions.acceptSellerConsent();
-  assert.ok(calls.indexOf("POST /api/users/seller-consent") !== -1);
-  assert.ok(calls.indexOf("POST /api/conversations/conv_1/clear") !== -1);
-  assert.equal(state.user.seller_terms_accepted_at, "2026-10-27T01:00:00.000Z");
-  assert.equal(state.room.context.pending_sale_text, null);
-  assert.equal(state.room.context.awaiting_consent, false);
-  assert.equal(state.room.context.draft.fish_species, "");
-  assert.equal(state.messages.length, 1);
-  assert.match(state.messages[0].text, /請問想要販售什麼魚類/);
 });
 
 test("確認取消上架後刪除舊房，直接開一間新助手房", async function () {
@@ -152,13 +135,4 @@ test("建立新房失敗時顯示錯誤，不停在已刪除的房間", async fu
   assert.equal(state.view, "assistant");
   assert.equal(errors.length, 1);
   assert.equal(toasts.length, 0);
-});
-
-test("已確認後再點同一張法規卡不會重置草稿", async function () {
-  await listingActions.acceptSellerConsent();
-  const draft = state.room.context.draft;
-  const count = calls.filter(function (line) { return line === "POST /api/users/seller-consent"; }).length;
-  await listingActions.acceptSellerConsent();
-  assert.equal(state.room.context.draft, draft);
-  assert.equal(calls.filter(function (line) { return line === "POST /api/users/seller-consent"; }).length, count);
 });
