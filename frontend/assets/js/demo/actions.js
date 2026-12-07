@@ -8,7 +8,6 @@ import {
 } from "./rooms.js";
 import { initDealActions, handleDealAction } from "./deal-actions.js";
 import { initDealReplies } from "./deal-replies.js";
-import { initDealReviews } from "./deal-reviews.js";
 import {
   submitText, retryReply, publishDraft, beginDeal
 } from "./flow.js";
@@ -26,7 +25,6 @@ export function initActions(options) {
   notify = options.notify;
   initDealActions(options);
   initDealReplies(options);
-  initDealReviews(options);
 }
 
 /* 商品卡的「洽談購買」入口；未登入先導去登入頁，預設數量 1。 */

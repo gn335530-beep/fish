@@ -16,7 +16,6 @@ const drawerPanels = read("../assets/js/app/07-drawer-panels.js");
 const settingsScript = read("../assets/js/pages/settings.js");
 const profileScript = read("../assets/js/pages/profile.js");
 const productsController = read("../assets/js/profile/products-controller.js");
-const reviewsController = read("../assets/js/profile/reviews-controller.js");
 
 test("新頁面有 header／footer placeholder、共用 CSS 與正確模組", function () {
   [profilePage, settingsPage].forEach(function (html) {
@@ -37,25 +36,26 @@ test("新頁面有 header／footer placeholder、共用 CSS 與正確模組", fu
   assert.doesNotMatch(settingsPage, /地址|set-address/);
 });
 
-test("導覽列「我的」順序為個人資訊、設定、交易紀錄、上架紀錄、登出", function () {
+test("導覽列「我的」順序為個人資訊、設定、上架紀錄、登出", function () {
   const start = account.indexOf('<div class="nav-menu__label">我的</div>');
   assert.ok(start >= 0);
   const end = account.indexOf("</div>`;", start);
   assert.ok(end > start);
   const nav = account.slice(start, end);
-  const order = ["個人資訊", "設定", "交易紀錄", "上架紀錄", "登出"].map(function (label) {
+  const order = ["個人資訊", "設定", "上架紀錄", "登出"].map(function (label) {
     const index = nav.indexOf(label);
     assert.ok(index >= 0, "導覽列缺少 " + label);
     return index;
   });
   assert.deepEqual(order, order.slice().sort(function (a, b) { return a - b; }));
+  assert.doesNotMatch(nav, /交易紀錄/);
   assert.match(account, /href="profile\.html\?id=/);
   assert.match(account, /href="settings\.html"/);
 });
 
-test("抽屜只留交易紀錄與上架紀錄，標題頭像與名字連到自己的個人資訊", function () {
-  assert.match(drawerPanels, /交易紀錄/);
+test("抽屜只留上架紀錄，標題頭像與名字連到自己的個人資訊", function () {
   assert.match(drawerPanels, /上架紀錄/);
+  assert.doesNotMatch(drawerPanels, /交易紀錄/);
   assert.doesNotMatch(drawerPanels, /dr-nick-input|dr-av-file|dr-save|handleAvatarFile/);
   assert.match(drawer, /id="dr-who"/);
   assert.match(drawer, /profile\.html\?id=/);
@@ -77,6 +77,4 @@ test("設定頁未登入導到登入頁，儲存後同步本機會員與導覽�
   assert.match(profileScript, /startRoom/);
   assert.match(productsController, /productSectionHTML/);
   assert.match(productsController, /data-profile-manage/);
-  assert.match(reviewsController, /reviewSectionHTML/);
-  assert.match(reviewsController, /data-review-role/);
 });

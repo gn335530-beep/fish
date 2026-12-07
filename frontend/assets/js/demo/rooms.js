@@ -55,8 +55,7 @@ export async function openRoom(room) {
     proposeOpen: false,
     proposal: emptyProposal(),
     cancelOpen: null,
-    cancelNote: "",
-    reviewDrafts: {}
+    cancelNote: ""
   });
   await api.markRead(room.id);
   update({ conversations: clearUnread(state.conversations, room.id) });

@@ -1,4 +1,4 @@
-/* 聊天室窗刪除：未成交資料清除；已成交訂單與評價保留，房間直接移除。 */
+/* 對話刪除：未成交資料清除；已成交訂單保留，房間直接移除。 */
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -11,13 +11,6 @@ const seen = {};
 async function roomOf(conversationId, token) {
   const list = await call("GET", "/api/conversations", { token: token });
   return list.body.data.find(function (room) { return room.id === conversationId; });
-}
-
-function submitReview(dealId, token, payload) {
-  return call("POST", "/api/reviews/submit", {
-    token: token,
-    body: Object.assign({ deal_id: dealId }, payload)
-  });
 }
 
 async function confirm(productId, quantity) {
@@ -59,10 +52,8 @@ test("沒有成交的房間可刪，訂單、訊息與保留尾數一起消失",
   assert.equal(after.body.data.available, 2);
 });
 
-test("已成交房間可刪，交易紀錄、評價、已售量與成交數保留", async function () {
+test("已成交房間可刪，交易紀錄、已售量與成交數保留", async function () {
   const confirmed = await confirm("prd_b", 1);
-  const reviewed = await submitReview(confirmed.dealId, tokens.buyer, { rating: 5, tags: [] });
-  assert.equal(reviewed.status, 201);
   assert.equal((await roomOf(confirmed.conversation.id, tokens.buyer)).deletable, true);
 
   const removed = await call("DELETE", "/api/conversations/" + confirmed.conversation.id, {
@@ -82,31 +73,12 @@ test("已成交房間可刪，交易紀錄、評價、已售量與成交數保�
 
   const detail = await call("GET", "/api/deals/" + confirmed.dealId, { token: tokens.buyer });
   assert.equal(detail.status, 200);
-  assert.equal(detail.body.data.review_status.buyer_reviewed, true);
 
   const product = await call("GET", "/api/products/prd_b");
   assert.equal(product.body.data.sold_quantity, 1);
 
   const seller = await call("GET", "/api/users/1");
   assert.equal(seller.body.data.completed_deals, 1);
-  assert.equal(seller.body.data.rating.overall.count, 1);
-
-  const reviews = await call("GET", "/api/reviews?user_id=1");
-  assert.equal(reviews.body.data.total, 1);
-});
-
-test("房間刪除後仍可評價，不會嘗試寫入不存在的聊天室", async function () {
-  const confirmed = await confirm("prd_a", 1);
-  const removed = await call("DELETE", "/api/conversations/" + confirmed.conversation.id, {
-    token: tokens.buyer
-  });
-  assert.equal(removed.status, 200);
-
-  const submitted = await submitReview(confirmed.dealId, tokens.seller, { rating: 4, tags: [] });
-  assert.equal(submitted.status, 201);
-
-  const detail = await call("GET", "/api/deals/" + confirmed.dealId, { token: tokens.seller });
-  assert.equal(detail.body.data.review_status.seller_reviewed, true);
 });
 
 test("混合房間只保留已成交訂單，未成交草稿刪除並釋放尾數", async function () {
@@ -128,7 +100,7 @@ test("混合房間只保留已成交訂單，未成交草稿刪除並釋放尾�
   assert.equal(history.body.data.some(function (deal) { return deal.id === draftId; }), false);
 
   const product = await call("GET", "/api/products/prd_a");
-  assert.equal(product.body.data.available, 1);
+  assert.equal(product.body.data.available, 2);
 });
 
 test("刪除後再開交易會建立新房間，舊成交紀錄仍在", async function () {

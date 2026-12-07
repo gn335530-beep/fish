@@ -3,7 +3,6 @@
 import { state, update, emptyProposal } from "./store.js";
 import * as api from "./api.js";
 import { reloadRoom, respondToDeal } from "./deal-replies.js";
-import { handleReviewAction } from "./deal-reviews.js";
 import {
   initOrderActions, toggleAddon, closeAddon, submitAddon
 } from "./deal-order-actions.js";
@@ -140,7 +139,6 @@ export function handleAddonSelect(productId, value) {
 }
 
 export async function handleDealAction(action, data) {
-  if (await handleReviewAction(action, data)) return true;
   if (await handleCartAction(action, data)) return true;
   if (action === "toggle-propose") {
     await startProposal();

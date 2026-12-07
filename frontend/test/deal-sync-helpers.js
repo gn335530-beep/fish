@@ -58,18 +58,4 @@ export function dealCard(status) {
   };
 }
 
-export function reviewCard(dealId) {
-  return {
-    id: "msg_2",
-    seq: 2,
-    type: "card",
-    sender_id: "system",
-    created_at: "2026-10-27T09:00:00.000Z",
-    card: {
-      type: "review", deal_id: dealId || "deal_1", buyer_id: 2, seller_id: 1,
-      buyer_reviewed: false, seller_reviewed: false
-    }
-  };
-}
-
 export { calls };

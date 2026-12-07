@@ -1,8 +1,7 @@
-/* 個人資訊頁：標題列、商品管理與角色評價列表。 */
+/* 個人資訊頁：標題列與商品管理。 */
 
 import { profileHeaderHTML } from "../profile/header.js";
 import { createProductsController } from "../profile/products-controller.js";
-import { createReviewsController } from "../profile/reviews-controller.js";
 
 const API = window.HaisenAPI;
 
@@ -68,19 +67,11 @@ async function boot() {
       userId: profile.id,
       isSelf: isSelf
     });
-    const reviews = createReviewsController({
-      section: el("profile-reviews"),
-      profile: profile,
-      pageSize: 6
-    });
 
     el("profile-products").addEventListener("click", products.handleClick);
-    el("profile-reviews").addEventListener("click", reviews.handleClick);
-    el("profile-reviews").addEventListener("change", reviews.handleChange);
     bindStartRoom();
 
     products.load();
-    reviews.start();
   } catch (error) {
     showError(error.status === 404 ? "找不到這個使用者" : (error.message || "個人資訊載入失敗"));
   }

@@ -136,11 +136,6 @@ export function mountPanel(options) {
     if (cancelNote && handlers.onCancelNote) handlers.onCancelNote(cancelNote.value);
     const field = event.target.closest("[data-field]");
     if (field && handlers.onInput) handlers.onInput(field.dataset.field, field.value);
-    const review = event.target.closest("[data-review-deal]");
-    const comment = event.target.closest("[data-review-comment]");
-    if (review && comment && handlers.onReviewComment) {
-      handlers.onReviewComment(review.dataset.reviewDeal, comment.value);
-    }
   });
   refs.body.addEventListener("change", function (event) {
     const unit = event.target.closest("[data-market-unit]");
@@ -152,16 +147,6 @@ export function mountPanel(options) {
     if (quantity && handlers.onItemQty) {
       handlers.onItemQty(quantity.dataset.itemQty, quantity.value);
       return;
-    }
-    const review = event.target.closest("[data-review-deal]");
-    if (!review) return;
-    const field = event.target.closest("[data-review-field]");
-    if (field && handlers.onReviewField) {
-      handlers.onReviewField(review.dataset.reviewDeal, field.dataset.reviewField, field.value);
-    }
-    const tag = event.target.closest("[data-review-tag]");
-    if (tag && handlers.onReviewTag) {
-      handlers.onReviewTag(review.dataset.reviewDeal, tag.dataset.reviewTag, tag.checked);
     }
   });
   document.addEventListener("keydown", function (event) {

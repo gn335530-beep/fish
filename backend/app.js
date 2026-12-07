@@ -45,7 +45,6 @@ app.use(require("./routes/deals"));
 app.use(require("./routes/deal-items"));
 app.use(require("./routes/deal-proposal"));
 app.use(require("./routes/deal-response"));
-app.use(require("./routes/reviews"));
 app.use(require("./routes/market"));
 app.use(require("./routes/market-catalog"));
 app.use(require("./routes/uploads"));

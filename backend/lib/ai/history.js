@@ -35,7 +35,6 @@ function cardSummary(card) {
     return "協議卡：" + oneLine(card.status) + "，整單 " + Number(card.final_price || 0) + " 元";
   }
   if (type === "deal_cancelled") return "取消協議卡";
-  if (type === "review") return "評價卡";
   if (type === "draft_cancel") return "取消上架確認卡";
   if (type === "sources") return "資料來源卡";
   return "卡片：" + oneLine(type || "未知");

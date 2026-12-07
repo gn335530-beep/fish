@@ -128,10 +128,3 @@ export function reinitiateDeal(dealId) {
     body: { deal_id: dealId }
   });
 }
-
-export function submitReview(dealId, review) {
-  return call("/api/reviews/submit", {
-    method: "POST",
-    body: Object.assign({ deal_id: dealId }, review || {})
-  });
-}

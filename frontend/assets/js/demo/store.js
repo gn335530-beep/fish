@@ -24,7 +24,6 @@ export function emptyState() {
     proposal: emptyProposal(),
     cancelOpen: null,
     cancelNote: "",
-    reviewDrafts: {},
     marketDays: {},
     marketWeights: {},
     marketUnits: {}

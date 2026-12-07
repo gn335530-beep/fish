@@ -26,19 +26,14 @@ test("未登入可看公開個人資訊，且不顯示電話與地址", async fu
   await expect(page).toHaveURL(/\/pages\/login\.html$/);
 });
 
-test("登入後自己的個人資訊顯示設定入口、商品與評價", async function ({ page }) {
+test("登入後自己的個人資訊顯示設定入口與商品", async function ({ page }) {
   await loginAsSeller(page);
   await page.goto("/pages/profile.html?id=1");
   await expect(page.locator(".profile-actions a")).toHaveText("編輯個人資訊");
   await expect(page.locator("#profile-head [data-start-room]")).toHaveCount(0);
   await expect(page.locator("#profile-products .catch-card").first()).toBeVisible();
   await expect(page.locator("#profile-products")).toContainText("管理商品");
-  await expect(page.locator("#profile-reviews .profile-review__card").first()).toBeVisible();
-  await expect(page.locator("#profile-reviews")).toContainText("買家給的評價");
-  await expect(page.locator("#profile-reviews [data-review-role='buyer']")).toBeVisible();
-  await page.locator("#profile-reviews [data-review-role='buyer']").click();
-  await expect(page.locator("#profile-reviews [data-review-role='buyer']")).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator("#profile-reviews .profile-review__card")).toHaveCount(1);
+  await expect(page.locator("#profile-reviews")).toHaveCount(0);
 
   await page.locator(".profile-actions a").click();
   await expect(page).toHaveURL(/\/pages\/settings\.html$/);

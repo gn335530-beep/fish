@@ -40,11 +40,6 @@ test("已售出商品可直接刪除，商品消失但成交訂單快照保留",
   const room = (await initiate(product.id, 1, tokens.buyer)).body.data;
   await propose(room.deal.id, tokens.seller);
   await respond(room.deal.id, "AGREE", tokens.buyer);
-  const review = await call("POST", "/api/reviews/submit", {
-    token: tokens.buyer,
-    body: { deal_id: room.deal.id, rating: 5, tags: ["魚貨新鮮"] }
-  });
-  assert.equal(review.status, 201);
 
   const result = await removeProduct(product.id);
   assert.equal(result.status, 200);
@@ -61,11 +56,6 @@ test("已售出商品可直接刪除，商品消失但成交訂單快照保留",
   assert.equal(deal.body.data.deal_status, "CONFIRMED");
   assert.equal(deal.body.data.items[0].title, product.title);
   assert.equal(deal.body.data.items[0].photo_url, product.photo_url);
-
-  const reviews = await call("GET", "/api/reviews?user_id=" + product.seller_id);
-  assert.equal(reviews.body.data.reviews.length, 1);
-  assert.equal(reviews.body.data.reviews[0].rating, 5);
-  assert.deepEqual(reviews.body.data.reviews[0].tags, ["魚貨新鮮"]);
 });
 
 test("刪除已下架商品後，等待確認的協議仍可成交", async function () {

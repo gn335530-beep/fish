@@ -4,7 +4,6 @@ const { findById, patch } = require("./store");
 const { itemsOf } = require("./deal-items");
 const { syncDealCard } = require("./cards");
 const { systemMessage } = require("./messages");
-const { reviewCardMessage } = require("./reviews");
 const { DRAFT_STATUS } = require("./deal-statuses");
 const { cancelDeal } = require("./deal-cancel");
 
@@ -40,7 +39,6 @@ function agree(deal, now) {
   });
   syncDealCard(deal.id, "confirmed");
   systemMessage(deal.conversation_id, "雙方都同意了，這筆交易成立。");
-  reviewCardMessage(updated);
   return updated;
 }
 

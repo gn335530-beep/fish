@@ -18,7 +18,6 @@ import {
 import { handleFieldInput, handleAddonSelect } from "./deal-actions.js";
 import { setDealItemQuantity } from "./deal-cart-actions.js";
 import { handleCancelNote } from "./deal-cancel-actions.js";
-import { handleReviewField, handleReviewTag, handleReviewComment } from "./deal-reviews.js";
 import { clearUnread, openRoom, latestAssistant } from "./rooms.js";
 import { ensureCatalog } from "./ai/species-catalog.js";
 import { clearSession } from "./session.js";
@@ -32,9 +31,6 @@ const panel = mountPanel({
   onSelect: handleAddonSelect,
   onItemQty: setDealItemQuantity,
   onCancelNote: handleCancelNote,
-  onReviewField: handleReviewField,
-  onReviewTag: handleReviewTag,
-  onReviewComment: handleReviewComment,
   onVoiceError: function (message) { notify(new Error(message)); },
   onRender: render
 });
