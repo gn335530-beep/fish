@@ -26,8 +26,8 @@ function direct(options, text, local, tools, logErrorCode) {
 }
 
 function fallback(options) {
-  const text = localReply(options.local) + "\n" + FALLBACK_TEXT;
-  return direct(options, text, options.local, options.tools, options.logErrorCode);
+  const text = localReply(options.localResult) + "\n" + FALLBACK_TEXT;
+  return direct(options, text, options.localResult, options.tools, options.logErrorCode);
 }
 
 /* 回傳 { reply } 代表已可直接回覆；否則回傳可供模型預填的完整資料。 */
@@ -47,8 +47,9 @@ async function prepare(options) {
       baseLog: options.baseLog,
       started: options.started,
       wantsSources: options.wantsSources,
-      local: run.result,
-      tools: [run.toolRun]
+      localResult: run.result,
+      tools: [run.toolRun],
+      logErrorCode: options.configError
     }) };
   }
   return { local: run.result, toolRun: run.toolRun };
@@ -56,6 +57,5 @@ async function prepare(options) {
 
 module.exports = {
   prepare: prepare,
-  fallback: fallback,
-  FALLBACK_TEXT: FALLBACK_TEXT
+  fallback: fallback
 };

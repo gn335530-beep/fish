@@ -100,6 +100,7 @@ async function reply(options) {
       prefillTool: config.prefillTool,
       prefilledLocal: advicePrefill ? adviceData.local : null,
       prefilledRun: advicePrefill ? adviceData.toolRun : null,
+      localTimeoutMs: config.localTimeoutMs,
       toolCtx: Object.assign({
         webEnabled: webEnabled, localEnabled: !foreignWeather, tavilyApiKey: config.tavilyApiKey
       }, toolBase)
@@ -173,10 +174,10 @@ async function reply(options) {
     return Object.assign({ handled: true }, output, { error_code: null, retryable: false });
   } catch (error) {
     const mapped = mapError(error);
-    if (fishingTurn && adviceData && adviceData.local) {
+    if (fishingTurn && adviceData && adviceData.local && !mapped.retryable) {
       return adviceFlow.fallback({
         baseLog: baseLog, started: started, wantsSources: wantsSources,
-        local: adviceData.local, tools: report.toolRuns, logErrorCode: mapped.code
+        localResult: adviceData.local, tools: report.toolRuns, logErrorCode: mapped.code
       });
     }
     const webFailure = foreignWeather ? webFailureCode(report) : "";

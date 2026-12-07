@@ -39,6 +39,13 @@ async function runTool(call, ctx, report) {
   }
 }
 
+function localTimeout(callName, remaining, options) {
+  const cap = callName === "get_local_conditions" && options.localTimeoutMs
+    ? options.localTimeoutMs
+    : remaining;
+  return Math.min(remaining, cap);
+}
+
 /* report 由 service 建立，成功或失敗都拿得到工具紀錄與 token 數供 log 使用。 */
 async function run(input, options, report) {
   const toolRounds = [];
@@ -63,7 +70,9 @@ async function run(input, options, report) {
     options.toolCtx && options.toolCtx.local) {
     const remaining = deadline - Date.now();
     if (remaining <= 0) throw llmError("LLM_TIMEOUT");
-    const ctx = Object.assign({}, options.toolCtx, { timeoutMs: remaining });
+    const ctx = Object.assign({}, options.toolCtx, {
+      timeoutMs: localTimeout("get_local_conditions", remaining, options)
+    });
     const result = await runTool({ name: "get_local_conditions", args: {} }, ctx, report);
     toolResults.local = result;
     toolRounds.push({
@@ -104,7 +113,9 @@ async function run(input, options, report) {
       }
       const remainingMs = deadline - runStarted;
       if (remainingMs <= 0) throw llmError("LLM_TIMEOUT");
-      const ctx = Object.assign({}, options.toolCtx, { timeoutMs: remainingMs });
+      const ctx = Object.assign({}, options.toolCtx, {
+        timeoutMs: localTimeout(call.name, remainingMs, options)
+      });
       const result = await runTool(call, ctx, report);
       roundResults.push({
         name: call.name,
