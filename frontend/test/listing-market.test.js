@@ -19,6 +19,7 @@ test("非價格欄位齊了先送行情卡，再問售價", async function () {
   assert.ok(card, "應有行情卡");
   assert.equal(result.context.draft.species_code, 2166);
   assert.equal(card.species_code, 2166);
+  assert.equal(card.species_name, "花枝");
   assert.equal(card.official_name, "花枝");
   assert.equal(card.price_per_taijin, 200);
   assert.equal(card.weight_kg, null);
@@ -84,6 +85,7 @@ test("上架土魠魚時草稿保存 fish_species 與官方代碼", async functi
   assert.equal(result.context.draft.fish_species, "土魠魚");
   assert.equal(result.context.draft.species_code, 2141);
   assert.equal(cardOf(result).species_code, 2141);
+  assert.equal(cardOf(result).species_name, "土魠魚");
   assert.equal(cardOf(result).official_name, "土魠");
 });
 
@@ -122,6 +124,7 @@ test("魚種對到多個代碼時先讓使用者選擇，選定後才查行情",
   assert.equal(picked.context.draft.species_code, 2202);
   assert.equal(picked.context.listing_pending, null);
   assert.equal(cardOf(picked).species_code, 2202);
+  assert.equal(cardOf(picked).species_name, "石斑");
   assert.equal(cardOf(picked).official_name, "龍膽石斑");
 });
 
@@ -140,6 +143,7 @@ test("上架候選官方名稱相同時附代碼，可用代碼選定", async fu
   assert.equal(picked.context.draft.fish_species, "石鱸");
   assert.equal(picked.context.draft.species_code, 1511);
   assert.equal(cardOf(picked).species_code, 1511);
+  assert.equal(cardOf(picked).species_name, "石鱸");
   assert.equal(cardOf(picked).official_name, "金龍、石鱸");
 });
 

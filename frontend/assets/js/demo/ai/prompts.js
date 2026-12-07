@@ -1,4 +1,6 @@
-/* 上架與逐欄修改的提示詞；處理方式只舉例，不列固定選項。 */
+/* 上架與逐欄修改的提示詞；處理方式只舉例，不列固定選項。
+   後端對應：backend/lib/ai/listing-flow.js（QUESTIONS／DRAFT_CONFIRM）。四階段
+   收集 → 行情 → 價格 → 草稿的順序由前後端測試鎖住；兩份問句不跨 runtime 共用，改動要同步。 */
 
 export const SPECIES_QUESTION = "請問想要販售什麼魚類？";
 

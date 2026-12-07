@@ -1,4 +1,7 @@
-/* listing 四階段流程：收集 → 行情 → 價格 → 草稿；階段、下一動作與固定問句由程式決定。 */
+/* listing 四階段流程：收集 → 行情 → 價格 → 草稿；階段、下一動作與固定問句由程式決定。
+   前端對應：frontend/assets/js/demo/ai/prompts.js（QUESTIONS／DRAFT_CONFIRM）。兩份問句不跨 runtime
+   共用，改動要同步；四階段順序由 backend/test/ai-listing-flow-*.test.js 與
+   frontend/test/ai-listing-flow*.test.js 鎖住。 */
 
 const { hasValue, nonPriceComplete, firstMissingNonPrice } = require("./listing-draft");
 
