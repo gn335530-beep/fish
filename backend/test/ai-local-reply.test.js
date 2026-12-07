@@ -3,96 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { localReply } = require("../lib/ai/local-reply");
-
-function weather(overrides) {
-  return Object.assign({
-    current_temperature_c: 21.9,
-    current_weather_text: "陰",
-    current_wind_speed_kmh: 11,
-    current_wind_scale: 2,
-    current_wind_direction_text: "東北",
-    current_wind_gust_kmh: null,
-    current_wind_gust_scale: null,
-    today: {
-      date: "2026-12-01",
-      weather_text: "陰",
-      high_c: 22,
-      low_c: 22,
-      rain_probability: 0,
-      wind_speed_kmh: 11,
-      wind_scale: 2,
-      wind_direction_text: "東北"
-    },
-    days: []
-  }, overrides || {});
-}
-
-function weatherLocal(overrides) {
-  const local = {
-    found: true,
-    mode: "weather",
-    city: "澎湖縣",
-    timezone: "Asia/Taipei",
-    weather: weather(),
-    observation: {
-      station_name: "澎湖測站",
-      observed_at: "2026-12-01T20:00:00+08:00",
-      temperature_c: 21.9
-    },
-    observation_error: null
-  };
-  return Object.assign(local, overrides || {});
-}
-
-function seaWeather(overrides) {
-  return weather(Object.assign({
-    current_temperature_c: null,
-    current_weather_text: "陰天",
-    current_wind_speed_kmh: 23.2,
-    current_wind_scale: 4,
-    current_wind_gust_kmh: 33.1,
-    current_wind_gust_scale: 5,
-    today: {
-      date: "2026-12-01",
-      weather_text: "陰天",
-      high_c: 22,
-      low_c: 22,
-      rain_probability: 0,
-      wind_speed_kmh: 23.2,
-      wind_scale: 4,
-      wind_direction_text: "東北"
-    }
-  }, overrides || {}));
-}
-
-function seaLocal(overrides) {
-  const local = {
-    found: true,
-    mode: "sea",
-    city: "澎湖縣",
-    sea_area: "澎湖海面",
-    timezone: "Asia/Taipei",
-    marine: {
-      wave_height_m: 0.66,
-      wave_direction_text: "東北",
-      wave_period_s: 4.2,
-      sea_temperature_c: 25
-    },
-    weather: seaWeather(),
-    tide: {
-      station: "澎湖",
-      location: "澎湖縣馬公市",
-      today: {
-        date: "2026-12-01",
-        high: [{ time: "16:49" }, { time: "03:33" }],
-        low: [{ time: "22:47" }, { time: "10:05" }]
-      },
-      tomorrow: null
-    },
-    errors: { marine: null, weather: null, tide: null }
-  };
-  return Object.assign(local, overrides || {});
-}
+const { weather, weatherLocal, seaLocal } = require("./ai-local-reply-helpers");
 
 test("完整天氣輸出縣市、觀測時間、現象、高低溫、降雨與風", function () {
   assert.equal(localReply(weatherLocal()), [
@@ -158,9 +69,46 @@ test("缺潮汐時一定追加潮汐暫無資料，且只出現一次", function
   assert.match(text, /浪高：0\.66 公尺/);
 });
 
+test("海況部分欄位缺少時逐項標示暫無資料，不省略", function () {
+  const text = localReply(seaLocal({
+    marine: {
+      wave_height_m: null,
+      wave_direction_text: "東北",
+      wave_period_s: null,
+      sea_temperature_c: 25
+    }
+  }));
+
+  assert.match(text, /浪高：暫無資料/);
+  assert.match(text, /浪向：東北/);
+  assert.match(text, /浪週期：暫無資料/);
+  assert.match(text, /海溫：25°C/);
+});
+
+test("潮汐只有部分時段時，缺的時段標示暫無資料", function () {
+  const text = localReply(seaLocal({
+    tide: {
+      today: {
+        date: "2026-12-01",
+        high: [{ time: "03:33" }],
+        low: []
+      }
+    }
+  }));
+
+  assert.match(text, /當日滿潮：03:33/);
+  assert.match(text, /當日乾潮：暫無資料/);
+  assert.doesNotMatch(text, /潮汐暫無資料/);
+});
+
 test("海況與天氣都缺時回查不到，並補潮汐暫無資料", function () {
   assert.equal(localReply(seaLocal({ marine: null, weather: null, tide: null })),
     "查不到海況與天氣，請稍後再試。\n潮汐暫無資料");
+});
+
+test("海況與天氣都缺但潮汐可用時，只回查不到，不混入潮汐數字", function () {
+  assert.equal(localReply(seaLocal({ marine: null, weather: null })),
+    "查不到海況與天氣，請稍後再試。");
 });
 
 test("天氣預報為 null 時回查不到即時天氣", function () {

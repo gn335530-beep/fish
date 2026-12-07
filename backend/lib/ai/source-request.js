@@ -80,11 +80,16 @@ async function weatherOrSeaSources(previous, kind, options) {
   if (kind === "weather" && !city) return [];
   if (kind === "sea" && !seaArea) return [];
   try {
+    const ctx = Object.assign({}, options.ctx, {
+      timeoutMs: options.ctx && options.ctx.localTimeoutMs
+        ? options.ctx.localTimeoutMs
+        : options.ctx && options.ctx.timeoutMs
+    });
     const local = await conditions.run({
       mode: kind,
       city: city,
       sea_area: seaArea
-    }, options.ctx);
+    }, ctx);
     return localSources(local);
   } catch (error) {
     return [];

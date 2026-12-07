@@ -18,6 +18,7 @@ async function prepareTurn(options, config, webEnabled, baseLog, started) {
     user: options.user,
     ctx: {
       timeoutMs: config.timeoutMs,
+      localTimeoutMs: config.localTimeoutMs,
       webEnabled: webEnabled,
       tavilyApiKey: config.tavilyApiKey,
       cwaApiKey: config.cwaApiKey

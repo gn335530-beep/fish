@@ -7,6 +7,8 @@ const { llmError } = require("./error");
 
 const NO_PRODUCTS_TEXT = "目前沒有符合條件的商品，可以換個魚種、地區或預算再試。";
 const FOREIGN_WEATHER_NOT_FOUND = "查不到國外地點天氣，請稍後再試。";
+const WEATHER_FAILED_TEXT = "查不到即時天氣，請稍後再試。";
+const SEA_WEATHER_FAILED_TEXT = "查不到海況與天氣，請稍後再試。";
 const TIDE_MISSING_TEXT = "潮汐暫無資料";
 const TEMP_MISSING_TEXT = "目前氣溫暫無資料";
 
@@ -89,9 +91,9 @@ function localFailureText(local) {
   if (!local) return "";
   if (local.error === "NO_REGION") return "你所在的縣市是哪裡？";
   if (local.error === "NO_SEA_AREA") return "你想問哪個海域？";
-  if (local.mode === "weather" && !local.weather) return "查不到即時天氣，請稍後再試。";
+  if (local.mode === "weather" && !local.weather) return WEATHER_FAILED_TEXT;
   if (local.mode === "sea" && !local.marine && !local.weather) {
-    return "查不到海況與天氣，請稍後再試。";
+    return SEA_WEATHER_FAILED_TEXT;
   }
   return "";
 }
@@ -123,6 +125,8 @@ function replySuffix(intent, replyText, scope) {
 module.exports = {
   NO_PRODUCTS_TEXT: NO_PRODUCTS_TEXT,
   FOREIGN_WEATHER_NOT_FOUND: FOREIGN_WEATHER_NOT_FOUND,
+  WEATHER_FAILED_TEXT: WEATHER_FAILED_TEXT,
+  SEA_WEATHER_FAILED_TEXT: SEA_WEATHER_FAILED_TEXT,
   TIDE_MISSING_TEXT: TIDE_MISSING_TEXT,
   TEMP_MISSING_TEXT: TEMP_MISSING_TEXT,
   directReply: directReply,

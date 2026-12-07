@@ -155,6 +155,20 @@ test("LLM 關閉或缺少金鑰時，天氣與海況仍直回", async function (
   assert.equal(h.calls.length, 0);
 });
 
+test("LLM 關閉時，非天氣／海況／潮汐問題維持靜默 fallback", async function () {
+  h.reset({ LLM_ENABLED: false });
+  h.useJson({ intent: "CHAT", slots: {}, reply_text: "不該使用", sources: [], tool_results: {} });
+  const room = await h.createRoom(tokens.buyer);
+
+  for (const text of ["東京天氣如何？", "來源", "我要賣魚，今天天氣如何？"]) {
+    const message = await h.sendUser(room.id, text);
+    const data = (await h.reply(room.id, message.id)).body.data;
+    assert.equal(data.handled, false, text + " " + JSON.stringify(data));
+    assert.equal(data.error_code, "LLM_DISABLED", text);
+  }
+  assert.equal(h.calls.length, 0);
+});
+
 test("要求來源時直回附後端工具來源", async function () {
   c.fakeOpenMeteo();
   c.fakeTide();

@@ -25,9 +25,16 @@ function failReply(code, retryable, baseLog, started, intent) {
   return failure(code, retryable);
 }
 
+function llmConfigError(config) {
+  if (!config.enabled) return "LLM_DISABLED";
+  if (!config.apiKey) return "LLM_NOT_CONFIGURED";
+  return "";
+}
+
 async function reply(options) {
   const started = Date.now();
   const config = llmConfig();
+  const configError = llmConfigError(config);
   const baseLog = {
     request_id: options.requestId,
     user_id: options.user && options.user.id,
@@ -38,9 +45,13 @@ async function reply(options) {
 
   /* 上架草稿仍需要模型；關閉或缺少金鑰時維持原本的靜默 fallback。 */
   if (listing.isListingContext(options.context)) {
-    if (!config.enabled) return failReply("LLM_DISABLED", false, baseLog, started);
-    if (!config.apiKey) return failReply("LLM_NOT_CONFIGURED", false, baseLog, started);
+    if (configError) return failReply(configError, false, baseLog, started);
     return listing.reply(options, config, baseLog, started);
+  }
+
+  /* 只有天氣、海況、潮汐（含反問縣市／海域）能在 LLM 關閉時繼續。 */
+  if (configError && !localContext.isDirectCapable(options.message.text)) {
+    return failReply(configError, false, baseLog, started);
   }
 
   const webEnabled = config.webSearch && Boolean(config.tavilyApiKey);
@@ -66,8 +77,7 @@ async function reply(options) {
     }
   }
 
-  if (!config.enabled) return failReply("LLM_DISABLED", false, baseLog, started);
-  if (!config.apiKey) return failReply("LLM_NOT_CONFIGURED", false, baseLog, started);
+  if (configError) return failReply(configError, false, baseLog, started);
 
   try {
     const loop = await toolLoop.run(input, {

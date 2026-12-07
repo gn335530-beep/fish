@@ -97,6 +97,16 @@ function prepare(options) {
   });
 }
 
+function isDirectCapable(text) {
+  const value = String(text || "");
+  if (isPlatformText(value)) return false;
+  const explicit = cityInText(value);
+  const explicitSea = places.seaAreaInText(value);
+  const foreign = !explicit && !explicitSea && questions.hasForeignPlace(value);
+  if (foreign) return false;
+  return questions.isWeatherQuestion(value) || questions.isSeaTopicQuestion(value);
+}
+
 function toolContext(local) {
   if (!local || !local.usesLocalTool) return null;
   return { mode: local.mode, city: local.city, seaArea: local.seaArea };
@@ -118,5 +128,6 @@ module.exports = {
   dateLine: dateLine,
   promptLine: promptLine,
   cityInText: cityInText,
-  cityForTurn: cityForTurn
+  cityForTurn: cityForTurn,
+  isDirectCapable: isDirectCapable
 };
