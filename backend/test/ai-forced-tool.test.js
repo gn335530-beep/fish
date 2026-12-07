@@ -60,7 +60,13 @@ test("一般知識與平台意圖不強制工具", async function () {
 });
 
 test("釣魚建議仍強制在地條件工具", async function () {
-  const input = await ask("今天適合釣魚嗎？", { LLM_PREFILL_TOOL: "false" });
+  h.reset({ CWA_API_KEY: "test-key", LLM_PREFILL_TOOL: "false" });
+  c.fakeOpenMeteo();
+  c.fakeTide();
+  const input = await ask("今天適合釣魚嗎？", {
+    CWA_API_KEY: "test-key",
+    LLM_PREFILL_TOOL: "false"
+  });
   assert.deepEqual(input.toolConfig, {
     functionCallingConfig: { mode: "ANY", allowedFunctionNames: ["get_local_conditions"] }
   });

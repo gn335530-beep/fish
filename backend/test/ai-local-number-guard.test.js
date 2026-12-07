@@ -11,6 +11,7 @@ const c = require("./ai-conditions-helpers");
 
 const SUPPORTED = "西南浪，浪高 1.5 公尺，海溫 27°C，降雨機率 40%，東南風 3 級、陣風 20 公里，未來 7 天多雲。\n" +
   "今天 2026-11-20 多雲。\n滿潮 09:12。";
+const FALLBACK = /這輪無法產生釣魚建議，先提供海況資料。/;
 
 function safeWeatherPayload() {
   const payload = c.weatherPayload();
@@ -51,42 +52,52 @@ test("工具支持的氣象、海況、潮汐數字與日期可正常顯示", as
   assert.match(data.reply_text, /2026-11-20/);
 });
 
-test("未支持的氣溫、降雨機率、風級與浪高被擋下", async function () {
-  for (const text of ["今天 99 度。", "降雨機率 90%。", "東南風 8 級。", "浪高 2 公尺。"]) {
-    const data = await adviceReply(text);
-    assert.equal(data.handled, false, text + " " + JSON.stringify(data));
-    assert.equal(data.error_code, "LLM_GUARD_REJECTED", text);
-    assert.equal(data.reply_text, null, text);
+test("未支持的氣溫、降雨機率、風級與浪高被丟棄並回資料後備", async function () {
+  const cases = [
+    ["今天 99 度。", /99/],
+    ["降雨機率 90%。", /90%/],
+    ["東南風 8 級。", /8 級/],
+    ["浪高 2 公尺。", /2 公尺/]
+  ];
+  for (const row of cases) {
+    const data = await adviceReply(row[0]);
+    assert.equal(data.handled, true, row[0] + " " + JSON.stringify(data));
+    assert.match(data.reply_text, FALLBACK, row[0]);
+    assert.doesNotMatch(data.reply_text, row[1], row[0]);
   }
 });
 
-test("看似存在但組合錯誤的潮汐時間被擋下", async function () {
+test("看似存在但組合錯誤的潮汐時間被丟棄", async function () {
   const data = await adviceReply("滿潮 12:09。");
 
-  assert.equal(data.handled, false, JSON.stringify(data));
-  assert.equal(data.error_code, "LLM_GUARD_REJECTED");
+  assert.equal(data.handled, true, JSON.stringify(data));
+  assert.match(data.reply_text, FALLBACK);
+  assert.doesNotMatch(data.reply_text, /12:09/);
 });
 
-test("工具沒有支持的日期被擋下，即使其中的數字出現在別處", async function () {
+test("工具沒有支持的日期被丟棄，即使其中的數字出現在別處", async function () {
   /* 固定用遠期日期，避免今天的潮汐日期剛好落在天氣工具範圍外時讓測試失效。 */
   const data = await adviceReply("2099-01-01 多雲。");
 
-  assert.equal(data.handled, false, JSON.stringify(data));
-  assert.equal(data.error_code, "LLM_GUARD_REJECTED");
+  assert.equal(data.handled, true, JSON.stringify(data));
+  assert.match(data.reply_text, FALLBACK);
+  assert.doesNotMatch(data.reply_text, /2099/);
 });
 
 test("浪向不能在工具沒有支持時自行改寫", async function () {
   const data = await adviceReply("東北浪，浪高 1.5 公尺。");
 
-  assert.equal(data.handled, false, JSON.stringify(data));
-  assert.equal(data.error_code, "LLM_GUARD_REJECTED");
+  assert.equal(data.handled, true, JSON.stringify(data));
+  assert.match(data.reply_text, FALLBACK);
+  assert.doesNotMatch(data.reply_text, /東北浪/);
 });
 
 test("日期與潮汐時間同一句時必須是同一筆潮汐事件", async function () {
   const data = await adviceReply(c.taipeiDate(0) + " 滿潮 10:20。");
 
-  assert.equal(data.handled, false, JSON.stringify(data));
-  assert.equal(data.error_code, "LLM_GUARD_REJECTED");
+  assert.equal(data.handled, true, JSON.stringify(data));
+  assert.match(data.reply_text, FALLBACK);
+  assert.doesNotMatch(data.reply_text, /10:20/);
 });
 
 test("使用者訊息中的數字也可作為依據", async function () {

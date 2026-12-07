@@ -3,7 +3,7 @@
 const { CITIES, normalizeArea } = require("../regions");
 
 const WEATHER = /(天氣|氣象|下雨|降雨|氣溫|溫度|風速|風向)/;
-const SEA = /(海況|浪況|浪高|浪向|浪週期|海浪|風浪|海溫)/;
+const SEA = /(海況|浪況|浪高|浪向|浪週期|海浪|風浪|海溫|海上情況|海象|浪大|浪小)/;
 const TIDE = /(潮汐|潮水|滿潮|乾潮)/;
 const FISHING = /((適合|可以|能不能|能|要注意|注意什麼)[^。？！]{0,8}(釣魚|海釣|磯釣|去海邊)|釣魚嗎|磯釣嗎)/;
 const LOCAL_NEWS = /((在地|地方)(的)?(新聞|消息))/;

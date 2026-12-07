@@ -1,4 +1,4 @@
-/* 在地直回：直接執行在地工具並用固定格式回覆，不呼叫模型。 */
+/* 在地工具執行與直回：直接取得結果並用固定格式回覆，不呼叫模型。 */
 
 const conditions = require("./tools/conditions");
 const { localReply } = require("./local-reply");
@@ -10,26 +10,33 @@ function replyText(result, wantsSources, sources) {
   return wantsSources && !sources.length ? text + "\n" + NO_SOURCE_TEXT : text;
 }
 
-/* options.localTool 是本輪已決定的在地模式、縣市或海域。 */
-async function reply(options) {
+/* options.local 是本輪已決定的在地模式、縣市或海域。 */
+async function run(options) {
   const started = Date.now();
   const result = await conditions.run({}, {
     user: options.user,
     localEnabled: true,
     cwaApiKey: options.cwaApiKey,
     timeoutMs: options.timeoutMs,
-    local: options.localTool
+    local: options.local
   });
-  const toolRun = {
-    name: "get_local_conditions",
-    duration_ms: Date.now() - started,
-    error_code: null
+  return {
+    result: result,
+    toolRun: {
+      name: "get_local_conditions",
+      duration_ms: Date.now() - started,
+      error_code: null
+    }
   };
-  const sources = options.wantsSources ? localSources(result) : [];
-  return directReply(options.baseLog, options.started,
-    replyText(result, options.wantsSources, sources),
-    { local: result },
-    { sources: sources, tools: [toolRun] });
 }
 
-module.exports = { reply: reply };
+async function reply(options) {
+  const runResult = await run(options);
+  const sources = options.wantsSources ? localSources(runResult.result) : [];
+  return directReply(options.baseLog, options.started,
+    replyText(runResult.result, options.wantsSources, sources),
+    { local: runResult.result },
+    { sources: sources, tools: [runResult.toolRun] });
+}
+
+module.exports = { reply: reply, run: run };

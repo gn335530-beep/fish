@@ -56,3 +56,4 @@
 ## 後續變更
 
 - **2026-11-23（`assistant-model-local-routing`）**：放寬「非地區問題不送縣市」的界線。為讓模型能理解口語的地區問題（例如「今天海上情況」），後端不再因問題未被認成地區問題就回 `LLM_GUARD_REJECTED`；`get_local_conditions` 在模型沒帶縣市或海域時，改用使用者的設定縣市（縣市只在工具被呼叫時才送給中央氣象署／Open-Meteo，不常駐 prompt）。時效性字眼（今天／現在／目前）也不再強制 `web_search`，交由模型自行判斷。代價：模型若誤判非地區問題為天氣／海況，會把縣市送給外部服務。細節見 `.scratch/assistant-model-local-routing/spec.md`。
+- **2026-12-08（`local-conditions-direct`）**：天氣、海況與潮汐改由後端直接執行 `get_local_conditions` 並組固定文字，不呼叫模型，也不受 `LLM_ENABLED`／`GEMINI_API_KEY` 影響；口語海況（「海上情況」「海象」「浪大」「浪高」「浪小」）一併直回。釣魚建議維持由模型依完整海況包回覆，該輪上限 12 秒；資料不足、模型失敗、逾時、格式錯誤、護欄拒絕或 LLM 關閉時直接回缺少項目或海況資料＋無法產生建議的說明。期限拆分為一般 15 秒、釣魚建議 12 秒、在地工具 6 秒；`LLM_PREFILL_TOOL` 預設開啟，模型輸出上限 1024 tokens。細節見 `.scratch/local-conditions-direct/spec.md`。

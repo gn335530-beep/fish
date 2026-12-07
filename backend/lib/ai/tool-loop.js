@@ -50,9 +50,16 @@ async function run(input, options, report) {
   let finalRaw = null;
 
   /* 在地天氣／海況：後端已知工具與參數（mode、縣市、海域），直接執行並預填結果，
-     省一次模型決策回合。web_search／search_products 仍要模型產生查詢或魚種，不預填。
-     預設關閉，由 LLM_PREFILL_TOOL 開啟。 */
-  if (options.prefillTool && options.forceTool === "get_local_conditions" &&
+     省一次模型決策回合。web_search／search_products 仍要模型產生查詢或魚種，不預填。 */
+  if (options.prefilledLocal) {
+    toolResults.local = options.prefilledLocal;
+    report.toolRuns.push(options.prefilledRun);
+    toolRounds.push({
+      calls: [],
+      results: [{ name: "get_local_conditions", id: null,
+        result: tools.modelResult("get_local_conditions", options.prefilledLocal) }]
+    });
+  } else if (options.prefillTool && options.forceTool === "get_local_conditions" &&
     options.toolCtx && options.toolCtx.local) {
     const remaining = deadline - Date.now();
     if (remaining <= 0) throw llmError("LLM_TIMEOUT");

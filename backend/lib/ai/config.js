@@ -32,11 +32,19 @@ function llmConfig() {
   };
 }
 
+/* 回傳第一個阻止模型呼叫的設定錯誤；空字串代表可用。 */
+function configError(config) {
+  if (!config.enabled) return "LLM_DISABLED";
+  if (!config.apiKey) return "LLM_NOT_CONFIGURED";
+  return "";
+}
+
 module.exports = {
   DEFAULT_MODEL: DEFAULT_MODEL,
   DEFAULT_TIMEOUT_MS: DEFAULT_TIMEOUT_MS,
   DEFAULT_ADVICE_TIMEOUT_MS: DEFAULT_ADVICE_TIMEOUT_MS,
   DEFAULT_LOCAL_TIMEOUT_MS: DEFAULT_LOCAL_TIMEOUT_MS,
   DEFAULT_SEARCH_TIMEOUT_MS: DEFAULT_SEARCH_TIMEOUT_MS,
-  llmConfig: llmConfig
+  llmConfig: llmConfig,
+  configError: configError
 };

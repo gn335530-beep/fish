@@ -1,8 +1,9 @@
 /* AI 回覆流程：開關、設定、歷史、輸出驗證、log 與錯誤映射；工具迴圈見 tool-loop。 */
 
-const { llmConfig } = require("./config");
+const { llmConfig, configError } = require("./config");
 const localContext = require("./local-context");
 const localDirect = require("./local-direct");
+const adviceFlow = require("./advice-flow");
 const advice = require("./fishing-advice");
 const sourceRequest = require("./source-request");
 const { parseOutput, normalizeOutput, finalIntent, isPlatformIntent } = require("./validate");
@@ -25,16 +26,10 @@ function failReply(code, retryable, baseLog, started, intent) {
   return failure(code, retryable);
 }
 
-function llmConfigError(config) {
-  if (!config.enabled) return "LLM_DISABLED";
-  if (!config.apiKey) return "LLM_NOT_CONFIGURED";
-  return "";
-}
-
 async function reply(options) {
   const started = Date.now();
   const config = llmConfig();
-  const configError = llmConfigError(config);
+  const configProblem = configError(config);
   const baseLog = {
     request_id: options.requestId,
     user_id: options.user && options.user.id,
@@ -45,55 +40,69 @@ async function reply(options) {
 
   /* 上架草稿仍需要模型；關閉或缺少金鑰時維持原本的靜默 fallback。 */
   if (listing.isListingContext(options.context)) {
-    if (configError) return failReply(configError, false, baseLog, started);
+    if (configProblem) return failReply(configProblem, false, baseLog, started);
     return listing.reply(options, config, baseLog, started);
   }
 
   /* 只有天氣、海況、潮汐（含反問縣市／海域）能在 LLM 關閉時繼續。 */
-  if (configError && !localContext.isDirectCapable(options.message.text)) {
-    return failReply(configError, false, baseLog, started);
+  if (configProblem && !localContext.isDirectCapable(options.message.text)) {
+    return failReply(configProblem, false, baseLog, started);
   }
 
   const webEnabled = config.webSearch && Boolean(config.tavilyApiKey);
   const prepared = await prepareTurn(options, config, webEnabled, baseLog, started);
   if (prepared.reply) return prepared.reply;
   const { input, local, wantsSources, foreignWeather, wantsAdvice, forceTool } = prepared;
+  const toolBase = {
+    user: options.user,
+    cwaApiKey: config.cwaApiKey,
+    local: localContext.toolContext(local)
+  };
 
   /* 天氣、海況、潮汐直回：不呼叫模型，也不受 LLM 開關與金鑰影響。 */
   if (local.mode && !wantsAdvice) {
     try {
-      return await localDirect.reply({
-        baseLog: baseLog,
-        started: started,
-        user: options.user,
-        cwaApiKey: config.cwaApiKey,
-        timeoutMs: config.localTimeoutMs,
-        localTool: localContext.toolContext(local),
-        wantsSources: wantsSources
-      });
+      return await localDirect.reply(Object.assign({
+        baseLog: baseLog, started: started, wantsSources: wantsSources,
+        timeoutMs: config.localTimeoutMs
+      }, toolBase));
     } catch (error) {
       const mapped = mapError(error);
       return failReply(mapped.code, mapped.retryable, baseLog, started, "CHAT");
     }
   }
 
-  if (configError) return failReply(configError, false, baseLog, started);
+  /* 釣魚建議先取得資料；缺資料或無法使用模型時直接回缺少項目／後備資料。 */
+  const fishingTurn = Boolean(wantsAdvice && local.mode === "sea");
+  const adviceDeadline = started + config.adviceTimeoutMs;
+  if (configProblem && !fishingTurn) return failReply(configProblem, false, baseLog, started);
 
+  let adviceData = null;
   try {
+    if (fishingTurn) {
+      adviceData = await adviceFlow.prepare(Object.assign({
+        baseLog: baseLog, started: started, wantsSources: wantsSources, configError: configProblem
+      }, toolBase, {
+        timeoutMs: Math.max(1, Math.min(config.localTimeoutMs, adviceDeadline - Date.now()))
+      }));
+      if (adviceData.reply) return adviceData.reply;
+    }
+
+    const advicePrefill = fishingTurn && config.prefillTool;
+    if (fishingTurn && !advicePrefill) report.toolRuns.push(adviceData.toolRun);
+
     const loop = await toolLoop.run(input, {
-      timeoutMs: wantsAdvice ? config.adviceTimeoutMs : config.timeoutMs,
+      timeoutMs: fishingTurn ? Math.max(1, adviceDeadline - Date.now()) : config.timeoutMs,
       searchTimeoutMs: config.searchTimeoutMs,
-      toolDefs: tools.definitions({ webEnabled: webEnabled, localEnabled: !foreignWeather }),
-      forceTool: forceTool,
+      toolDefs: advicePrefill ? [] :
+        tools.definitions({ webEnabled: webEnabled, localEnabled: !foreignWeather }),
+      forceTool: advicePrefill ? null : forceTool,
       prefillTool: config.prefillTool,
-      toolCtx: {
-        user: options.user,
-        webEnabled: webEnabled,
-        localEnabled: !foreignWeather,
-        tavilyApiKey: config.tavilyApiKey,
-        cwaApiKey: config.cwaApiKey,
-        local: localContext.toolContext(local)
-      }
+      prefilledLocal: advicePrefill ? adviceData.local : null,
+      prefilledRun: advicePrefill ? adviceData.toolRun : null,
+      toolCtx: Object.assign({
+        webEnabled: webEnabled, localEnabled: !foreignWeather, tavilyApiKey: config.tavilyApiKey
+      }, toolBase)
     }, report);
 
     if (foreignWeather && !loop.webResults.length) {
@@ -164,6 +173,12 @@ async function reply(options) {
     return Object.assign({ handled: true }, output, { error_code: null, retryable: false });
   } catch (error) {
     const mapped = mapError(error);
+    if (fishingTurn && adviceData && adviceData.local) {
+      return adviceFlow.fallback({
+        baseLog: baseLog, started: started, wantsSources: wantsSources,
+        local: adviceData.local, tools: report.toolRuns, logErrorCode: mapped.code
+      });
+    }
     const webFailure = foreignWeather ? webFailureCode(report) : "";
     if (webFailure) {
       return directReply(baseLog, started, foreignWeatherFailure(wantsSources), {},
