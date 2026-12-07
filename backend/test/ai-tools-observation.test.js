@@ -1,4 +1,4 @@
-/* 自動氣象站：觀測成功、選站、缺值、逾時與海況回歸。 */
+/* 自動氣象站：直回觀測成功、選站、缺值、逾時與海況回歸。 */
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -53,11 +53,7 @@ test.afterEach(function () {
   regionStore.clear();
 });
 
-async function ask(text, finalText) {
-  h.useSequence([
-    { tool_calls: [c.conditionsCall("weather")] },
-    c.finalChat(finalText)
-  ]);
+async function ask(text) {
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, text);
   return (await h.reply(room.id, message.id)).body.data;
@@ -71,11 +67,13 @@ test("觀測成功時目前氣溫、現象、風與陣風優先使用觀測", as
       })] })
     }
   });
-  const data = await ask("高雄天氣如何？", "高雄市現在 23.4°C，21:00 觀測。\n今天 26–31°C，降雨機率 40%。");
+  const data = await ask("高雄天氣如何？");
 
   assert.equal(data.handled, true, JSON.stringify(data));
-  assert.match(data.reply_text, /23\.4/);
-  assert.match(data.reply_text, /21:00/);
+  assert.equal(h.calls.length, 0);
+  assert.match(data.reply_text, /目前氣溫：23\.4°C（觀測時間：2026-11-21 21:00）/);
+  assert.match(data.reply_text, /天氣現象：有雨/);
+  assert.match(data.reply_text, /風速風向：南風，20 公里／小時（4 級）/);
   const local = data.tool_results.local;
   assert.equal(local.weather.current_temperature_c, 23.4);
   assert.equal(local.weather.current_weather_text, "有雨");
@@ -96,8 +94,10 @@ test("觀測缺項時目前現象與風回退到預報", async function () {
       })] })
     }
   });
-  const data = await ask("高雄天氣如何？", "資料已取得。");
+  const data = await ask("高雄天氣如何？");
 
+  assert.match(data.reply_text, /天氣現象：多雲/);
+  assert.match(data.reply_text, /風速風向：東南風，14 公里／小時（3 級）/);
   const local = data.tool_results.local;
   assert.equal(local.weather.current_temperature_c, 25);
   assert.equal(local.weather.current_weather_text, "多雲");
@@ -115,7 +115,7 @@ test("多測站時跳過 -99，選靠近縣市代表點且低海拔的測站", a
       weather: { temperature: -99 } })
   ];
   c.fakeForecast({ observation: { payload: c.observationPayload({ stations: stations }) } });
-  const data = await ask("高雄天氣如何？", "資料已取得。");
+  const data = await ask("高雄天氣如何？");
 
   assert.equal(data.handled, true, JSON.stringify(data));
   assert.equal(data.tool_results.local.observation.station_name, "近處低海拔");
@@ -132,7 +132,7 @@ test("無測站、溫度缺值、逾時或格式錯誤時仍回預報並標示�
   for (const observation of cases) {
     h.reset({ CWA_API_KEY: "test-key" });
     c.fakeForecast({ observation: observation });
-    const data = await ask("高雄天氣如何？", "資料已取得。");
+    const data = await ask("高雄天氣如何？");
 
     assert.equal(data.handled, true, JSON.stringify(data));
     assert.match(data.reply_text, /目前氣溫暫無資料/);
@@ -145,7 +145,7 @@ test("無測站、溫度缺值、逾時或格式錯誤時仍回預報並標示�
 
 test("預報失敗時即使觀測成功也回查不到即時天氣", async function () {
   c.fakeForecast({ error: c.timeoutError() });
-  const data = await ask("高雄天氣如何？", "資料已取得。");
+  const data = await ask("高雄天氣如何？");
 
   assert.equal(data.handled, true, JSON.stringify(data));
   assert.equal(data.reply_text, "查不到即時天氣，請稍後再試。");
@@ -156,7 +156,7 @@ test("預報失敗時即使觀測成功也回查不到即時天氣", async funct
 test("缺少 CWA_API_KEY 時不呼叫預報或觀測", async function () {
   h.reset();
   const state = c.fakeForecast();
-  const data = await ask("高雄天氣如何？", "資料已取得。");
+  const data = await ask("高雄天氣如何？");
 
   assert.equal(data.reply_text, "查不到即時天氣，請稍後再試。");
   assert.equal(state.urls.length, 0);
@@ -165,20 +165,16 @@ test("缺少 CWA_API_KEY 時不呼叫預報或觀測", async function () {
 
 test("只有觀測失敗時來源卡只列天氣預報", async function () {
   c.fakeForecast({ observation: { error: c.timeoutError() } });
-  const data = await ask("高雄天氣如何？有來源嗎？", "資料已取得。");
+  const data = await ask("高雄天氣如何？有來源嗎？");
 
   assert.equal(data.handled, true, JSON.stringify(data));
   assert.equal(data.sources.length, 1);
   assert.match(data.sources[0].title, /中央氣象署天氣預報/);
 });
 
-test("海況仍使用 Open-Meteo 與 CWA 潮汐，不受觀測影響", async function () {
+test("海況直回使用 Open-Meteo 與 CWA 潮汐，不受觀測影響", async function () {
   const openMeteoState = c.fakeOpenMeteo();
   c.fakeTide();
-  h.useSequence([
-    { tool_calls: [c.conditionsCall("sea")] },
-    c.finalChat("資料已取得。")
-  ]);
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, "今天海況如何？");
   const data = (await h.reply(room.id, message.id)).body.data;
@@ -190,4 +186,5 @@ test("海況仍使用 Open-Meteo 與 CWA 潮汐，不受觀測影響", async fun
   assert.ok(local.tide);
   assert.equal(local.observation, undefined);
   assert.equal(openMeteoState.urls.length, 2);
+  assert.equal(h.calls.length, 0);
 });

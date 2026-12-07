@@ -100,22 +100,15 @@ test("單純天氣或海況不會自動變成適合釣魚的建議", async funct
   c.fakeTide();
   const room = await h.createRoom(tokens.buyer);
   let message = await h.sendUser(room.id, "今天天氣如何？");
-  h.useSequence([
-    { tool_calls: [c.conditionsCall("weather")] },
-    c.finalChat("新北市今天多雲，現在 27°C。\n今天 26–31°C，降雨機率 40%。")
-  ]);
   let data = (await h.reply(room.id, message.id)).body.data;
   assert.equal(data.handled, true, JSON.stringify(data));
   assert.doesNotMatch(data.reply_text, /適合釣魚|偏適合/);
 
   message = await h.sendUser(room.id, "今天海況如何？");
-  h.useSequence([
-    { tool_calls: [c.conditionsCall("sea")] },
-    c.finalChat("海況浪高 1.5 公尺，今天不建議釣魚。")
-  ]);
   data = (await h.reply(room.id, message.id)).body.data;
-  assert.equal(data.handled, false);
-  assert.equal(data.error_code, "LLM_GUARD_REJECTED");
+  assert.equal(data.handled, true, JSON.stringify(data));
+  assert.doesNotMatch(data.reply_text, /適合釣魚|偏適合/);
+  assert.equal(h.calls.length, 0);
 });
 
 test("不附加固定的自行評估免責句", async function () {

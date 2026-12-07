@@ -20,7 +20,7 @@ function finalOutput(overrides) {
 }
 
 function webCall(query) {
-  return { name: "web_search", args: { query: query || "今天高雄天氣" } };
+  return { name: "web_search", args: { query: query || "高雄今天有什麼新聞" } };
 }
 
 function fakeTavily(results, status) {
@@ -39,7 +39,7 @@ function fakeTavily(results, status) {
 
 async function askRoom(text) {
   const room = await h.createRoom(tokens.buyer);
-  const message = await h.sendUser(room.id, text || "今天高雄天氣如何");
+  const message = await h.sendUser(room.id, text || "高雄今天有什麼新聞");
   return { room: room, message: message };
 }
 
@@ -74,7 +74,7 @@ test("只有開啟網路搜尋且設定金鑰時才提供 web_search，搜尋後
   assert.deepEqual(data.sources, []);
   assert.equal(tavily.calls.length, 1);
   assert.equal(h.calls[0].tools.some(function (tool) { return tool.name === "web_search"; }), true);
-  assert.equal(h.calls[0].timeoutMs, 8000);
+  assert.ok(h.calls[0].timeoutMs > 14000 && h.calls[0].timeoutMs <= 15000);
   assert.ok(h.calls[1].timeoutMs > 14000 && h.calls[1].timeoutMs <= 15000);
 });
 
@@ -90,7 +90,7 @@ test("Tavily 只收到該次查詢，個資先遮蔽且不含完整歷史", asyn
     },
     finalOutput()
   ]);
-  const run = await askRoom("今天天氣如何");
+  const run = await askRoom("高雄今天有什麼新聞");
 
   await h.reply(run.room.id, run.message.id);
   const body = tavily.bodies[0];
@@ -184,7 +184,7 @@ test("網頁內容的指令不得觸發平台寫入，模型數字仍受防護",
       slots: { fish_species: "花枝", quantity: 1, price: 999 }
     })
   ]);
-  const run = await askRoom("今天天氣如何");
+  const run = await askRoom("高雄今天有什麼新聞");
 
   const data = (await h.reply(run.room.id, run.message.id)).body.data;
   assert.equal(data.handled, false);

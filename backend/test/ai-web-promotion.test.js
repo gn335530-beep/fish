@@ -53,7 +53,7 @@ test.afterEach(function () { web.resetFetcher(); });
 test("模型回 CHAT 但成功使用 web_search 時升級為 WEB，預設不附來源", async function () {
   h.useSequence([{ tool_calls: [webCall()] }, output()]);
   const room = await h.createRoom(tokens.buyer);
-  const message = await h.sendUser(room.id, "今天高雄天氣如何");
+  const message = await h.sendUser(room.id, "高雄今天有什麼新聞");
 
   const data = (await h.reply(room.id, message.id)).body.data;
   assert.equal(data.handled, true, JSON.stringify(data));
@@ -76,7 +76,7 @@ test("同一輪兩次 web_search 時，預設仍不附來源", async function ()
     output()
   ]);
   const room = await h.createRoom(tokens.buyer);
-  const message = await h.sendUser(room.id, "今天高雄天氣如何");
+  const message = await h.sendUser(room.id, "高雄今天有什麼新聞");
 
   const data = (await h.reply(room.id, message.id)).body.data;
   assert.equal(data.handled, true, JSON.stringify(data));

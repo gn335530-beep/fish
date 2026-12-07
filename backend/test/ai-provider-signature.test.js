@@ -72,6 +72,7 @@ test("工具回合保留 thoughtSignature 與 id，且先呼叫再回應", async
     assert.equal(result.text, "{}");
     assert.equal(capturedUrl.indexOf("key="), -1);
     assert.equal(capturedHeaders["x-goog-api-key"], "test-key");
+    assert.equal(captured.generationConfig.maxOutputTokens, 1024);
     assert.equal(captured.contents.length, 3);
     assert.equal(captured.contents[1].role, "model");
     assert.equal(captured.contents[1].parts.length, 2);

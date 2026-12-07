@@ -38,15 +38,13 @@ test.afterEach(function () {
 test("下一句只要求來源時重查上一則工具，不呼叫模型", async function () {
   h.reset({ CWA_API_KEY: "test-key" });
   const upstream = c.fakeForecast();
-  h.useSequence([
-    { tool_calls: [c.conditionsCall("weather")] },
-    c.finalChat("高雄今天多雲，現在 27°C。")
-  ]);
   const room = await h.createRoom(tokens.buyer);
   let message = await h.sendUser(room.id, "高雄天氣如何？");
   let data = (await h.reply(room.id, message.id)).body.data;
+  assert.equal(data.handled, true, JSON.stringify(data));
   assert.deepEqual(data.sources, []);
   const calls = h.calls.length;
+  assert.equal(calls, 0);
 
   for (const text of [
     "有連結嗎？", "引用來源", "來源是哪個網站？", "這則的來源",

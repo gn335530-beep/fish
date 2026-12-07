@@ -19,7 +19,7 @@ function directReply(baseLog, started, text, toolResults, extra) {
     duration_ms: Date.now() - started,
     /* 回應固定 error_code:null；這裡只讓內部 log 保留上游錯誤碼。 */
     error_code: settings.logErrorCode || null,
-    tools: []
+    tools: settings.tools || []
   }));
   return {
     handled: true,

@@ -1,9 +1,10 @@
-/* 第一輪強制工具：在地天氣問條件工具、國外與時效性問 web、商品問 products。 */
+/* 工具選擇：天氣直回不呼叫模型；國外、商品與釣魚建議維持原本路由。 */
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { start, stop } = require("./client");
 const h = require("./ai-reply-helpers");
+const c = require("./ai-conditions-helpers");
 
 const CHAT = { intent: "CHAT", slots: {}, reply_text: "好的。", sources: [], tool_results: {} };
 
@@ -21,14 +22,17 @@ async function ask(text, overrides) {
   return h.calls[0];
 }
 
-test("台灣天氣問題第一輪要求在地條件工具", async function () {
-  const input = await ask("今天台南天氣如何？", {
-    LLM_WEB_SEARCH: true,
-    TAVILY_API_KEY: "test"
-  });
-  assert.deepEqual(input.toolConfig, {
-    functionCallingConfig: { mode: "ANY", allowedFunctionNames: ["get_local_conditions"] }
-  });
+test("台灣天氣直接回覆，不呼叫模型", async function () {
+  h.reset({ CWA_API_KEY: "test-key" });
+  c.fakeForecast();
+  const room = await h.createRoom();
+  const message = await h.sendUser(room.id, "今天台南天氣如何？");
+  const data = (await h.reply(room.id, message.id)).body.data;
+
+  assert.equal(data.handled, true, JSON.stringify(data));
+  assert.equal(data.tool_results.local.mode, "weather");
+  assert.match(data.reply_text, /^台南市天氣：/);
+  assert.equal(h.calls.length, 0);
 });
 
 test("國外地點天氣第一輪要求 web_search", async function () {
@@ -55,9 +59,9 @@ test("一般知識與平台意圖不強制工具", async function () {
   assert.equal(platform.toolConfig, undefined);
 });
 
-test("未開啟網路搜尋時，在地天氣仍強制條件工具", async function () {
-  const local = await ask("今天台南天氣如何？");
-  assert.deepEqual(local.toolConfig, {
+test("釣魚建議仍強制在地條件工具", async function () {
+  const input = await ask("今天適合釣魚嗎？", { LLM_PREFILL_TOOL: "false" });
+  assert.deepEqual(input.toolConfig, {
     functionCallingConfig: { mode: "ANY", allowedFunctionNames: ["get_local_conditions"] }
   });
 });

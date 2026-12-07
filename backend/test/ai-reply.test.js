@@ -91,7 +91,7 @@ test("CHAT 回傳結構化結果且不寫入任何訊息", async function () {
   assert.equal((await h.messages(room.id)).length, before);
 });
 
-test("LLM_MODEL 可更換，一般回覆 timeout 預設 8 秒", async function () {
+test("LLM_MODEL 可更換，一般回覆 timeout 預設 15 秒", async function () {
   h.reset({ LLM_MODEL: "gemini-custom" });
   h.useJson(CHAT);
   const room = await h.createRoom();
@@ -100,7 +100,19 @@ test("LLM_MODEL 可更換，一般回覆 timeout 預設 8 秒", async function (
   await h.reply(room.id, message.id);
   assert.equal(h.calls.length, 1);
   assert.equal(h.calls[0].model, "gemini-custom");
-  assert.equal(h.calls[0].timeoutMs, 8000);
+  assert.ok(h.calls[0].timeoutMs > 8000);
+  assert.ok(h.calls[0].timeoutMs <= 15000);
+});
+
+test("500 字以內的回覆可完整輸出", async function () {
+  const text = "字".repeat(500);
+  h.useJson(Object.assign({}, CHAT, { reply_text: text }));
+  const room = await h.createRoom();
+  const message = await h.sendUser(room.id, "吳郭魚口感如何");
+
+  const data = (await h.reply(room.id, message.id)).body.data;
+  assert.equal(data.handled, true, JSON.stringify(data));
+  assert.equal(data.reply_text, text);
 });
 
 test("log 只記 metadata，不含訊息內容", async function () {

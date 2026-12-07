@@ -107,13 +107,9 @@ test("網路查無結果時國外天氣明確說查不到，不猜測", async fu
   assert.equal(data.reply_text, "查不到國外地點天氣，請稍後再試。");
 });
 
-test("台灣縣市仍走在地天氣工具，不受國外路由影響", async function () {
+test("台灣縣市仍直回在地天氣，不受國外路由影響", async function () {
   h.reset({ CWA_API_KEY: "test-key" });
   const upstream = c.fakeForecast();
-  h.useSequence([
-    { tool_calls: [c.conditionsCall("weather")] },
-    c.finalChat("高雄今天多雲，現在 27°C。")
-  ]);
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, "高雄天氣如何？");
 
@@ -121,6 +117,6 @@ test("台灣縣市仍走在地天氣工具，不受國外路由影響", async fu
   assert.equal(data.handled, true, JSON.stringify(data));
   assert.equal(data.tool_results.local.city, "高雄市");
   assert.equal(upstream.urls.length, 1);
-  assert.equal(h.calls[0].toolConfig.functionCallingConfig.allowedFunctionNames[0],
-    "get_local_conditions");
+  assert.match(data.reply_text, /^高雄市天氣：/);
+  assert.equal(h.calls.length, 0);
 });

@@ -2,6 +2,7 @@
 
 const { llmConfig } = require("./config");
 const localContext = require("./local-context");
+const localDirect = require("./local-direct");
 const advice = require("./fishing-advice");
 const sourceRequest = require("./source-request");
 const { parseOutput, normalizeOutput, finalIntent, isPlatformIntent } = require("./validate");
@@ -15,6 +16,15 @@ const { directReply, foreignWeatherFailure, localFallback, replySuffix, NO_PRODU
   require("./reply-output");
 const { prepareTurn } = require("./prepare");
 
+function failReply(code, retryable, baseLog, started, intent) {
+  logReply(Object.assign({}, baseLog, {
+    intent: intent || null,
+    duration_ms: Date.now() - started,
+    error_code: code
+  }));
+  return failure(code, retryable);
+}
+
 async function reply(options) {
   const started = Date.now();
   const config = llmConfig();
@@ -26,28 +36,42 @@ async function reply(options) {
   const report = { toolRuns: [], usage: { input: 0, output: 0, total: 0 } };
   let intent = null;
 
-  if (!config.enabled) {
-    logReply(Object.assign({}, baseLog, { duration_ms: Date.now() - started, error_code: "LLM_DISABLED" }));
-    return failure("LLM_DISABLED", false);
-  }
-  if (!config.apiKey) {
-    logReply(Object.assign({}, baseLog, {
-      duration_ms: Date.now() - started, error_code: "LLM_NOT_CONFIGURED"
-    }));
-    return failure("LLM_NOT_CONFIGURED", false);
-  }
-
+  /* 上架草稿仍需要模型；關閉或缺少金鑰時維持原本的靜默 fallback。 */
   if (listing.isListingContext(options.context)) {
+    if (!config.enabled) return failReply("LLM_DISABLED", false, baseLog, started);
+    if (!config.apiKey) return failReply("LLM_NOT_CONFIGURED", false, baseLog, started);
     return listing.reply(options, config, baseLog, started);
   }
+
   const webEnabled = config.webSearch && Boolean(config.tavilyApiKey);
   const prepared = await prepareTurn(options, config, webEnabled, baseLog, started);
   if (prepared.reply) return prepared.reply;
   const { input, local, wantsSources, foreignWeather, wantsAdvice, forceTool } = prepared;
 
+  /* 天氣、海況、潮汐直回：不呼叫模型，也不受 LLM 開關與金鑰影響。 */
+  if (local.mode && !wantsAdvice) {
+    try {
+      return await localDirect.reply({
+        baseLog: baseLog,
+        started: started,
+        user: options.user,
+        cwaApiKey: config.cwaApiKey,
+        timeoutMs: config.localTimeoutMs,
+        localTool: localContext.toolContext(local),
+        wantsSources: wantsSources
+      });
+    } catch (error) {
+      const mapped = mapError(error);
+      return failReply(mapped.code, mapped.retryable, baseLog, started, "CHAT");
+    }
+  }
+
+  if (!config.enabled) return failReply("LLM_DISABLED", false, baseLog, started);
+  if (!config.apiKey) return failReply("LLM_NOT_CONFIGURED", false, baseLog, started);
+
   try {
     const loop = await toolLoop.run(input, {
-      timeoutMs: config.timeoutMs,
+      timeoutMs: wantsAdvice ? config.adviceTimeoutMs : config.timeoutMs,
       searchTimeoutMs: config.searchTimeoutMs,
       toolDefs: tools.definitions({ webEnabled: webEnabled, localEnabled: !foreignWeather }),
       forceTool: forceTool,

@@ -39,7 +39,7 @@ function fakeTavily() {
 
 async function askRoom() {
   const room = await h.createRoom();
-  const message = await h.sendUser(room.id, "今天天氣如何");
+  const message = await h.sendUser(room.id, "高雄今天有什麼新聞");
   return { room: room, message: message };
 }
 

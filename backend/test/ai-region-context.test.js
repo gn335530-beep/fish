@@ -129,12 +129,13 @@ test("暫存縣市按對話隔離，只回答縣市時給確認；明確指定�
   h.reset();
   h.useJson(CHAT);
   message = await h.sendUser(first.id, "台南天氣如何？");
-  await h.reply(first.id, message.id);
-  assert.match(h.calls[0].system, /台南市/);
+  data = (await h.reply(first.id, message.id)).body.data;
+  assert.equal(data.handled, true, JSON.stringify(data));
+  assert.equal(data.tool_results.local.city, "台南市");
   message = await h.sendUser(first.id, "今天有什麼新聞？");
   await h.reply(first.id, message.id);
-  assert.match(h.calls[1].system, /高雄市/);
-  assert.doesNotMatch(h.calls[1].system, /台南市/);
+  assert.match(h.calls[0].system, /高雄市/);
+  assert.doesNotMatch(h.calls[0].system, /台南市/);
 });
 
 test("暫存縣市有期限，刪除對話時清除", async function () {
@@ -156,14 +157,15 @@ test("暫存縣市有期限，刪除對話時清除", async function () {
   assert.equal(regionStore.cityOf(room.id), "");
 });
 
-test("LLM 關閉時不反問也不建立暫存，維持靜默 fallback", async function () {
+test("LLM 關閉時仍會先反問縣市，且不建立暫存", async function () {
+  withoutCity();
   h.reset({ LLM_ENABLED: false });
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, "今天天氣如何？");
 
   const data = (await h.reply(room.id, message.id)).body.data;
-  assert.equal(data.handled, false);
-  assert.equal(data.error_code, "LLM_DISABLED");
+  assert.equal(data.handled, true, JSON.stringify(data));
+  assert.equal(data.reply_text, "你所在的縣市是哪裡？");
   assert.equal(h.calls.length, 0);
   assert.equal(regionStore.cityOf(room.id), "");
 });

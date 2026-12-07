@@ -1,6 +1,6 @@
 /* Gemini provider 與測試注入點；呼叫端只依賴 generate(input)。 */
 
-const { DEFAULT_MODEL } = require("./config");
+const { DEFAULT_MODEL, DEFAULT_TIMEOUT_MS } = require("./config");
 const { llmError } = require("./error");
 const { abortSignal } = require("../deadline");
 
@@ -80,12 +80,12 @@ function readParts(payload) {
 async function callGemini(input) {
   const key = process.env.GEMINI_API_KEY || "";
   const url = API_BASE + encodeURIComponent(input.model || DEFAULT_MODEL) + ":generateContent";
-  const request = abortSignal(input.timeoutMs === undefined ? 8000 : input.timeoutMs);
+  const request = abortSignal(input.timeoutMs === undefined ? DEFAULT_TIMEOUT_MS : input.timeoutMs);
   if (request.signal === null) throw llmError("LLM_TIMEOUT", { message: "Gemini timeout" });
   const tools = input.tools || [];
   const generationConfig = {
     temperature: 0.4,
-    maxOutputTokens: tools.length ? 2048 : 1024
+    maxOutputTokens: 1024
   };
   if (!tools.length) generationConfig.responseMimeType = "application/json";
 

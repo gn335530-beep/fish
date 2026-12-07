@@ -12,6 +12,8 @@ function setEnv(overrides) {
   process.env.GEMINI_API_KEY = "test-key";
   delete process.env.LLM_MODEL;
   delete process.env.LLM_TIMEOUT_MS;
+  delete process.env.LLM_ADVICE_TIMEOUT_MS;
+  delete process.env.LOCAL_TIMEOUT_MS;
   delete process.env.LLM_SEARCH_TIMEOUT_MS;
   delete process.env.LLM_HISTORY_LIMIT;
   delete process.env.LLM_MAX_TOOL_CALLS;

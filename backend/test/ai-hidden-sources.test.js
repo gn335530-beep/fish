@@ -63,16 +63,13 @@ test("一般網路回答不顯示來源卡，文字中的 URL 一律移除", asy
 
 test("天氣回答不顯示來源卡，也不保留模型自填的網址", async function () {
   h.reset({ CWA_API_KEY: "test-key" });
-  c.fakeOpenMeteo();
-  h.useSequence([
-    { tool_calls: [c.conditionsCall("weather")] },
-    c.finalChat("高雄市今天多雲，現在 27°C。\n資料：https://example.com/weather")
-  ]);
+  c.fakeForecast();
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, "高雄天氣如何？");
 
   const data = (await h.reply(room.id, message.id)).body.data;
   assert.equal(data.handled, true, JSON.stringify(data));
+  assert.equal(h.calls.length, 0);
   assert.deepEqual(data.sources, []);
   assert.doesNotMatch(data.reply_text, /https?:\/\//);
 });
@@ -81,15 +78,12 @@ test("海況回答不顯示來源卡，也不保留模型自填的網址", async
   h.reset({ CWA_API_KEY: "test-key" });
   c.fakeOpenMeteo();
   c.fakeTide();
-  h.useSequence([
-    { tool_calls: [c.conditionsCall("sea")] },
-    c.finalChat("浪高 1.5 公尺，海溫 27°C。\n來源 https://example.com/sea")
-  ]);
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, "今天海況如何？");
 
   const data = (await h.reply(room.id, message.id)).body.data;
   assert.equal(data.handled, true, JSON.stringify(data));
+  assert.equal(h.calls.length, 0);
   assert.deepEqual(data.sources, []);
   assert.doesNotMatch(data.reply_text, /https?:\/\//);
 });

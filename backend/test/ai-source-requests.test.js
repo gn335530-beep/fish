@@ -38,15 +38,12 @@ test.afterEach(function () {
 test("同一則天氣問題要求來源時附中央氣象署天氣預報來源", async function () {
   h.reset({ CWA_API_KEY: "test-key" });
   c.fakeForecast();
-  h.useSequence([
-    { tool_calls: [c.conditionsCall("weather")] },
-    c.finalChat("高雄今天多雲，現在 27°C。")
-  ]);
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, "高雄天氣如何？有來源嗎？");
 
   const data = (await h.reply(room.id, message.id)).body.data;
   assert.equal(data.handled, true, JSON.stringify(data));
+  assert.equal(h.calls.length, 0);
   assert.equal(data.sources.length, 2);
   assert.ok(data.sources.some(function (row) { return /中央氣象署天氣預報/.test(row.title); }));
   assert.ok(data.sources.some(function (row) { return /自動氣象站觀測/.test(row.title); }));
@@ -58,15 +55,12 @@ test("同一則海況問題要求來源時附海況與潮汐來源，最多 3 �
   h.reset({ CWA_API_KEY: "test-key" });
   c.fakeOpenMeteo();
   c.fakeTide();
-  h.useSequence([
-    { tool_calls: [c.conditionsCall("sea")] },
-    c.finalChat("浪高 1.5 公尺。\n潮汐：滿潮 09:12、21:30；乾潮 03:05、15:20。")
-  ]);
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, "今天海況如何？有來源嗎？");
 
   const data = (await h.reply(room.id, message.id)).body.data;
   assert.equal(data.handled, true, JSON.stringify(data));
+  assert.equal(h.calls.length, 0);
   assert.equal(data.sources.length, 3);
   assert.ok(data.sources.some(function (row) { return row.title.indexOf("中央氣象署") !== -1; }));
 });
