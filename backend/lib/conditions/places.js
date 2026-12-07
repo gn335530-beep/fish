@@ -110,12 +110,16 @@ function normalizeKey(value) {
   return normalizeArea(value).trim();
 }
 
+function aliasRow(value, keyOf) {
+  const key = keyOf(value);
+  if (!key) return null;
+  return SEA_ALIASES.find(function (row) {
+    return row[1].some(function (alias) { return keyOf(alias) === key; });
+  }) || null;
+}
+
 function canonicalSea(value) {
-  const key = normalizeKey(value);
-  if (!key) return "";
-  const row = SEA_ALIASES.find(function (entry) {
-    return entry[1].some(function (alias) { return normalizeKey(alias) === key; });
-  });
+  const row = aliasRow(value, normalizeKey);
   return row ? row[0] : "";
 }
 
@@ -133,6 +137,15 @@ function seaAreaInText(text) {
     });
   });
   return found;
+}
+
+function placeKey(value) {
+  return normalizeKey(value).replace(/[，,。.!！?？、:：;；\s]/g, "");
+}
+
+/* 訊息在正規化後剛好等於某個海域名稱或別名。 */
+function isSeaAreaOnly(text) {
+  return Boolean(aliasRow(text, placeKey));
 }
 
 function seaAreaForCity(city) {
@@ -157,6 +170,7 @@ module.exports = {
   seaCoords: coordsForSea,
   seaAreaForCity: seaAreaForCity,
   seaAreaInText: seaAreaInText,
+  isSeaAreaOnly: isSeaAreaOnly,
   normalizeSeaArea: canonicalSea,
   tideStationForSea: tideStationForSea
 };

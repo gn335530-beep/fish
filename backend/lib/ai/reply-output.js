@@ -1,7 +1,7 @@
 /* 回覆輸出：直接回覆、來源補充、在地失敗文案與查詢範圍後綴。 */
 
 const { logReply } = require("./log");
-const { NO_SOURCE_TEXT } = require("./sources");
+const { withSourceNote } = require("./sources");
 const advice = require("./fishing-advice");
 const { llmError } = require("./error");
 
@@ -33,10 +33,6 @@ function directReply(baseLog, started, text, toolResults, extra) {
     error_code: null,
     retryable: false
   };
-}
-
-function withSourceNote(text, wantsSources) {
-  return wantsSources ? text + "\n" + NO_SOURCE_TEXT : text;
 }
 
 function foreignWeatherFailure(wantsSources) {
@@ -130,7 +126,6 @@ module.exports = {
   TIDE_MISSING_TEXT: TIDE_MISSING_TEXT,
   TEMP_MISSING_TEXT: TEMP_MISSING_TEXT,
   directReply: directReply,
-  withSourceNote: withSourceNote,
   foreignWeatherFailure: foreignWeatherFailure,
   tideMissing: tideMissing,
   needsTideNote: needsTideNote,

@@ -4,14 +4,14 @@ const advice = require("./fishing-advice");
 const localDirect = require("./local-direct");
 const { localReply } = require("./local-reply");
 const { directReply } = require("./reply-output");
-const { localSources, NO_SOURCE_TEXT } = require("./sources");
+const { localSources, withSourceNote } = require("./sources");
 
 const FALLBACK_TEXT = "這輪無法產生釣魚建議，先提供海況資料。";
 
 function sourceParts(text, wantsSources, local) {
   const sources = wantsSources ? localSources(local) : [];
   return {
-    text: wantsSources && !sources.length ? text + "\n" + NO_SOURCE_TEXT : text,
+    text: withSourceNote(text, wantsSources, sources),
     sources: sources
   };
 }

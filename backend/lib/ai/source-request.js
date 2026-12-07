@@ -1,9 +1,8 @@
 /* 來源請求：偵測要求、從上一則重查工具；不暫存任何來源。 */
 
 const { all } = require("../store");
-const questions = require("./question-types");
 const places = require("../conditions/places");
-const { isPlatformText } = require("./classify");
+const { classify } = require("./local-classification");
 const { sourcesOf, localSources, NO_SOURCE_TEXT } = require("./sources");
 const conditions = require("./tools/conditions");
 const web = require("./tools/web");
@@ -28,14 +27,13 @@ function isOnlyRequest(text) {
 }
 
 function sourceKindFor(text) {
-  const value = String(text || "");
-  if (isPlatformText(value)) return "platform";
-  const foreign = questions.hasForeignPlace(value);
-  if (questions.isWeatherQuestion(value)) return foreign ? "web" : "weather";
-  if (questions.isSeaTopicQuestion(value)) {
-    return foreign && !places.seaAreaInText(value) ? "web" : "sea";
+  const info = classify(text);
+  if (info.platform) return "platform";
+  if (info.weather) return info.foreignPlace ? "web" : "weather";
+  if (info.sea) {
+    return info.foreignPlace && !info.seaArea ? "web" : "sea";
   }
-  if (questions.isLocalInfoQuestion(value) || foreign) return "web";
+  if (info.localInfo || info.foreignPlace) return "web";
   return "";
 }
 
@@ -121,13 +119,13 @@ async function previousReply(options) {
 /* 來源請求或國外天氣需要在呼叫模型前先處理的情況。 */
 async function preflight(options) {
   const text = options.text;
+  const info = classify(text);
   const wantsSources = isRequest(text);
   if (wantsSources && isOnlyRequest(text)) {
     const answer = await previousReply(options);
     return { direct: answer, wantsSources: true, foreignWeather: false };
   }
-  const foreignWeather = questions.hasForeignPlace(text) &&
-    (questions.isWeatherQuestion(text) || questions.isSeaTopicQuestion(text));
+  const foreignWeather = info.foreignPlace && (info.weather || info.sea);
   if (foreignWeather && !(options.ctx && options.ctx.webEnabled)) {
     return {
       direct: {

@@ -1,4 +1,4 @@
-/* 助手暫存縣市：按對話隔離、30 分鐘過期；只存記憶體，重啟後遺失。 */
+/* 助手暫存縣市與海域：按對話隔離、30 分鐘過期；只存記憶體，重啟後遺失。 */
 
 const TTL_MS = 30 * 60 * 1000;
 const store = new Map();
@@ -18,9 +18,26 @@ function rowOf(conversationId, at) {
   return row;
 }
 
-function rememberCity(conversationId, city, at) {
+/* 以現有列為底合併欄位，避免縣市、海域與等待狀態互相覆蓋。 */
+function saveRow(conversationId, at, patch) {
+  const key = String(conversationId);
   const time = timeOf(at);
-  store.set(String(conversationId), { city: city, pending: false, expiresAt: time + TTL_MS });
+  const row = rowOf(key, time) || {};
+  store.set(key, {
+    city: patch.city !== undefined ? patch.city : row.city || "",
+    seaArea: patch.seaArea !== undefined ? patch.seaArea : row.seaArea || "",
+    pending: patch.pending !== undefined ? patch.pending : row.pending === true,
+    expiresAt: time + TTL_MS
+  });
+}
+
+function rememberCity(conversationId, city, at) {
+  saveRow(conversationId, at, { city: city, pending: false });
+}
+
+/* 使用者回答的海域也只暫存在目前對話，不寫回個人設定。 */
+function rememberSeaArea(conversationId, seaArea, at) {
+  saveRow(conversationId, at, { seaArea: seaArea, pending: false });
 }
 
 function cityOf(conversationId, at) {
@@ -28,11 +45,13 @@ function cityOf(conversationId, at) {
   return row ? row.city : "";
 }
 
+function seaAreaOf(conversationId, at) {
+  const row = rowOf(conversationId, at);
+  return row ? row.seaArea || "" : "";
+}
+
 function markAsked(conversationId, at) {
-  const key = String(conversationId);
-  const time = timeOf(at);
-  const row = rowOf(key, time) || { city: "" };
-  store.set(key, { city: row.city, pending: true, expiresAt: time + TTL_MS });
+  saveRow(conversationId, at, { pending: true });
 }
 
 function wasAsked(conversationId, at) {
@@ -57,7 +76,9 @@ function clear() {
 module.exports = {
   TTL_MS: TTL_MS,
   rememberCity: rememberCity,
+  rememberSeaArea: rememberSeaArea,
   cityOf: cityOf,
+  seaAreaOf: seaAreaOf,
   markAsked: markAsked,
   wasAsked: wasAsked,
   clearAsked: clearAsked,

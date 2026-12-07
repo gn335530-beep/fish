@@ -34,9 +34,16 @@ function localSources(local) {
   return safeSources(local.sources || localSourceRows(local));
 }
 
+/* 要求來源但這一輪沒有可提供的來源時，統一補上說明。 */
+function withSourceNote(text, wantsSources, sources) {
+  if (!wantsSources || (Array.isArray(sources) && sources.length)) return text;
+  return text + "\n" + NO_SOURCE_TEXT;
+}
+
 module.exports = {
   NO_SOURCE_TEXT: NO_SOURCE_TEXT,
   safeSources: safeSources,
   sourcesOf: sourcesOf,
-  localSources: localSources
+  localSources: localSources,
+  withSourceNote: withSourceNote
 };

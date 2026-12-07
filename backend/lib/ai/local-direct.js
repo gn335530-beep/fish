@@ -3,11 +3,10 @@
 const conditions = require("./tools/conditions");
 const { localReply } = require("./local-reply");
 const { directReply } = require("./reply-output");
-const { localSources, NO_SOURCE_TEXT } = require("./sources");
+const { localSources, withSourceNote } = require("./sources");
 
 function replyText(result, wantsSources, sources) {
-  const text = localReply(result);
-  return wantsSources && !sources.length ? text + "\n" + NO_SOURCE_TEXT : text;
+  return withSourceNote(localReply(result), wantsSources, sources);
 }
 
 /* options.local 是本輪已決定的在地模式、縣市或海域。 */

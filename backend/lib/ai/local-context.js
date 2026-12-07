@@ -1,31 +1,10 @@
 /* 助手地區上下文：只有地區問題才帶縣市；需要縣市卻缺少時反問，暫存在目前對話。 */
 
-const { CITIES, normalizeArea, normalizeRegion } = require("../regions");
+const { normalizeRegion } = require("../regions");
 const places = require("../conditions/places");
 const questions = require("./question-types");
-const { isPlatformText } = require("./classify");
+const { classify, cityInText } = require("./local-classification");
 const regionStore = require("./region-store");
-
-function cityInText(text) {
-  const source = normalizeArea(text);
-  const exact = CITIES.filter(function (city) {
-    return source.indexOf(city) !== -1;
-  })[0];
-  if (exact) return exact;
-  const short = CITIES.filter(function (city) {
-    return source.indexOf(city.slice(0, -1)) !== -1;
-  })[0];
-  return short || "";
-}
-
-function cityOnly(text, city) {
-  if (!city) return false;
-  const rest = normalizeArea(text)
-    .split(city).join("")
-    .split(city.slice(0, -1)).join("")
-    .replace(/[，,。.!！?？、:：;；\s]/g, "");
-  return rest === "";
-}
 
 function cityForTurn(options) {
   return cityInText(options.text) ||
@@ -38,7 +17,7 @@ function cityForTurn(options) {
 function turn(values) {
   return Object.assign({
     active: false, needsCity: false, usesLocalTool: false, city: "", mode: "", seaArea: "",
-    askCity: false, askSea: false, ackCity: ""
+    askCity: false, askSea: false, ackCity: "", ackSeaArea: ""
   }, values || {});
 }
 
@@ -47,64 +26,79 @@ function prepare(options) {
   const conversationId = options.conversationId;
   const text = options.text;
   const asked = regionStore.wasAsked(conversationId);
+  const info = classify(text);
 
   /* 平台意圖永遠優先：不反問縣市、不帶縣市，也不強制在地工具。 */
-  if (isPlatformText(text)) {
+  if (info.platform) {
     if (asked) regionStore.clearAsked(conversationId);
     return turn();
   }
 
-  const explicit = cityInText(text);
-  const sea = questions.isSeaTopicQuestion(text);
-  const explicitSea = places.seaAreaInText(text);
-  const foreign = !explicit && !explicitSea && questions.hasForeignPlace(text);
+  const explicit = info.city;
+  const sea = info.sea;
+  const explicitSea = info.seaArea;
 
-  if (foreign) {
+  if (info.foreign) {
     if (asked) regionStore.clearAsked(conversationId);
     return turn();
   }
 
   const needsCity = questions.isRegionQuestion(text);
-  const onlyCity = Boolean(explicit) && cityOnly(text, explicit);
   const active = needsCity || questions.isLocalInfoQuestion(text) || Boolean(explicit);
   if (asked && explicit) {
     regionStore.rememberCity(conversationId, explicit);
     regionStore.clearAsked(conversationId);
-    if (onlyCity) {
+    if (info.cityOnly) {
       return turn({
         active: true, usesLocalTool: true, city: explicit, ackCity: explicit
       });
     }
   }
-  if (asked && !explicit && !needsCity) regionStore.clearAsked(conversationId);
+  if (asked && explicitSea) {
+    regionStore.rememberSeaArea(conversationId, explicitSea);
+    regionStore.clearAsked(conversationId);
+    if (info.seaOnly) {
+      return turn({
+        active: true, usesLocalTool: true, seaArea: explicitSea, ackSeaArea: explicitSea
+      });
+    }
+  }
+  if (asked && !explicit && !explicitSea && !needsCity) regionStore.clearAsked(conversationId);
 
   const city = cityForTurn({ text: text, conversationId: conversationId, user: options.user });
-  if (needsCity && !city && !(sea && explicitSea)) {
+  const rememberedSea = regionStore.seaAreaOf(conversationId);
+  const seaArea = explicitSea ||
+    (sea ? (places.seaAreaForCity(city) || rememberedSea) : "");
+  if (needsCity && !city && !(sea && seaArea)) {
     regionStore.markAsked(conversationId);
     return turn({ active: true, needsCity: true, askCity: true });
   }
 
-  const seaArea = explicitSea || (sea ? places.seaAreaForCity(city) : "");
   if (sea && !seaArea) {
+    regionStore.markAsked(conversationId);
     return turn({
       active: true, needsCity: true, usesLocalTool: true, city: city, mode: "sea", askSea: true
     });
   }
-  const mode = sea ? "sea" : (questions.isWeatherQuestion(text) ? "weather" : "");
+  const mode = sea ? "sea" : (info.weather ? "weather" : "");
   return turn({
-    active: active, needsCity: needsCity, usesLocalTool: needsCity || onlyCity,
+    active: active, needsCity: needsCity, usesLocalTool: needsCity || info.cityOnly,
     city: city, mode: mode, seaArea: seaArea
   });
 }
 
-function isDirectCapable(text) {
-  const value = String(text || "");
-  if (isPlatformText(value)) return false;
-  const explicit = cityInText(value);
-  const explicitSea = places.seaAreaInText(value);
-  const foreign = !explicit && !explicitSea && questions.hasForeignPlace(value);
-  if (foreign) return false;
-  return questions.isWeatherQuestion(value) || questions.isSeaTopicQuestion(value);
+/* 等待縣市／海域回答時，單純的地名回覆由既有前置流程直接確認。 */
+function isPendingAnswer(text, conversationId) {
+  if (!conversationId || !regionStore.wasAsked(conversationId)) return false;
+  const info = classify(text);
+  return info.cityOnly || info.seaOnly;
+}
+
+function isDirectCapable(text, conversationId) {
+  const info = classify(text);
+  if (info.platform || info.foreign) return false;
+  if (info.weather || info.sea) return true;
+  return isPendingAnswer(info.text, conversationId);
 }
 
 function toolContext(local) {
@@ -127,7 +121,7 @@ module.exports = {
   toolContext: toolContext,
   dateLine: dateLine,
   promptLine: promptLine,
-  cityInText: cityInText,
   cityForTurn: cityForTurn,
+  isPendingAnswer: isPendingAnswer,
   isDirectCapable: isDirectCapable
 };

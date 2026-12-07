@@ -44,8 +44,9 @@ async function reply(options) {
     return listing.reply(options, config, baseLog, started);
   }
 
-  /* 只有天氣、海況、潮汐（含反問縣市／海域）能在 LLM 關閉時繼續。 */
-  if (configProblem && !localContext.isDirectCapable(options.message.text)) {
+  /* 只有天氣、海況、潮汐（含反問縣市／海域與地名回答）能在 LLM 關閉時繼續。 */
+  if (configProblem &&
+    !localContext.isDirectCapable(options.message.text, options.conversation.id)) {
     return failReply(configProblem, false, baseLog, started);
   }
 

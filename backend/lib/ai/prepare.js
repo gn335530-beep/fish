@@ -8,6 +8,16 @@ const sourceRequest = require("./source-request");
 const { historyFor, contextSummary } = require("./history");
 const { directReply } = require("./reply-output");
 
+function ackText(local) {
+  if (local.ackCity) {
+    return "好的，已記住你在" + local.ackCity + "。想問天氣、海況或在地資訊嗎？";
+  }
+  if (local.ackSeaArea) {
+    return "好的，已記住你要問" + local.ackSeaArea + "。想問海況或潮汐嗎？";
+  }
+  return "";
+}
+
 /* 回傳 { reply } 表示可直接回覆；否則回傳準備好的模型輸入與在地 context。 */
 async function prepareTurn(options, config, webEnabled, baseLog, started) {
   const text = options.message.text;
@@ -39,11 +49,8 @@ async function prepareTurn(options, config, webEnabled, baseLog, started) {
   });
   if (local.askCity) return { reply: directReply(baseLog, started, "你所在的縣市是哪裡？") };
   if (local.askSea) return { reply: directReply(baseLog, started, "你想問哪個海域？") };
-  if (local.ackCity) {
-    return {
-      reply: directReply(baseLog, started, "好的，已記住你在" + local.ackCity + "。想問天氣、海況或在地資訊嗎？")
-    };
-  }
+  const ack = ackText(local);
+  if (ack) return { reply: directReply(baseLog, started, ack) };
 
   const wantsSources = preflight.wantsSources;
   const foreignWeather = preflight.foreignWeather;

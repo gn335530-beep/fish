@@ -21,6 +21,8 @@ test("台灣天氣與海況強制在地條件工具；國外地點與時效性�
   assert.equal(forceToolFor("最新漁業新聞", web), "web_search");
   assert.equal(forceToolFor("東京天氣如何？", web), "web_search");
   assert.equal(forceToolFor("溫哥華天氣如何？", web), "web_search");
+  assert.equal(forceToolFor("東京和高雄的天氣如何？", web), "web_search");
+  assert.equal(forceToolFor("東京和高雄的天氣如何？", noWeb), null);
   assert.equal(forceToolFor("今天台南天氣如何？", noWeb), "get_local_conditions");
 });
 
