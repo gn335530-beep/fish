@@ -4,13 +4,13 @@ const LISTING_ACTIONS = {
   delist: {
     api: "delistProduct",
     toast: "已下架",
-    confirm: "確定下架？下架後買家將看不到此商品。等待確認的訂單仍會繼續；洽談中的訂單會自動取消。"
+    confirm: "確定下架？下架後商品將從公開菜單移除。"
   },
   relist: { api: "relistProduct", toast: "已重新上架" },
   delete: {
     api: "deleteProduct",
     toast: "已刪除",
-    confirm: "確定刪除？刪除後商品與上架紀錄將永久消失，已成交訂單仍保留。等待確認的訂單仍會繼續；洽談中的訂單會自動取消。"
+    confirm: "確定刪除？刪除後商品與上架紀錄將永久消失。"
   }
 };
 

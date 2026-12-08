@@ -14,7 +14,6 @@ const marketApi = read("../assets/js/api/market.js");
 
 const CALLERS = [
   "../assets/js/demo/flow.js",
-  "../assets/js/demo/deal-order-actions.js",
   "../assets/js/demo/ai/market.js",
   "../assets/js/demo/ai/listing-market.js"
 ];

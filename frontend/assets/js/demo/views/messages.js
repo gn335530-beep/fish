@@ -1,4 +1,4 @@
-/* 訊息氣泡：助手房與交易房共用同一套呈現。 */
+/* 訊息氣泡：助手房的訊息呈現。 */
 
 import { state } from "../store.js";
 import { escapeHtml, timeOf, resolveImage } from "./html.js";
@@ -8,8 +8,6 @@ const CARD_MESSAGE_CLASSES = Object.freeze({
   market_quote: "fm-msg--market",
   product: "fm-msg--product",
   draft: "fm-msg--draft",
-  deal: "fm-msg--deal",
-  deal_cancelled: "fm-msg--deal",
   sources: "fm-msg--sources"
 });
 

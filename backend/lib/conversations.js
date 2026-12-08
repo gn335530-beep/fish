@@ -1,10 +1,6 @@
-/* 對話的共用查詢與摘要，供 chat 與 chat-messages 兩組路由使用。 */
+/* 對話的共用查詢與摘要；目前只有助手房一種對話。 */
 
 const { all, findById } = require("./store");
-const { publicUser } = require("./auth");
-const { itemsOf } = require("./deal-items");
-const { hasPublicProducts } = require("./product-stock");
-const { ACTIVE_ORDER } = require("./deal-statuses");
 const { fail } = require("./http");
 
 const AI_PEER = { id: "ai", display_name: "小幫手", username: "" };
@@ -21,70 +17,25 @@ function messagesOf(conversationId) {
   });
 }
 
-function dealsOf(conversationId) {
-  return all("deals").filter(function (deal) {
-    return String(deal.conversation_id) === String(conversationId);
-  });
-}
-
-function newestFirst(rows) {
-  return rows.slice().sort(function (a, b) {
-    return new Date(b.created_at) - new Date(a.created_at);
-  });
-}
-
-function orderSummary(deal) {
-  const items = itemsOf(deal);
-  return {
-    id: deal.id,
-    status: deal.deal_status,
-    cancel_reason: deal.cancel_reason || null,
-    item_count: items.length,
-    total_quantity: items.reduce(function (sum, item) { return sum + Number(item.quantity || 0); }, 0),
-    final_price: deal.deal_terms ? Number(deal.deal_terms.final_price || 0) : Number(deal.items_total || 0),
-    review_status: deal.review_status || null,
-    updated_at: deal.updated_at || deal.created_at || null
-  };
-}
-
-function peerOf(conversation, userId) {
-  if (conversation.type === "assistant") return AI_PEER;
-  const otherId = String(conversation.buyer_id) === String(userId)
-    ? conversation.seller_id
-    : conversation.buyer_id;
-  return publicUser(findById("users", otherId)) || { id: otherId, display_name: "對方", username: "" };
-}
-
 function unreadCount(conversation, userId) {
   const readAt = (conversation.read_at || {})[String(userId)] || "";
   return messagesOf(conversation.id).filter(function (m) {
     if (String(m.sender_id) === String(userId)) return false;
-    /* 助手房的系統訊息不算未讀；交易房的系統訊息是開房與加購通知，要讓對方看到。 */
-    if (m.type === "system" && conversation.type !== "deal") return false;
+    if (m.type === "system") return false;
     return !readAt || m.created_at > readAt;
   }).length;
 }
 
 function summary(conversation, user) {
   const messages = messagesOf(conversation.id);
-  const deals = newestFirst(dealsOf(conversation.id));
-  const active = deals.filter(function (d) { return ACTIVE_ORDER.indexOf(d.deal_status) !== -1; })[0] || null;
-  const orders = deals.map(orderSummary);
   return {
     id: conversation.id,
     type: conversation.type,
     mode: conversation.mode,
     context: conversation.context,
-    peer: peerOf(conversation, user.id),
-    has_products: conversation.type === "deal"
-      ? hasPublicProducts(conversation.seller_id)
-      : false,
-    order: active ? orderSummary(active) : null,
-    last_order: orders[0] || null,
-    orders: orders,
+    peer: AI_PEER,
     last_message: messages.length ? messages[messages.length - 1] : null,
     unread_count: unreadCount(conversation, user.id),
-    /* 任何房間都能刪；未成交資料會被清除，已成交訂單留在交易紀錄。 */
     deletable: true,
     created_at: conversation.created_at,
     last_message_at: conversation.last_message_at || null
@@ -109,8 +60,6 @@ module.exports = {
   AI_PEER: AI_PEER,
   isParticipant: isParticipant,
   messagesOf: messagesOf,
-  dealsOf: dealsOf,
-  orderSummary: orderSummary,
   summary: summary,
   unreadCount: unreadCount,
   requireRoom: requireRoom

@@ -1,4 +1,4 @@
-/* 前端會員快取：不再保存 role，orders 只取 completed_deals。 */
+/* 前端會員快取：不再保存失效的 role、訂單數與評分欄位。 */
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -23,15 +23,16 @@ function context() {
   return ctx;
 }
 
-test("前端會員快取不再有 role，也不 fallback 到 completed_orders", function () {
+test("前端會員快取不再有 role、訂單數或評分欄位", function () {
   const ctx = context();
   const user = vm.runInContext(
-    "window.HaisenAPI.toLocalUser({ completed_deals: 5, completed_orders: 9 })",
+    "window.HaisenAPI.toLocalUser({ completed_deals: 5, completed_orders: 9, rating_score: 4.8, is_verified: true })",
     ctx
   );
 
-  assert.equal(Object.prototype.hasOwnProperty.call(user, "role"), false);
-  assert.equal(user.orders, 5);
+  ["role", "orders", "rating", "verified"].forEach(function (field) {
+    assert.equal(Object.prototype.hasOwnProperty.call(user, field), false, field);
+  });
 });
 
 test("會員快取保留後端頭像網址，供導覽列與抽屜使用", function () {
@@ -68,8 +69,8 @@ test("me() 以伺服器回傳的電話為準，不用快取舊號碼蓋回去", 
   assert.equal(saved[0].phone, "0955555555");
 });
 
-test("原始碼不再送出或提到 role 與 completed_orders", function () {
-  assert.doesNotMatch(clientSource, /role\s*:|completed_orders/);
+test("原始碼不再送出或提到失效的會員欄位", function () {
+  assert.doesNotMatch(clientSource, /role\s*:|completed_orders|completed_deals|rating_score|is_verified/);
   assert.doesNotMatch(authSource, /role\s*:|completed_orders/);
   assert.doesNotMatch(loginSource, /role\s*:/);
 });

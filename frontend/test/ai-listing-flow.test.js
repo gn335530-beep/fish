@@ -186,9 +186,3 @@ test("草稿卡渲染：規則/基本模式有「修改草稿」，模型模式�
   assert.match(renderCard({ type: "draft", draft: draft }, "msg_1"), /修改草稿/);
   assert.doesNotMatch(renderCard({ type: "draft", draft: draft, hide_edit: true }, "msg_1"), /修改草稿/);
 });
-
-test("交易房不呼叫 AI 端點", async function () {
-  store.update({ room: { id: "conv_deal", type: "deal", context: null } });
-  await flow.submitText("你好");
-  assert.equal(ai.aiPaths().length, 0);
-});

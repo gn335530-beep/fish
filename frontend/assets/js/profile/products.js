@@ -26,7 +26,6 @@ export function productSectionHTML(products, options) {
 
   const cards = rows.map(function (product) {
     return renderCard(product, {
-      hideSeller: true,
       own: isSelf && !managing,
       manage: isSelf && managing
     });

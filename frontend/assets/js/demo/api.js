@@ -1,4 +1,4 @@
-/* 對話式交易引擎的 API 呼叫層，統一經過既有的 HaisenAPI.request。 */
+/* 對話與會員 API；目前只有助手房。 */
 
 import { request as call } from "../api/request.js";
 
@@ -60,71 +60,4 @@ export function clearConversation(conversationId, keepFromSeq) {
 
 export function deleteConversation(conversationId) {
   return call("/api/conversations/" + encodeURIComponent(conversationId), { method: "DELETE" });
-}
-
-/* 由商品開啟或沿用交易房與草稿訂單。 */
-export function initiateChannel(productId, quantity) {
-  return call("/api/deals/initiate-channel", {
-    method: "POST",
-    body: { product_id: productId, quantity: Number(quantity) || 1 }
-  });
-}
-
-/* 由個人資訊開啟或沿用交易房；對方無商品時回傳純聊天房。 */
-export function initiateRoom(sellerId) {
-  return call("/api/deals/initiate-room", {
-    method: "POST",
-    body: { seller_id: Number(sellerId) }
-  });
-}
-
-export function getDeal(dealId) {
-  return call("/api/deals/" + encodeURIComponent(dealId));
-}
-
-export function addDealItemsBatch(dealId, items) {
-  return call("/api/deals/items/batch", {
-    method: "POST",
-    body: { deal_id: dealId, items: items || [] }
-  });
-}
-
-export function updateDealItem(dealId, itemId, quantity) {
-  return call("/api/deals/items/" + encodeURIComponent(itemId), {
-    method: "PATCH",
-    body: { deal_id: dealId, quantity: Number(quantity) }
-  });
-}
-
-export function deleteDealItem(dealId, itemId) {
-  return call("/api/deals/items/" + encodeURIComponent(itemId) +
-    "?deal_id=" + encodeURIComponent(dealId), { method: "DELETE" });
-}
-
-export function proposeDeal(dealId, terms) {
-  return call("/api/deals/propose", {
-    method: "POST",
-    body: Object.assign({ deal_id: dealId }, terms || {})
-  });
-}
-
-export function respondDeal(dealId, action) {
-  return call("/api/deals/respond", {
-    method: "POST",
-    body: { deal_id: dealId, action: action }
-  });
-}
-
-export function cancelDeal(dealId, note) {
-  return call("/api/deals/cancel", {
-    method: "POST",
-    body: { deal_id: dealId, note: note }
-  });
-}
-
-export function reinitiateDeal(dealId) {
-  return call("/api/deals/reinitiate", {
-    method: "POST",
-    body: { deal_id: dealId }
-  });
 }

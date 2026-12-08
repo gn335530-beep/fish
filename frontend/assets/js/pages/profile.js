@@ -32,22 +32,6 @@ async function currentUser() {
   }
 }
 
-function bindStartRoom() {
-  el("profile-head").addEventListener("click", function (event) {
-    const button = event.target.closest("[data-start-room]");
-    if (!button) return;
-    if (!API || !API.getToken()) {
-      window.location.href = "login.html";
-      return;
-    }
-    if (window.FishMatchBot && window.FishMatchBot.startRoom) {
-      window.FishMatchBot.startRoom(button.dataset.startRoom);
-    } else if (window.toast) {
-      window.toast("助手尚未載入，請重新整理頁面");
-    }
-  });
-}
-
 async function boot() {
   const id = userId();
   if (!id) {
@@ -69,7 +53,6 @@ async function boot() {
     });
 
     el("profile-products").addEventListener("click", products.handleClick);
-    bindStartRoom();
 
     products.load();
   } catch (error) {

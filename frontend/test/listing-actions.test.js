@@ -4,10 +4,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import {
-  newContext, withRows, html, row, ACTIVE, DELISTED, SOLD
+  newContext, withRows, html, ACTIVE, DELISTED
 } from "./listing-action-fixtures.js";
 
-test("動作按鈕依狀態顯示：上架中可下架、已下架可重新上架與刪除、已售出可刪除", function () {
+test("動作按鈕依狀態顯示：上架中可下架、已下架可重新上架與刪除", function () {
   const harness = newContext();
 
   withRows(harness, [ACTIVE]);
@@ -21,24 +21,14 @@ test("動作按鈕依狀態顯示：上架中可下架、已下架可重新上�
   const delisted = html(harness);
   assert.match(delisted, /data-listing-action="relist"[^>]*>重新上架/);
   assert.match(delisted, /data-listing-action="delete"[^>]*>刪除/);
-
-  withRows(harness, [SOLD]);
-  vm.runInContext("listingHistory.tab = 'sold'", harness.ctx);
-  const sold = html(harness);
-  assert.match(sold, /data-listing-action="delete"[^>]*>刪除/);
-  assert.doesNotMatch(sold, /data-listing-action="relist"/);
 });
 
-test("已下架但沒有未售尾數時只顯示刪除", function () {
+test("已下架商品仍可重新上架或刪除", function () {
   const harness = newContext();
-  const noStock = row("prd_no_stock", {
-    quantity: 2, sold_quantity: 2, delisted_at: "2026-11-09T05:00:00.000Z",
-    available: 0, status: "DELISTED"
-  });
-  withRows(harness, [noStock]);
+  withRows(harness, [DELISTED]);
   vm.runInContext("listingHistory.tab = 'delisted'", harness.ctx);
   const markup = html(harness);
-  assert.doesNotMatch(markup, /data-listing-action="relist"/);
+  assert.match(markup, /data-listing-action="relist"/);
   assert.match(markup, /data-listing-action="delete"/);
 });
 

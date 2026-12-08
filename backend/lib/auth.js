@@ -15,6 +15,12 @@ function publicUser(user) {
   delete safe.role;
   delete safe.completed_orders;
   delete safe.seller_terms_accepted_at;
+  delete safe.is_verified;
+  delete safe.rating_score;
+  delete safe.review_count;
+  delete safe.completed_deals;
+  delete safe.no_show_count;
+  delete safe.is_blacklisted;
   safe.display_address = [safe.city, safe.district, safe.address_line].filter(Boolean).join("");
   safe.region = safe.city || "";
   safe.avatar_url = safe.avatar_url || "";

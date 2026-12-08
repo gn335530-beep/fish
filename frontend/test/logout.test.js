@@ -116,10 +116,10 @@ test("助手登出會清掉房間、訊息與會員狀態，並收起面板", fu
   update({
     user: { id: 1, nick: "阿海" },
     conversations: [{ id: "c1" }],
-    room: { id: "c1", type: "deal" },
+    room: { id: "c1", type: "assistant" },
     messages: [{ id: "m1" }],
     lastSeq: 5,
-    view: "deal",
+    view: "assistant",
     notice: "錯誤"
   });
   let closed = false;
@@ -133,6 +133,5 @@ test("助手登出會清掉房間、訊息與會員狀態，並收起面板", fu
   assert.equal(state.lastSeq, 0);
   assert.equal(state.view, "assistant");
   assert.equal(state.notice, "");
-  assert.equal(state.proposal.final_price, "");
   assert.equal(closed, true);
 });

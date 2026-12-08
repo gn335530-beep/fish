@@ -1,20 +1,12 @@
-/* 收件匣：助手房與交易房清單；可新增助手房，刪除任何房間。 */
+/* 收件匣：助手房清單；可新增助手房，刪除任何房間。 */
 
 import { state } from "../store.js";
 import { roomLabel } from "../rooms.js";
-import { preferredOrder, orderSummaryText } from "../room-order.js";
 import { escapeHtml, timeOf, initials, NO_ASSISTANT_TEXT } from "./html.js";
-
-function orderLine(room) {
-  if (room.type === "assistant") return "AI 對話";
-  const order = preferredOrder(room);
-  if (order) return orderSummaryText(order);
-  return "純聊天";
-}
 
 function deleteButton(room) {
   if (!room.deletable) return "";
-  const label = "刪除" + roomLabel(room);
+  const label = "刪除" + roomLabel();
   return '<button type="button" class="fm-inbox__del" data-action="delete-room" data-room="' +
     escapeHtml(room.id) + '" aria-label="' + label + '" title="' + label + '">✕</button>';
 }
@@ -25,11 +17,11 @@ function item(room) {
   const preview = last ? (last.text || (last.type === "image" ? "（圖片）" : "（卡片）")) : "尚無訊息";
   return '<div class="fm-inbox__item' + (state.room && state.room.id === room.id ? " on" : "") + '">' +
     '<button type="button" class="fm-inbox__open" data-action="room" data-room="' + escapeHtml(room.id) + '">' +
-    '<span class="fm-inbox__avatar">' + escapeHtml(initials(room.type === "assistant" ? "魚" : room.peer.display_name)) + '</span>' +
+    '<span class="fm-inbox__avatar">' + escapeHtml(initials("魚")) + '</span>' +
     '<span class="fm-inbox__body">' +
-    '<span class="fm-inbox__top"><b>' + escapeHtml(room.type === "assistant" ? "小幫手" : room.peer.display_name) + '</b>' +
+    '<span class="fm-inbox__top"><b>小幫手</b>' +
     '<em>' + escapeHtml(timeOf(room.last_message_at || room.created_at)) + '</em></span>' +
-    '<span class="fm-inbox__sub">' + escapeHtml(orderLine(room)) + '</span>' +
+    '<span class="fm-inbox__sub">AI 對話</span>' +
     '<span class="fm-inbox__preview">' + escapeHtml(preview) + '</span>' +
     '</span>' +
     (unread > 0 ? '<span class="fm-inbox__dot">' + unread + '</span>' : '') +
@@ -51,9 +43,5 @@ export function renderInbox() {
 
   const rooms = state.conversations || [];
   if (!rooms.length) return head + emptyBox(NO_ASSISTANT_TEXT);
-
-  const hasAssistant = rooms.some(function (room) { return room.type === "assistant"; });
-  const note = hasAssistant ? "" :
-    '<p class="fm-inbox__note">' + escapeHtml(NO_ASSISTANT_TEXT) + '</p>';
-  return head + note + '<div class="fm-inbox">' + rooms.map(item).join("") + '</div>';
+  return head + '<div class="fm-inbox">' + rooms.map(item).join("") + '</div>';
 }

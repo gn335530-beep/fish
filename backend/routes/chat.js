@@ -4,15 +4,15 @@ const express = require("express");
 const { all, insert, patch, nextCode, nextStableCode, nextSeq } = require("../lib/store");
 const { requireUser } = require("../lib/auth");
 const { isParticipant, messagesOf, summary, requireRoom } = require("../lib/conversations");
-const { sweepExpired } = require("../lib/timeouts");
 const { ok } = require("../lib/http");
 
 const router = express.Router();
 
 router.get("/api/conversations", requireUser, function (req, res) {
-  sweepExpired();
   const data = all("conversations")
-    .filter(function (c) { return isParticipant(c, req.user.id); })
+    .filter(function (c) {
+      return c.type === "assistant" && isParticipant(c, req.user.id);
+    })
     .map(function (c) { return summary(c, req.user); })
     .sort(function (a, b) {
       return new Date(b.last_message_at || b.created_at) - new Date(a.last_message_at || a.created_at);
@@ -28,8 +28,6 @@ router.post("/api/conversations/assistant", requireUser, function (req, res) {
     id: nextStableCode("conversations", "conv"),
     type: "assistant",
     user_ids: [user.id],
-    buyer_id: null,
-    seller_id: null,
     mode: "AI",
     context: { mode: "idle", draft: null },
     archived: false,

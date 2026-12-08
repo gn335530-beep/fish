@@ -61,11 +61,10 @@ test("抽屜只留上架紀錄，標題頭像與名字連到自己的個人資�
   assert.match(drawer, /profile\.html\?id=/);
 });
 
-test("商品卡釣客資訊是帶 id 的連結；推薦小卡沒有這個按鈕", function () {
+test("商品卡沒有洽談購買、聊聊或釣客資訊入口", function () {
   const productView = read("../assets/js/app/05-product-view.js");
-  assert.match(productView, /href="profile\.html\?id=/);
-  assert.match(productView, /釣客資訊/);
-  assert.doesNotMatch(productView, /data-action="seller-info"/);
+  assert.doesNotMatch(productView, /data-deal-product|洽談購買|聊聊|data-start-room|釣客資訊/);
+  assert.match(productView, /data-profile-action/);
 });
 
 test("設定頁未登入導到登入頁，儲存後同步本機會員與導覽列", function () {
@@ -74,7 +73,7 @@ test("設定頁未登入導到登入頁，儲存後同步本機會員與導覽�
   assert.match(settingsScript, /renderAuthNav\(\)/);
   assert.match(profileScript, /getPublicUser/);
   assert.match(profileScript, /isSelf/);
-  assert.match(profileScript, /startRoom/);
+  assert.doesNotMatch(profileScript, /startRoom/);
   assert.match(productsController, /productSectionHTML/);
   assert.match(productsController, /data-profile-manage/);
 });

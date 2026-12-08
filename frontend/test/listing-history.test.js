@@ -1,4 +1,4 @@
-/* 上架紀錄抽屜：tabs、數量、空狀態、商品列與登入引導。 */
+/* 上架紀錄抽屜：兩個 tabs、數量、空狀態、商品列與登入引導。 */
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -42,21 +42,12 @@ const ACTIVE = {
   condition: "活體",
   photo_url: "/uploads/a.jpg",
   quantity: 3,
-  sold_quantity: 1,
-  reserved_quantity: 0,
   price: 2800,
   price_per_taijin: 373,
   listed_at: "2026-11-08T05:00:00.000Z",
   delisted_at: null,
   status: "ACTIVE"
 };
-
-const PARTIAL = Object.assign({}, ACTIVE, {
-  id: "prd_partial",
-  fish_species: "黑鯛",
-  reserved_quantity: 1,
-  status: "PARTIALLY_RESERVED"
-});
 
 const DELISTED = Object.assign({}, ACTIVE, {
   id: "prd_delisted",
@@ -66,58 +57,41 @@ const DELISTED = Object.assign({}, ACTIVE, {
   status: "DELISTED"
 });
 
-const SOLD = Object.assign({}, ACTIVE, {
-  id: "prd_sold",
-  fish_species: "土魠",
-  quantity: 2,
-  sold_quantity: 2,
-  available: 0,
-  status: "SOLD_OUT"
-});
-
-test("三個 tabs 顯示各自數量，預設只列出上架中與洽談中", function () {
+test("兩個 tabs 顯示各自數量，預設只列出上架中", function () {
   const html = listHTML(newContext(), {
-    rows: [ACTIVE, PARTIAL, DELISTED, SOLD],
+    rows: [ACTIVE, DELISTED],
     tab: "active"
   });
 
-  assert.match(html, /data-listing-tab="active"[^>]*>上架中 <span[^>]*>2<\/span>/);
+  assert.match(html, /data-listing-tab="active"[^>]*>上架中 <span[^>]*>1<\/span>/);
   assert.match(html, /data-listing-tab="delisted"[^>]*>已下架 <span[^>]*>1<\/span>/);
-  assert.match(html, /data-listing-tab="sold"[^>]*>已售出 <span[^>]*>1<\/span>/);
+  assert.doesNotMatch(html, /data-listing-tab="sold"/);
   assert.match(html, /data-listing-row="prd_active"/);
-  assert.match(html, /data-listing-row="prd_partial"/);
   assert.doesNotMatch(html, /data-listing-row="prd_delisted"/);
-  assert.doesNotMatch(html, /data-listing-row="prd_sold"/);
 });
 
 test("切換 tabs 只顯示該狀態的商品", function () {
   const ctx = newContext();
-  const delisted = listHTML(ctx, { rows: [ACTIVE, DELISTED, SOLD], tab: "delisted" });
+  const delisted = listHTML(ctx, { rows: [ACTIVE, DELISTED], tab: "delisted" });
   assert.match(delisted, /data-listing-row="prd_delisted"/);
   assert.doesNotMatch(delisted, /data-listing-row="prd_active"/);
-
-  const sold = listHTML(ctx, { rows: [ACTIVE, DELISTED, SOLD], tab: "sold" });
-  assert.match(sold, /data-listing-row="prd_sold"/);
-  assert.doesNotMatch(sold, /data-listing-row="prd_delisted"/);
 });
 
 test("各 tab 有自己的空狀態", function () {
   const ctx = newContext();
   assert.match(listHTML(ctx, { tab: "active" }), /目前沒有上架中的商品。/);
   assert.match(listHTML(ctx, { tab: "delisted" }), /目前沒有已下架的商品。/);
-  assert.match(listHTML(ctx, { tab: "sold" }), /目前沒有已售出的商品。/);
 });
 
 test("商品列顯示縮圖、魚種與處理方式、狀態、尾數、價格與時間", function () {
-  const html = listHTML(newContext(), { rows: [ACTIVE, PARTIAL], tab: "active" });
+  const html = listHTML(newContext(), { rows: [ACTIVE], tab: "active" });
 
   assert.match(html, /src="\/uploads\/a.jpg"/);
   assert.match(html, /石斑/);
   assert.match(html, /活體/);
-  assert.match(html, /共 3 尾 · 已售 1 尾/);
-  assert.doesNotMatch(html, /保留 0 尾/);
-  assert.match(html, /洽談中/);
-  assert.match(html, /保留 1 尾/);
+  assert.match(html, /共 3 尾/);
+  assert.match(html, /上架中/);
+  assert.doesNotMatch(html, /已售|保留|洽談中/);
   assert.match(html, /整批 NT\$2,800/);
   assert.match(html, /NT\$373／台斤/);
   assert.match(html, /上架：\d{2}\/\d{2} \d{2}:\d{2}/);

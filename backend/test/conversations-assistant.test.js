@@ -3,6 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { start, stop, call, tokens } = require("./client");
+const { insert } = require("../lib/store");
 
 async function createAssistant(token) {
   return call("POST", "/api/conversations/assistant", { token: token || tokens.buyer });
@@ -49,6 +50,20 @@ test("助手房不出現在別人的收件匣", async function () {
   const room = await createAssistant(tokens.seller);
   const list = await call("GET", "/api/conversations", { token: tokens.third });
   assert.equal(list.body.data.some(function (item) { return item.id === room.body.data.id; }), false);
+});
+
+test("舊的交易房不會出現在對話清單", async function () {
+  insert("conversations", {
+    id: "conv_legacy_deal",
+    type: "deal",
+    user_ids: [2],
+    mode: "HUMAN",
+    created_at: "2026-10-27T00:00:00.000Z",
+    last_message_at: "2026-10-27T00:00:00.000Z"
+  });
+  const list = await call("GET", "/api/conversations", { token: tokens.buyer });
+  assert.equal(list.body.data.some(function (item) { return item.id === "conv_legacy_deal"; }), false);
+  assert.ok(list.body.data.every(function (item) { return item.type === "assistant"; }));
 });
 
 test("助手房任何時候都能刪，訊息與 context 一起消失", async function () {

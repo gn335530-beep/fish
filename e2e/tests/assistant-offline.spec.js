@@ -1,4 +1,4 @@
-/* LLM 關閉時的助手：規則式上架與行情正常；不提供找魚；交易房不呼叫 AI。 */
+/* LLM 關閉時的助手：規則式上架與行情正常；不提供找魚。 */
 
 const { test, expect } = require("@playwright/test");
 const { loginAsBuyer } = require("../helpers/auth");
@@ -17,12 +17,10 @@ test.beforeEach(async function ({ page }) {
 });
 
 test("LLM_ENABLED=false 時規則式助手仍可上架、查行情，且不提供找魚", async function ({ page }) {
-  const aiCalls = [];
   const external = [];
 
   page.on("request", function (request) {
     const url = request.url();
-    if (url.indexOf("/api/ai/reply") !== -1) aiCalls.push(url);
     if (!LOCAL.test(url) && !FONTS.test(url)) external.push(url);
   });
 
@@ -68,17 +66,6 @@ test("LLM_ENABLED=false 時規則式助手仍可上架、查行情，且不提�
   });
   expect(disabled.handled).toBe(false);
   expect(disabled.error_code).toBe("LLM_DISABLED");
-
-  /* 開啟種子交易房；送出訊息不得呼叫 AI 端點。 */
-  await page.locator('#fm-panel [data-action="inbox"]').click();
-  await page.locator('#fm-panel [data-action="room"][data-room="conv_20261101_001"]').click();
-  await expect(page.locator("#fm-title")).toHaveText("陳阿海");
-
-  const aiBeforeDeal = aiCalls.length;
-  await send(page, "你好");
-  await expect(page.locator("#fm-body")).toContainText("你好");
-  await page.waitForTimeout(200);
-  expect(aiCalls.length, "交易房不呼叫 AI 端點").toBe(aiBeforeDeal);
 
   expect(external, "頁面不得呼叫 Gemini 或 Tavily").toEqual([]);
 });

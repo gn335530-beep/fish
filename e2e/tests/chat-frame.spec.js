@@ -1,7 +1,6 @@
-/* 聊天面板外殼：三個頁面共用同一組尺寸與 skin，交易房仍以面板取代商品條。 */
+/* 聊天面板外殼：三個頁面共用同一組尺寸與 skin。 */
 
 const { test, expect } = require("@playwright/test");
-const { loginAsBuyer } = require("../helpers/auth");
 const { expectNoHorizontalOverflow } = require("../helpers/layout");
 const { preparePage } = require("../helpers/prepare-page");
 
@@ -64,34 +63,4 @@ test("首頁、個人資訊與登入頁的面板外殼一致", async function ({
   const mobile = page.viewportSize().width <= 760;
   expect(shells[0].panel.borderRadius).toBe(mobile ? "0px" : "27px 24px 30px 26px");
   expect(shells[0].panel.width).toBe(mobile ? page.viewportSize().width : 400);
-});
-
-test("交易房沿用同一外殼，發送交易與加購面板會取代商品條", async function ({ page }) {
-  await page.goto("/pages/profile.html?id=1");
-  await page.locator("#fm-toggle").click();
-  const pageShell = await page.evaluate(shellStyles);
-  await page.locator('#fm-panel [data-action="close"]').click();
-
-  await loginAsBuyer(page);
-  await page.goto("/pages/profile.html?id=1");
-
-  const buy = page.locator("[data-deal-product]").first();
-  await expect(buy).toBeVisible();
-  await buy.click();
-
-  await expect(page.locator("#fm-panel")).toBeVisible();
-  expect(await page.evaluate(shellStyles), "交易房外殼與一般頁面一致").toEqual(pageShell);
-
-  const strip = page.locator(".fm-deal-strip");
-  await expect(strip).toBeVisible();
-
-  await page.locator('[data-action="toggle-addon"]').click();
-  await expect(strip).toBeHidden();
-  await expect(page.locator(".fm-deal-sheet--addon")).toBeVisible();
-  await page.locator('[data-action="addon-cancel"]').click();
-  await expect(strip).toBeVisible();
-
-  await page.locator('[data-action="toggle-propose"]').click();
-  await expect(strip).toBeHidden();
-  await expect(page.locator(".fm-deal-sheet--propose")).toBeVisible();
 });

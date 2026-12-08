@@ -7,15 +7,12 @@ function lhDate(iso) { return window.HaisenFormat.dateTimeOf(iso); }
 
 const LISTING_STATUS = {
   ACTIVE: { label: "上架中", className: "active" },
-  PARTIALLY_RESERVED: { label: "洽談中", className: "partial" },
-  SOLD_OUT: { label: "已售出", className: "sold" },
   DELISTED: { label: "已下架", className: "delisted" }
 };
 
 const LISTING_TABS = [
-  { key: "active", label: "上架中", statuses: ["ACTIVE", "PARTIALLY_RESERVED"], empty: "目前沒有上架中的商品。" },
-  { key: "delisted", label: "已下架", statuses: ["DELISTED"], empty: "目前沒有已下架的商品。" },
-  { key: "sold", label: "已售出", statuses: ["SOLD_OUT"], empty: "目前沒有已售出的商品。" }
+  { key: "active", label: "上架中", statuses: ["ACTIVE"], empty: "目前沒有上架中的商品。" },
+  { key: "delisted", label: "已下架", statuses: ["DELISTED"], empty: "目前沒有已下架的商品。" }
 ];
 
 let listingHistory = listingState();
@@ -56,10 +53,6 @@ function listingCounts() {
   return counts;
 }
 
-function listingRemaining(row) {
-  return Number(row.quantity || 0) - Number(row.sold_quantity || 0);
-}
-
 function listingActionButton(action, row, label) {
   return '<button class="listing__btn listing__btn--' + action + '" type="button" data-listing-action="' +
     action + '" data-product-id="' + lhEscape(row.id) + '">' + label + '</button>';
@@ -68,9 +61,7 @@ function listingActionButton(action, row, label) {
 function listingActionsHTML(row) {
   const actions = [];
   if (row.status === "DELISTED") {
-    if (listingRemaining(row) > 0) actions.push(listingActionButton("relist", row, "重新上架"));
-    actions.push(listingActionButton("delete", row, "刪除"));
-  } else if (row.status === "SOLD_OUT") {
+    actions.push(listingActionButton("relist", row, "重新上架"));
     actions.push(listingActionButton("delete", row, "刪除"));
   } else {
     actions.push(listingActionButton("delist", row, "下架"));
@@ -96,8 +87,6 @@ function listingRowHTML(row) {
   const species = row.fish_species || row.title || "商品資訊未提供";
   const condition = row.condition || "未提供";
   const quantity = Number(row.quantity || 0);
-  const sold = Number(row.sold_quantity || 0);
-  const reserved = Number(row.reserved_quantity || 0);
   const delistedAt = status === "DELISTED" && row.delisted_at
     ? '<span>下架：' + lhDate(row.delisted_at) + '</span>'
     : "";
@@ -110,8 +99,7 @@ function listingRowHTML(row) {
     '<span class="listing__badge listing__badge--' + listingStatusClass(status) + '">' +
     lhEscape(listingStatusLabel(status)) + '</span></div>' +
     '<span class="listing__condition">' + lhEscape(condition) + '</span>' +
-    '<span class="listing__meta">共 ' + quantity + ' 尾 · 已售 ' + sold + ' 尾' +
-    (reserved > 0 ? ' · 保留 ' + reserved + ' 尾' : "") + '</span>' +
+    '<span class="listing__meta">共 ' + quantity + ' 尾</span>' +
     '<div class="listing__prices"><span>整批 ' + lhMoney(row.price) + '</span>' +
     (row.price_per_taijin != null ? '<span>' + lhMoney(row.price_per_taijin) + '／台斤</span>' : "") +
     '</div>' +

@@ -142,12 +142,6 @@
 .fm-card__acts button:disabled { opacity: .55; cursor: not-allowed; }
 .fm-card__acts button:disabled:hover { border-color: var(--rule); color: var(--ink); }
 
-.fm-card__sold {
-  align-self: center;
-  color: var(--muted-2);
-  font-size: .7rem;
-}
-
 .fm-card__primary {
   background: var(--accent) !important;
   border-color: var(--accent) !important;

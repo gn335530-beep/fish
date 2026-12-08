@@ -10,15 +10,9 @@ function user(id, username, displayName) {
     username: username,
     password: "pw" + id,
     display_name: displayName,
-    is_verified: true,
-    completed_deals: 0,
     city: "新北市",
     district: "",
     address_line: "",
-    rating_score: 0,
-    review_count: 0,
-    no_show_count: 0,
-    is_blacklisted: false,
     bank_code: "",
     bank_account: "",
     bank_account_name: ""
@@ -34,7 +28,6 @@ function product(id, sellerId, name, quantity, price) {
     species_code: null,
     weight_kg: 2,
     quantity: quantity,
-    sold_quantity: 0,
     condition: "活體",
     photo_url: "/uploads/" + id + ".jpg",
     price: price,
@@ -61,9 +54,7 @@ function createDb() {
       product("prd_c", 4, "花枝", 1, 500)
     ],
     conversations: [],
-    messages: [],
-    deals: [],
-    reviews: []
+    messages: []
   };
   fs.writeFileSync(file, JSON.stringify(data, null, 2));
   return file;

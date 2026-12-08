@@ -130,24 +130,10 @@ export function mountPanel(options) {
   refs.body.addEventListener("input", function (event) {
     const market = event.target.closest("[data-market-weight]");
     if (market) handleMarketWeightInput(market);
-    const addon = event.target.closest("[data-addon-qty]");
-    if (addon && handlers.onSelect) handlers.onSelect(addon.dataset.addonQty, addon.value);
-    const cancelNote = event.target.closest("[data-cancel-note]");
-    if (cancelNote && handlers.onCancelNote) handlers.onCancelNote(cancelNote.value);
-    const field = event.target.closest("[data-field]");
-    if (field && handlers.onInput) handlers.onInput(field.dataset.field, field.value);
   });
   refs.body.addEventListener("change", function (event) {
     const unit = event.target.closest("[data-market-unit]");
-    if (unit) {
-      handleMarketUnitChange(unit);
-      return;
-    }
-    const quantity = event.target.closest("[data-item-qty]");
-    if (quantity && handlers.onItemQty) {
-      handlers.onItemQty(quantity.dataset.itemQty, quantity.value);
-      return;
-    }
+    if (unit) handleMarketUnitChange(unit);
   });
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && api.isOpen()) api.close();

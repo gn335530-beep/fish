@@ -102,16 +102,6 @@
   font-size: clamp(1.7rem, 3.4vw, 2.4rem);
 }
 
-.profile-badge {
-  padding: 3px 9px;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-family: var(--font-sans);
-  font-size: .68rem;
-  font-weight: 600;
-  letter-spacing: .08em;
-}
-
 .profile-meta {
   display: flex;
   flex-wrap: wrap;
@@ -119,41 +109,6 @@
   margin-top: 8px;
   color: var(--muted);
   font-size: .84rem;
-}
-
-.profile-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.profile-chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  padding: 5px 10px;
-  border: 1px solid var(--rule);
-  background: var(--surface);
-  font-size: .74rem;
-  color: var(--muted);
-}
-
-.profile-chip b {
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: .82rem;
-}
-
-.profile-chip em {
-  font-style: normal;
-  color: var(--muted-2);
-  font-size: .68rem;
-}
-
-.profile-chip--none {
-  border-style: dashed;
-  color: var(--muted-2);
 }
 
 .profile-actions {

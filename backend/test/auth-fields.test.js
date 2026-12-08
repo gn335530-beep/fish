@@ -1,4 +1,4 @@
-/* 會員欄位：role 與 completed_orders 不再出現在任何會員回應。 */
+/* 會員欄位：失效的角色、成交數與評分欄位不再出現在任何會員回應。 */
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -8,14 +8,19 @@ const { patch } = require("../lib/store");
 test.before(start);
 test.after(stop);
 
+const LEGACY_FIELDS = [
+  "role", "completed_orders", "completed_deals", "rating_score", "review_count",
+  "no_show_count", "is_blacklisted", "is_verified"
+];
+
 function assertNoLegacyFields(user) {
   assert.ok(user);
-  assert.equal(Object.prototype.hasOwnProperty.call(user, "role"), false);
-  assert.equal(Object.prototype.hasOwnProperty.call(user, "completed_orders"), false);
-  assert.equal(typeof user.completed_deals, "number");
+  LEGACY_FIELDS.forEach(function (field) {
+    assert.equal(Object.prototype.hasOwnProperty.call(user, field), false, field);
+  });
 }
 
-test("註冊、登入與 me 回應都不含 role 與 completed_orders", async function () {
+test("註冊、登入與 me 回應都不含失效的會員欄位", async function () {
   const created = await call("POST", "/api/auth/register", {
     body: {
       username: "0988000099",
@@ -39,8 +44,17 @@ test("註冊、登入與 me 回應都不含 role 與 completed_orders", async fu
   assertNoLegacyFields(me.body.data);
 });
 
-test("舊資料即使有 role 與 completed_orders 也不外洩", async function () {
-  patch("users", 2, { role: "SELLER", completed_orders: 9 });
+test("舊資料即使有失效欄位也不外洩", async function () {
+  patch("users", 2, {
+    role: "SELLER",
+    completed_orders: 9,
+    completed_deals: 9,
+    rating_score: 4.9,
+    review_count: 9,
+    no_show_count: 3,
+    is_blacklisted: true,
+    is_verified: true
+  });
 
   const me = await call("GET", "/api/auth/me", { token: tokens.buyer });
   assertNoLegacyFields(me.body.data);

@@ -84,22 +84,17 @@ export function row(id, overrides) {
     condition: "活體",
     photo_url: "/uploads/a.jpg",
     quantity: 3,
-    sold_quantity: 1,
-    reserved_quantity: 0,
     price: 2800,
     price_per_taijin: null,
     listed_at: "2026-11-08T05:00:00.000Z",
     delisted_at: null,
-    available: 2,
+    available: 3,
     status: "ACTIVE"
   }, overrides || {});
 }
 
 export const ACTIVE = row("prd_active");
 export const DELISTED = row("prd_delisted", {
-  quantity: 3, sold_quantity: 1, delisted_at: "2026-11-09T05:00:00.000Z",
+  delisted_at: "2026-11-09T05:00:00.000Z",
   available: 0, status: "DELISTED"
-});
-export const SOLD = row("prd_sold", {
-  quantity: 2, sold_quantity: 2, available: 0, status: "SOLD_OUT"
 });

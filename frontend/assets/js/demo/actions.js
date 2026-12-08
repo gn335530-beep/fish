@@ -1,4 +1,4 @@
-/* 面板動作分流：卡片按鈕、房間切換與洽談購買。 */
+/* 面板動作分流：卡片按鈕、房間切換與首頁 CTA。 */
 
 import { state, update } from "./store.js";
 import * as api from "./api.js";
@@ -6,11 +6,7 @@ import { refreshRooms } from "./poll.js";
 import {
   openRoom, viewOf, createAssistantRoom, deleteConversation, latestAssistant
 } from "./rooms.js";
-import { initDealActions, handleDealAction } from "./deal-actions.js";
-import { initDealReplies } from "./deal-replies.js";
-import {
-  submitText, retryReply, publishDraft, beginDeal
-} from "./flow.js";
+import { submitText, retryReply, publishDraft } from "./flow.js";
 import {
   editDraft, cancelListing, dismissCancelListing, confirmCancelListing
 } from "./listing-actions.js";
@@ -23,39 +19,6 @@ export function initActions(options) {
   panel = options.panel;
   render = options.render;
   notify = options.notify;
-  initDealActions(options);
-  initDealReplies(options);
-}
-
-/* 商品卡的「洽談購買」入口；未登入先導去登入頁，預設數量 1。 */
-export async function startDeal(productId, quantity) {
-  if (!api.isLoggedIn()) {
-    window.location.href = "login.html";
-    return;
-  }
-  await beginDeal(productId, Number(quantity) > 0 ? Number(quantity) : 1);
-  panel.open();
-}
-
-/* 從個人資訊按「聊聊」：目前使用者是買家、被看的人是釣客。 */
-export async function startProfileRoom(sellerId) {
-  if (!api.isLoggedIn()) {
-    window.location.href = "login.html";
-    return;
-  }
-  try {
-    const result = await api.initiateRoom(sellerId);
-    await refreshRooms();
-    const room = (state.conversations || []).find(function (item) {
-      return item.id === result.conversation.id;
-    }) || result.conversation;
-    await openRoom(room);
-    update({ view: viewOf(room) });
-    panel.open();
-    render();
-  } catch (error) {
-    notify(error);
-  }
 }
 
 /* 首頁 CTA：切到最近的助手房（沒有就建立），開啟面板並帶入範例問題。 */
@@ -98,7 +61,6 @@ export async function handleAction(action, data) {
     render();
     return;
   }
-  if (await handleDealAction(action, data)) return;
   if (action === "ai-retry") {
     retryReply().catch(notify);
     return;
@@ -134,7 +96,7 @@ export async function handleAction(action, data) {
     return;
   }
   if (action === "back") {
-    update({ view: viewOf(state.room) });
+    update({ view: viewOf() });
     render();
     return;
   }

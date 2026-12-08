@@ -94,12 +94,6 @@ test("等待期間顯示「小幫手正在輸入…」，回覆後消失", async
   assert.doesNotMatch(assistantView.renderAssistant(), /小幫手正在輸入/);
 });
 
-test("交易房完全不呼叫 AI 端點", async function () {
-  store.update({ room: { id: "conv_deal", type: "deal", context: null } });
-  await flow.submitText("你好");
-  assert.equal(aiPaths().length, 0);
-});
-
 test("上架流程進行中仍呼叫 AI，但 CHAT 文字被忽略並繼續追問", async function () {
   aiReply = {
     handled: true,

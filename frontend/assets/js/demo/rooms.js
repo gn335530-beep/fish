@@ -1,18 +1,10 @@
 /* 房間切換：載入訊息、標記已讀、新增助手房與刪除。 */
 
-import { state, update, emptyProposal, replaceMessages } from "./store.js";
-import { isConfirmed } from "./deal-state.js";
+import { state, update, replaceMessages } from "./store.js";
 import * as api from "./api.js";
 
-export function viewOf(room) {
-  return room && room.type === "deal" ? "deal" : "assistant";
-}
-
-export function currentRoom() {
-  if (!state.room) return null;
-  return (state.conversations || []).find(function (item) {
-    return item.id === state.room.id;
-  }) || state.room;
+export function viewOf() {
+  return "assistant";
 }
 
 export function clearUnread(conversations, roomId) {
@@ -31,31 +23,12 @@ export function latestAssistant(conversations) {
   return assistantsOf(conversations)[0] || null;
 }
 
-async function loadDeal(deal) {
-  if (!deal) return null;
-  try {
-    return await api.getDeal(deal.id);
-  } catch (error) {
-    return null;
-  }
-}
-
 export async function openRoom(room) {
   const messages = await api.listMessages(room.id, 0);
-  const dealRef = room.type === "deal" ? room.order || room.last_order : null;
-  const deal = dealRef ? await loadDeal(dealRef) : null;
   replaceMessages(messages, {
     room: room,
-    view: viewOf(room),
-    deal: deal,
-    aiRetry: null,
-    addonOpen: false,
-    addons: [],
-    addonQty: {},
-    proposeOpen: false,
-    proposal: emptyProposal(),
-    cancelOpen: null,
-    cancelNote: ""
+    view: "assistant",
+    aiRetry: null
   });
   await api.markRead(room.id);
   update({ conversations: clearUnread(state.conversations, room.id) });
@@ -81,27 +54,8 @@ export async function createAssistantRoom() {
   return openRoom(room);
 }
 
-export function roomLabel(room) {
-  return room && room.type === "deal" ? "交易房" : "助手房";
-}
-
-/* 刪除交易房時說清楚哪些資料會消失、哪些會留下。 */
-function deleteConfirmText(room) {
-  if (!room || room.type !== "deal") return "確定刪除" + roomLabel(room) + "？";
-
-  const orders = room.orders || [];
-  const confirmed = orders.some(function (order) {
-    return isConfirmed(order && order.status);
-  }) || [room.order, room.last_order].some(function (order) {
-    return isConfirmed(order && order.status);
-  });
-  if (confirmed) {
-    return "確定刪除交易房？訊息與未成交訂單會移除，已成交訂單與交易紀錄會保留。";
-  }
-  if (orders.length || room.order || room.last_order) {
-    return "確定刪除交易房？訊息與未成交訂單會一併刪除，且無法復原。";
-  }
-  return "確定刪除交易房？訊息會移除。";
+export function roomLabel() {
+  return "助手房";
 }
 
 /* 刪除目前房間後，切到下一間助手房；沒有就回到空狀態，不自動補一間。 */
@@ -109,7 +63,8 @@ export async function deleteConversation(conversationId, options) {
   const target = (state.conversations || []).find(function (item) {
     return item.id === conversationId;
   }) || (state.room && state.room.id === conversationId ? state.room : null);
-  if (!(options && options.confirm === false) && window.confirm && !window.confirm(deleteConfirmText(target))) {
+  const text = "確定刪除" + roomLabel() + "？";
+  if (!(options && options.confirm === false) && window.confirm && !window.confirm(text)) {
     return false;
   }
   await api.deleteConversation(conversationId);

@@ -17,7 +17,7 @@ test.before(start);
 test.after(stop);
 test.beforeEach(function () { h.reset(); });
 
-test("未登入、非參與者、交易房、訊息不屬於房間都回 4xx", async function () {
+test("未登入、非參與者與訊息不屬於房間都回 4xx", async function () {
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, "吳郭魚口感如何");
   const payload = { conversation_id: room.id, message_id: message.id, context: {} };
@@ -27,19 +27,6 @@ test("未登入、非參與者、交易房、訊息不屬於房間都回 4xx", a
 
   const outsider = await call("POST", "/api/ai/reply", { token: tokens.third, body: payload });
   assert.equal(outsider.status, 403);
-
-  const asked = await call("POST", "/api/deals/initiate-room", {
-    token: tokens.buyer,
-    body: { seller_id: 1 }
-  });
-  const dealRoom = asked.body.data.conversation;
-  const dealMessage = await h.sendUser(dealRoom.id, "你好");
-  const dealReply = await call("POST", "/api/ai/reply", {
-    token: tokens.buyer,
-    body: { conversation_id: dealRoom.id, message_id: dealMessage.id, context: {} }
-  });
-  assert.equal(dealReply.status, 409);
-  assert.equal(dealReply.body.code, "NOT_ASSISTANT_ROOM");
 
   const otherRoom = await h.createRoom(tokens.buyer);
   const wrongRoom = await h.reply(otherRoom.id, message.id);

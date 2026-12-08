@@ -71,11 +71,6 @@ function fixture() {
     text: "",
     card: { type: "draft", draft: { fish_species: "花枝", weight_kg: 3, quantity: 2, condition: "冷凍" } }
   }]);
-
-  setAll("deals", [{
-    id: "deal_keep",
-    items: [{ product_id: "prd_migrate", title: "花枝（3kg / 2尾 / 冷凍）" }]
-  }]);
 }
 
 test("舊冷凍商品、草稿卡、商品卡與上架訊息一起更新", function () {
@@ -108,13 +103,6 @@ test("舊冷凍商品、草稿卡、商品卡與上架訊息一起更新", funct
   assert.match(messages.msg_prompt.text, /三去處理或冷凍/);
   assert.equal(messages.msg_unrelated.text, "冷凍");
   assert.equal(messages.msg_unrelated_draft.card.draft.condition, "冷凍");
-});
-
-test("已成交訂單中的商品快照不變", function () {
-  fixture();
-  normalizeProductData();
-  const deal = all("deals").find(function (row) { return row.id === "deal_keep"; });
-  assert.equal(deal.items[0].title, "花枝（3kg / 2尾 / 冷凍）");
 });
 
 test("沒有冷凍商品時只移除示意行情，不硬造資料", function () {

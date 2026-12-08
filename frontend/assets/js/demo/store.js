@@ -1,9 +1,5 @@
 /* 前端共用狀態。任何變更都會通知訂閱者重繪，不做虛擬 DOM。 */
 
-export function emptyProposal() {
-  return { quantity: "", final_price: "", meetup_location: "", meetup_time: "" };
-}
-
 export function emptyState() {
   return {
     user: null,
@@ -16,14 +12,6 @@ export function emptyState() {
     publishing: false,
     aiPending: 0,
     aiRetry: null,
-    deal: null,
-    addonOpen: false,
-    addons: [],
-    addonQty: {},
-    proposeOpen: false,
-    proposal: emptyProposal(),
-    cancelOpen: null,
-    cancelNote: "",
     marketDays: {},
     marketWeights: {},
     marketUnits: {}

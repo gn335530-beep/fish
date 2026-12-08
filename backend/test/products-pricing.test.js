@@ -1,8 +1,8 @@
-/* 商品售價：整批必填、每台斤選填、不再自動計算與訂單金額。 */
+/* 商品售價：整批必填、每台斤選填、不再自動計算。 */
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { start, stop, call, tokens } = require("./client");
+const { start, stop, call } = require("./client");
 const { useRows, resetMarket } = require("./market-test-helpers");
 const { create } = require("./product-helpers");
 
@@ -98,25 +98,4 @@ test("商品回應含 price、price_per_taijin、price_auto、unit_price", async
   assert.equal(detail.body.data.price_per_taijin, 200);
   assert.equal(detail.body.data.price_auto, false);
   assert.equal(detail.body.data.unit_price, 750);
-});
-
-test("訂單項目使用整批售價換算的每尾均價", async function () {
-  const created = await create({ quantity: 2, price: 1500, price_per_taijin: 200 });
-  const room = await call("POST", "/api/deals/initiate-channel", {
-    token: tokens.buyer,
-    body: { product_id: created.body.data.id, quantity: 2 }
-  });
-  assert.equal(room.status, 200);
-  assert.equal(room.body.data.deal.items[0].unit_price, 750);
-  assert.equal(room.body.data.deal.items_total, 1500);
-});
-
-test("買完整批時訂單小計等於整批售價", async function () {
-  const created = await create({ quantity: 3, price: 1000 });
-  const room = await call("POST", "/api/deals/initiate-channel", {
-    token: tokens.third,
-    body: { product_id: created.body.data.id, quantity: 3 }
-  });
-  assert.equal(room.status, 200);
-  assert.equal(room.body.data.deal.items_total, 1000);
 });

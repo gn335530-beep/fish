@@ -4,7 +4,6 @@ const express = require("express");
 const { all, insert, nextProductCode } = require("../lib/store");
 const { requireUser } = require("../lib/auth");
 const { decorateProduct, decorateProducts, isPublicProduct } = require("../lib/product-stock");
-const { sweepExpired } = require("../lib/timeouts");
 const { round1 } = require("../lib/round");
 const { buildTitle } = require("../lib/product-title");
 const { readPricing } = require("../lib/product-pricing");
@@ -48,7 +47,6 @@ function ownedBy(product, sellerId) {
 }
 
 router.get("/api/products", function (req, res) {
-  sweepExpired();
   const query = req.query || {};
   let rows = all("products");
 
@@ -64,9 +62,6 @@ router.get("/api/products", function (req, res) {
 
   let data = decorateProducts(rows).filter(isPublicProduct).sort(newestListedFirst);
 
-  if (query.status) {
-    data = data.filter(function (p) { return p.status === query.status; });
-  }
   const limit = Number(query.limit);
   if (limit > 0) data = data.slice(0, limit);
 
@@ -74,7 +69,6 @@ router.get("/api/products", function (req, res) {
 });
 
 router.get("/api/products/mine", requireUser, function (req, res) {
-  sweepExpired();
   const rows = all("products").filter(function (product) {
     return ownedBy(product, req.user.id);
   });
@@ -82,13 +76,12 @@ router.get("/api/products/mine", requireUser, function (req, res) {
 });
 
 router.get("/api/products/:id", function (req, res) {
-  sweepExpired();
   const product = all("products").find(function (p) { return String(p.id) === req.params.id; });
   if (!product) {
     fail(res, 404, "PRODUCT_NOT_FOUND", "找不到商品");
     return;
   }
-  ok(res, decorateProduct(product, all("deals")), "取得商品成功");
+  ok(res, decorateProduct(product), "取得商品成功");
 });
 
 router.post("/api/products/create", requireUser, async function (req, res) {
@@ -100,7 +93,7 @@ router.post("/api/products/create", requireUser, async function (req, res) {
       return ownedBy(product, user.id) && product.client_request_id === clientRequestId;
     });
     if (existing) {
-      ok(res, decorateProduct(existing, all("deals")), "商品已上架");
+      ok(res, decorateProduct(existing), "商品已上架");
       return;
     }
   }
@@ -156,7 +149,6 @@ router.post("/api/products/create", requireUser, async function (req, res) {
     species_code: speciesCodeOf(body.species_code),
     weight_kg: weight,
     quantity: quantity,
-    sold_quantity: 0,
     condition: condition,
     photo_url: photoUrl,
     price: pricing.price,
@@ -170,7 +162,7 @@ router.post("/api/products/create", requireUser, async function (req, res) {
     delisted_at: null
   });
 
-  created(res, decorateProduct(product, all("deals")), "商品已上架");
+  created(res, decorateProduct(product), "商品已上架");
 });
 
 module.exports = router;

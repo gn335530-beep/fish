@@ -28,7 +28,7 @@ router.post("/api/chat/message", requireUser, function (req, res) {
   }
 
   const isAi = body.sender_type === "ai";
-  if (isAi && (conversation.type !== "assistant" || conversation.mode !== "AI")) {
+  if (isAi && conversation.mode !== "AI") {
     fail(res, 409, "AI_NOT_ACTIVE", "AI 已退出這段對話");
     return;
   }
@@ -45,7 +45,7 @@ router.post("/api/chat/message", requireUser, function (req, res) {
     return;
   }
 
-  /* AI 狀態只屬於助手房；交易房不得被寫入 context。 */
+  /* 目前正常流程只有助手房；不是助手房的資料一律不得寫入 context。 */
   const hasContext = body.context !== undefined && body.context !== null;
   if (hasContext && conversation.type !== "assistant") {
     fail(res, 409, "NOT_ASSISTANT_ROOM", "只有助手房可以更新 AI 狀態");

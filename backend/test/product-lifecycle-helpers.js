@@ -6,7 +6,7 @@ const { call, tokens } = require("./client");
 const { create } = require("./product-helpers");
 
 function resetLifecycleData() {
-  ["products", "deals", "conversations", "messages", "reviews", "counters"].forEach(function (name) {
+  ["products", "conversations", "messages", "counters"].forEach(function (name) {
     setAll(name, []);
   });
 }

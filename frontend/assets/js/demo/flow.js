@@ -8,8 +8,7 @@ import { resetContext } from "./ai/listing.js";
 import { sendAiReply, retryAiReply } from "./ai/reply-flow.js";
 import { draftToProduct } from "./ai/draft.js";
 import { uploadImage } from "./upload.js";
-import { openRoom, ensureAssistantRoom } from "./rooms.js";
-
+import { ensureAssistantRoom } from "./rooms.js";
 let ui = {
   render: function () {},
   scrollEnd: function () {},
@@ -91,7 +90,6 @@ export async function submitText(text) {
       appendMessages([message]);
       showMessages();
     }
-    if (room.type === "deal") return;
     await sendAiReply(room, message, value, state.user, runReplies);
   } catch (error) {
     ui.notify(error);
@@ -106,7 +104,6 @@ export async function submitPhoto(file) {
     const message = await api.sendMessage(state.room.id, { image_url: url });
     appendMessages([message]);
     showMessages();
-    if (state.room.type === "deal") return;
     const result = await ai.handlePhoto(state.room.context, url, state.user);
     await runReplies(result);
   } catch (error) {
@@ -151,19 +148,5 @@ export async function publishDraft() {
     if (isCurrentRoom(roomId)) ui.notify(error);
   } finally {
     update({ publishing: false });
-  }
-}
-
-/* 「洽談購買」：後端找或建立房間與草稿，前端切到交易房視圖。 */
-export async function beginDeal(productId, quantity) {
-  try {
-    const result = await api.initiateChannel(productId, quantity);
-    const room = await openRoom(result.conversation);
-    ui.render();
-    ui.scrollEnd(true);
-    return room;
-  } catch (error) {
-    ui.notify(error);
-    return null;
   }
 }

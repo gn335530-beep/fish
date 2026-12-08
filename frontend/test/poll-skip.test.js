@@ -36,11 +36,10 @@ test("目前房間被刪除後，輪詢會離開房間並顯示提示", async fu
   store.update({
     user: { id: 2 },
     conversations: [],
-    room: { id: "conv_gone", type: "deal" },
+    room: { id: "conv_gone", type: "assistant" },
     messages: [{ id: "msg_1" }],
     lastSeq: 1,
-    deal: { id: "deal_1" },
-    view: "deal",
+    view: "assistant",
     notice: ""
   });
 
@@ -49,7 +48,6 @@ test("目前房間被刪除後，輪詢會離開房間並顯示提示", async fu
   assert.equal(store.state.room, null);
   assert.deepEqual(store.state.messages, []);
   assert.equal(store.state.lastSeq, 0);
-  assert.equal(store.state.deal, null);
   assert.equal(store.state.view, "inbox");
   assert.match(store.state.notice, /已被刪除/);
 });

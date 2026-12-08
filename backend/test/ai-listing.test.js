@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { start, stop, call, tokens } = require("./client");
+const { start, stop, tokens } = require("./client");
 const h = require("./ai-reply-helpers");
 const { raw, seedCatalog, resetCatalog } = require("./market-catalog-helpers");
 
@@ -144,18 +144,6 @@ test("修正記錄會併入既有 correction_history 並帶時間", async functi
   assert.equal(listing.correction_history.length, 2);
   assert.equal(listing.correction_history[1].field, "fish_species");
   assert.ok(listing.correction_history[1].time);
-});
-
-test("交易房不呼叫 LLM，仍回 NOT_ASSISTANT_ROOM", async function () {
-  const asked = await call("POST", "/api/deals/initiate-room", {
-    token: tokens.buyer,
-    body: { seller_id: 1 }
-  });
-  const dealRoom = asked.body.data.conversation;
-  const message = await h.sendUser(dealRoom.id, "三尾");
-  const result = await h.reply(dealRoom.id, message.id, tokens.buyer, listingContext());
-  assert.equal(result.status, 409);
-  assert.equal(result.body.code, "NOT_ASSISTANT_ROOM");
 });
 
 test("LLM_ENABLED 關閉時 listing 模式回 LLM_DISABLED，不呼叫 provider", async function () {

@@ -37,24 +37,12 @@ test("助手房可新增 AI 對話，刪除 X 標示助手房", function () {
   assert.doesNotMatch(html, /聊天室/);
 });
 
-test("交易房一律顯示 X，包含已成交房間", function () {
-  const order = { status: "CONFIRMED", item_count: 1, total_quantity: 1, final_price: 100 };
-  update({
-    conversations: [room({
-      id: "conv_deal",
-      type: "deal",
-      peer: { id: 1, display_name: "陳阿海", username: "0912345678" },
-      order: null,
-      last_order: order,
-      orders: [order],
-      deletable: true
-    })],
-    room: null
-  });
+test("收件匣只列助手房並顯示 AI 對話", function () {
+  update({ conversations: [room()], room: room() });
   const html = renderInbox();
-  assert.match(html, /data-action="delete-room"/);
-  assert.match(html, /aria-label="刪除交易房"/);
-  assert.doesNotMatch(html, /聊天室/);
+  assert.match(html, /小幫手/);
+  assert.match(html, /AI 對話/);
+  assert.doesNotMatch(html, /交易房|洽談中|訂單/);
 });
 
 test("沒有任何對話時顯示新增 AI 對話的空狀態", function () {

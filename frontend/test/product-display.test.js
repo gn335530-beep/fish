@@ -44,7 +44,6 @@ const PRODUCT = {
   price_auto: true,
   unit_price: 500,
   available: 2,
-  reserved_quantity: 0,
   status: "ACTIVE",
   region: "高雄市",
   location: "高雄市鼓山區",
@@ -96,31 +95,34 @@ test("商品卡不再顯示重量、每尾均價、日期、查看詳情或自�
   assert.doesNotMatch(html, /自動計算/);
 });
 
-test("有可售量時並排顯示釣客資訊連結與洽談購買，且沒有數量下拉", function () {
+test("公開商品卡純展示，沒有洽談購買或釣客資訊", function () {
   const html = card();
-  assert.match(html, /href="profile\.html\?id=1"/);
-  assert.match(html, /釣客資訊/);
-  assert.doesNotMatch(html, /data-action="seller-info"/);
-  assert.match(html, /data-deal-product="prd_1"/);
-  assert.match(html, /洽談購買/);
-  assert.doesNotMatch(html, /data-deal-qty|<select/);
+  assert.doesNotMatch(html, /data-deal-product|data-start-room|data-action="seller-info"/);
+  assert.doesNotMatch(html, /洽談購買|聊聊|釣客資訊|profile\.html\?id=/);
+  assert.doesNotMatch(html, /<select/);
 });
 
-test("沒有可售量時保留釣客資訊連結並顯示洽談中或已售出", function () {
-  const reserved = card({ available: 0, reserved_quantity: 1 });
-  assert.match(reserved, /href="profile\.html\?id=1"/);
-  assert.match(reserved, /洽談中，暫無法購買/);
-  assert.doesNotMatch(reserved, /data-deal-product/);
+test("已下架商品仍可顯示但沒有購買入口", function () {
+  const delisted = card({ status: "DELISTED", available: 0 });
+  assert.doesNotMatch(delisted, /data-deal-product|洽談購買/);
+});
 
-  const sold = card({ available: 0, reserved_quantity: 0 });
-  assert.match(sold, /href="profile\.html\?id=1"/);
-  assert.match(sold, /已售出/);
-  assert.doesNotMatch(sold, /data-deal-product/);
+test("自己的商品顯示上架狀態徽章，不顯示購買入口", function () {
+  const own = cardWith({}, { own: true });
+  assert.doesNotMatch(own, /data-deal-product|洽談購買|釣客資訊/);
+  assert.match(own, /listing__badge--active/);
+  assert.match(own, /上架中/);
+});
 
-  const delisted = card({ available: 0, status: "DELISTED" });
-  assert.match(delisted, /href="profile\.html\?id=1"/);
+test("管理模式依狀態顯示下架、重新上架或刪除", function () {
+  const active = cardWith({ status: "ACTIVE" }, { manage: true });
+  assert.match(active, /data-profile-action="delist"/);
+  assert.doesNotMatch(active, /data-profile-action="delete"|data-profile-action="relist"/);
+
+  const delisted = cardWith({ status: "DELISTED", quantity: 2 }, { manage: true });
+  assert.match(delisted, /data-profile-action="relist"/);
+  assert.match(delisted, /data-profile-action="delete"/);
   assert.match(delisted, /已下架/);
-  assert.doesNotMatch(delisted, /data-deal-product/);
 });
 
 test("缺漏地區或地點時顯示地區未提供", function () {
@@ -136,37 +138,14 @@ test("處理方式字數多時加上縮字與膠囊樣式", function () {
 });
 
 test("個人資訊頁隱藏釣客資訊；自己的商品不顯示洽談購買", function () {
-  const other = cardWith({}, { hideSeller: true });
+  const other = cardWith({}, {});
   assert.doesNotMatch(other, /釣客資訊|profile\.html\?id=/);
-  assert.match(other, /data-deal-product="prd_1"/);
+  assert.doesNotMatch(other, /data-deal-product="prd_1"/);
 
-  const own = cardWith({}, { hideSeller: true, own: true });
+  const own = cardWith({}, { own: true });
   assert.doesNotMatch(own, /data-deal-product|洽談購買|釣客資訊/);
   assert.match(own, /listing__badge--active/);
   assert.match(own, /上架中/);
-});
-
-test("管理模式依狀態顯示下架、重新上架或刪除", function () {
-  const active = cardWith({ status: "ACTIVE" }, { hideSeller: true, manage: true });
-  assert.match(active, /data-profile-action="delist"/);
-  assert.doesNotMatch(active, /data-profile-action="delete"|data-profile-action="relist"/);
-
-  const partial = cardWith({ status: "PARTIALLY_RESERVED" }, { hideSeller: true, manage: true });
-  assert.match(partial, /data-profile-action="delist"/);
-  assert.match(partial, /洽談中/);
-
-  const delisted = cardWith({ status: "DELISTED", quantity: 2, sold_quantity: 0 }, { hideSeller: true, manage: true });
-  assert.match(delisted, /data-profile-action="relist"/);
-  assert.match(delisted, /data-profile-action="delete"/);
-  assert.match(delisted, /已下架/);
-
-  const delistedNoStock = cardWith({ status: "DELISTED", quantity: 2, sold_quantity: 2 }, { hideSeller: true, manage: true });
-  assert.doesNotMatch(delistedNoStock, /data-profile-action="relist"/);
-  assert.match(delistedNoStock, /data-profile-action="delete"/);
-
-  const sold = cardWith({ status: "SOLD_OUT" }, { hideSeller: true, manage: true });
-  assert.doesNotMatch(sold, /data-profile-action="delist"|data-profile-action="relist"/);
-  assert.match(sold, /data-profile-action="delete"/);
 });
 
 test("商品詳情頁與腳本已刪除，全站沒有指向它的連結", function () {
