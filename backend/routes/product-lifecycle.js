@@ -3,7 +3,7 @@
 const express = require("express");
 const { findById, patch, remove } = require("../lib/store");
 const { requireUser } = require("../lib/auth");
-const { decorateProduct, isLiveStatus } = require("../lib/product-stock");
+const { decorateProduct } = require("../lib/product-stock");
 const { ok, fail } = require("../lib/http");
 
 const router = express.Router();
@@ -51,7 +51,7 @@ router.post("/api/products/:id/relist", requireUser, function (req, res) {
 router.delete("/api/products/:id", requireUser, function (req, res) {
   const product = requireOwnedProduct(req, res);
   if (!product) return;
-  if (isLiveStatus(decorateProduct(product).status)) {
+  if (!product.delisted_at) {
     fail(res, 409, "PRODUCT_MUST_BE_DELISTED", "請先下架商品");
     return;
   }

@@ -8,6 +8,14 @@ const { ok, created, fail } = require("../lib/http");
 
 const router = express.Router();
 
+/* 現行卡片型別白名單；已移除的 product、deal、deal_cancelled、review、legal_consent 不再接受。 */
+const CARD_TYPES = ["draft", "market_quote", "draft_cancel", "sources"];
+
+function cardTypeAllowed(card) {
+  return Boolean(card) && typeof card === "object" && !Array.isArray(card) &&
+    CARD_TYPES.indexOf(card.type) !== -1;
+}
+
 router.post("/api/chat/message", requireUser, function (req, res) {
   const body = req.body || {};
   if (!body.conversation_id) {
@@ -35,7 +43,12 @@ router.post("/api/chat/message", requireUser, function (req, res) {
 
   const text = String(body.text || "").trim();
   const imageUrl = body.image_url || null;
-  const card = body.card || null;
+  const hasCard = body.card !== undefined && body.card !== null;
+  const card = hasCard ? body.card : null;
+  if (hasCard && !cardTypeAllowed(card)) {
+    fail(res, 400, "CARD_TYPE_NOT_ALLOWED", "不支援的卡片型別");
+    return;
+  }
   if (!text && !imageUrl && !card) {
     fail(res, 400, "EMPTY_MESSAGE", "訊息內容不可為空");
     return;

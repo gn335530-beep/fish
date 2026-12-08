@@ -1,6 +1,6 @@
-/* 訊息建立：供測試與內部注入訊息使用；同步更新 last_message_at。 */
+/* 測試用訊息建立：寫入訊息並同步更新 last_message_at；只給測試使用。 */
 
-const { insert, patch, nextCode, nextSeq } = require("./store");
+const { insert, patch, nextCode, nextSeq } = require("../lib/store");
 
 function addMessage(conversationId, fields) {
   const now = new Date().toISOString();

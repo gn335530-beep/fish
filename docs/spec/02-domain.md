@@ -54,9 +54,8 @@
 - `market_quote`：官方行情卡。
 - `draft_cancel`：取消上架確認。
 - `sources`：資料來源卡（僅明確要求時）。
-- `product`：舊資料相容；目前助手不產生商品推薦卡。
 
-不再有 `deal`、`deal_cancelled`、`review`、`legal_consent` 卡片。
+`product` 已淘汰：API 不再接受，舊訊息只顯示卡片標題的純文字 fallback。不再有 `deal`、`deal_cancelled`、`review`、`legal_consent` 卡片。
 
 ## 上架對話
 

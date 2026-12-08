@@ -7,7 +7,7 @@
     // ENDPOINT: /api/auth/register
     // PARAMS  : { username: phone, password, display_name: nick, city }
     // 回應    : { success, message, token, user }  (HTTP 201)
-    // 資料庫  : users(username, password[bcrypt], display_name, city, is_verified)
+    // 資料庫  : users(username, password[bcrypt], display_name, city)
     var data = await API.request("/api/auth/register", {
       method: "POST",
       body: {
@@ -58,7 +58,7 @@
   }
 
   async function getPublicUser(id) {
-    // [API 對接點] 公開個人資訊：只回公開欄位與角色評分
+    // [API 對接點] 公開個人資訊：只回 id、display_name、avatar_url、region
     var data = await API.request("/api/users/" + encodeURIComponent(id));
     return data && data.data ? data.data : null;
   }

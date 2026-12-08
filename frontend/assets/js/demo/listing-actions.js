@@ -2,7 +2,7 @@
 
 import { state, update } from "./store.js";
 import * as ai from "./ai/service.js";
-import { deleteConversation, createAssistantRoom } from "./rooms.js";
+import { deleteConversation, createAssistantRoom, ASSISTANT_VIEW } from "./rooms.js";
 import { runReplies } from "./flow.js";
 
 let ui = {
@@ -51,7 +51,7 @@ export async function confirmCancelListing() {
   }
   try {
     await createAssistantRoom();
-    update({ view: "assistant" });
+    update({ view: ASSISTANT_VIEW });
     ui.render();
     if (window.toast) window.toast("已取消上架");
   } catch (error) {

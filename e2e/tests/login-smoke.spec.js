@@ -1,4 +1,4 @@
-/* 登入 smoke：seed 買家可登入，助手面板在真實後端上可開啟。 */
+/* 登入 smoke：seed 使用者可登入，助手面板在真實後端上可開啟。 */
 
 const { test, expect } = require("@playwright/test");
 const { loginAsBuyer } = require("../helpers/auth");
@@ -9,7 +9,7 @@ test.beforeEach(async function ({ page }) {
   await preparePage(page);
 });
 
-test("seed 買家登入後可開啟助手面板", async function ({ page }) {
+test("seed 使用者登入後可開啟助手面板", async function ({ page }) {
   await loginAsBuyer(page);
   await expectNoHorizontalOverflow(page);
 

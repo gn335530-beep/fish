@@ -3,8 +3,6 @@
    ============================================================ */
 
 @media(max-width:1080px){
-  .entry{grid-template-columns:1fr}
-  .entry__card{min-height:auto;padding:44px 34px}
   .auth__wrap{grid-template-columns:1fr;gap:44px}
   .auth__aside h1{font-size:2rem}
   .grid--4{grid-template-columns:repeat(2,1fr)}
@@ -34,9 +32,6 @@
   .footer__grid{grid-template-columns:1fr;gap:34px}
   .modal__card{padding:30px 22px}
   .panel{padding:24px 20px}
-  .entry__card{padding:36px 24px}
-  .entry__card h3{font-size:1.4rem}
-  .region-bar__hint{margin-left:0;width:100%}
   .auth{padding:36px 0 64px}
   .auth__card{padding:28px 22px}
   .auth__aside h1{font-size:1.7rem}

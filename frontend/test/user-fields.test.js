@@ -9,6 +9,7 @@ const read = function (path) { return fs.readFileSync(new URL(path, import.meta.
 const clientSource = read("../assets/js/api/client.js");
 const authSource = read("../assets/js/api/auth.js");
 const loginSource = read("../assets/js/pages/login.js");
+const profileCss = read("../assets/css/profile-page.css");
 
 function context() {
   const ctx = vm.createContext({
@@ -69,8 +70,9 @@ test("me() 以伺服器回傳的電話為準，不用快取舊號碼蓋回去", 
   assert.equal(saved[0].phone, "0955555555");
 });
 
-test("原始碼不再送出或提到失效的會員欄位", function () {
-  assert.doesNotMatch(clientSource, /role\s*:|completed_orders|completed_deals|rating_score|is_verified/);
-  assert.doesNotMatch(authSource, /role\s*:|completed_orders/);
-  assert.doesNotMatch(loginSource, /role\s*:/);
+test("原始碼不再送出或提到失效的會員欄位與角色評分", function () {
+  assert.doesNotMatch(clientSource, /role\s*:|completed_orders|completed_deals|rating_score|is_verified|角色評分/);
+  assert.doesNotMatch(authSource, /role\s*:|completed_orders|is_verified|角色評分/);
+  assert.doesNotMatch(loginSource, /role\s*:|is_verified|角色評分/);
+  assert.doesNotMatch(profileCss, /角色評分/);
 });

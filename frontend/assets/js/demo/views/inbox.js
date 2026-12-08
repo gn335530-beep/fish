@@ -1,12 +1,12 @@
 /* 收件匣：助手房清單；可新增助手房，刪除任何房間。 */
 
 import { state } from "../store.js";
-import { roomLabel } from "../rooms.js";
+import { ROOM_LABEL } from "../rooms.js";
 import { escapeHtml, timeOf, initials, NO_ASSISTANT_TEXT } from "./html.js";
 
 function deleteButton(room) {
   if (!room.deletable) return "";
-  const label = "刪除" + roomLabel();
+  const label = "刪除" + ROOM_LABEL;
   return '<button type="button" class="fm-inbox__del" data-action="delete-room" data-room="' +
     escapeHtml(room.id) + '" aria-label="' + label + '" title="' + label + '">✕</button>';
 }

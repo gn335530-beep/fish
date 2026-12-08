@@ -73,7 +73,7 @@
 | `text`, `image_url`, `card` | 內容 |
 | `created_at` | 時間 |
 
-允許卡片：`draft`、`market_quote`、`draft_cancel`、`sources`、`product`（legacy）。不再有 `deal`、`deal_cancelled`、`review`、`legal_consent`。
+允許卡片：`draft`、`market_quote`、`draft_cancel`、`sources`。`product` 已淘汰；舊訊息只會顯示卡片標題的純文字 fallback，也不再接受寫入。不再有 `deal`、`deal_cancelled`、`review`、`legal_consent`。
 
 ## counters
 

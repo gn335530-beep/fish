@@ -41,7 +41,6 @@ function decorateProducts(products) {
 }
 
 module.exports = {
-  isLiveStatus: isLiveStatus,
   isPublicProduct: isPublicProduct,
   decorateProduct: decorateProduct,
   decorateProducts: decorateProducts

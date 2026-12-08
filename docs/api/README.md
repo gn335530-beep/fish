@@ -28,7 +28,7 @@
 | `GET` | `/api/conversations` | 登入 | 自己的助手房清單 |
 | `POST` | `/api/conversations/assistant` | 登入 | 每次建立一間新的助手房 |
 | `GET` | `/api/conversations/{id}/messages` | 參與者 | 訊息，支援 `after_seq`、`limit` |
-| `POST` | `/api/chat/message` | 參與者 | 送出訊息 |
+| `POST` | `/api/chat/message` | 參與者 | 送出訊息；卡片型別限 `draft`、`market_quote`、`draft_cancel`、`sources` |
 | `POST` | `/api/ai/reply` | 參與者（助手房） | AI 回覆（beta） |
 | `PUT` | `/api/conversations/{id}/context` | 參與者（助手房） | 更新助手 context |
 | `POST` | `/api/conversations/{id}/read` | 參與者 | 標記已讀 |

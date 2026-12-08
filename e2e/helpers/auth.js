@@ -1,11 +1,11 @@
-/* 以 seed 帳號登入；登入頁流程也是要驗證的使用者行為。 */
+/* 以 seed 使用者帳號登入；登入頁流程也是要驗證的使用者行為。 */
 
 const { expect } = require("@playwright/test");
 
 const BUYER = Object.freeze({
   phone: "0987654321",
   password: "buyer123",
-  displayName: "小魚買家"
+  displayName: "小魚"
 });
 
 const SELLER = Object.freeze({

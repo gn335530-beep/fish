@@ -1,8 +1,3 @@
-/* ---------- 買家地區偏好 ---------- */
-const REGION_KEY = "haisen_region_v1";
-function getRegion(){ return localStorage.getItem(REGION_KEY) || ""; }
-function setRegion(r){ localStorage.setItem(REGION_KEY, r || ""); }
-
 /* ---------- 登入狀態（由 api/client.js 的 HaisenAPI 統一讀寫） ---------- */
 function getUser(){
   return window.HaisenAPI && typeof window.HaisenAPI.getUser === "function" ? window.HaisenAPI.getUser() : null;

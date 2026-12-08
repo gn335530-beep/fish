@@ -94,7 +94,7 @@
 - `users`：移除 `completed_deals`、`rating_score`、`review_count`、`no_show_count`、`is_blacklisted`、`is_verified`、`seller_terms_accepted_at`。保留 `id`、`username`（電話）、`password`、`display_name`、`avatar_url`、`city`／`district`／`address_line`、銀行欄位（legacy，不對外回傳）。
 - `products`：移除 `sold_quantity` 及其衍生欄位；其餘欄位（`fish_species`、`species_code`、`quantity`、`condition`、`photo_url`、`price`、`price_per_taijin`、`region`、`location`、`catch_time`、`listed_at`、`delisted_at` 等）保留。
 - `conversations`：只留 `assistant` 型；移除 `buyer_id`／`seller_id` 與交易房語意。
-- `messages`：移除 `deal`、`deal_cancelled`、`review`、`legal_consent` 卡片；保留 `product`、`draft`、`market_quote`、`sources`、`text`、`image`、`system`。
+- `messages`：移除 `deal`、`deal_cancelled`、`review`、`legal_consent` 卡片；保留 `draft`、`market_quote`、`draft_cancel`、`sources`、`text`、`image`、`system`。`product` 已由 `.scratch/reposition-as-listing-tool-followup/spec.md` 淘汰，舊資料只顯示純文字 fallback。
 - `deals`、`reviews`：整表移除。
 - `counters` 與行情各表（`market_prices`、`market_species_catalog`、`market_catalog_state`、`market_locations`、`market_fetch_state`）保留。
 

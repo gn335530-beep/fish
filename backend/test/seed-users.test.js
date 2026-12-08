@@ -10,6 +10,12 @@ const seed = JSON.parse(
   fs.readFileSync(path.join(__dirname, "..", "db.seed.json"), "utf8")
 );
 
+test("種子使用者名稱不含買方或釣客角色", function () {
+  for (const user of seed.users) {
+    assert.doesNotMatch(user.display_name, /買家|釣客/, user.id);
+  }
+});
+
 test("每位種子使用者都有合法縣市", function () {
   assert.ok(seed.users.length > 0);
   for (const user of seed.users) {

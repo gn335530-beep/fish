@@ -14,7 +14,7 @@ test("公開個人資訊只回 id、display_name、avatar_url 與 region", async
   assert.deepEqual(Object.keys(data).sort(), [
     "avatar_url", "display_name", "id", "region"
   ]);
-  assert.equal(data.display_name, "釣客甲");
+  assert.equal(data.display_name, "使用者甲");
   assert.equal(data.region, "新北市");
   assert.equal(data.avatar_url, "");
 

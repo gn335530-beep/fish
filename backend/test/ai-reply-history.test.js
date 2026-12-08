@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { start, stop, tokens } = require("./client");
 const h = require("./ai-reply-helpers");
-const { addMessage } = require("../lib/messages");
+const { addMessage } = require("./message-helpers");
 
 const CHAT = {
   intent: "CHAT",

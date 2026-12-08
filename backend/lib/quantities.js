@@ -1,4 +1,4 @@
-/* 尾數與庫存錯誤：上架、加購、改尾數與送出協議共用同一份驗證與 payload。 */
+/* 尾數驗證：上架商品共用同一份規則與錯誤 payload。 */
 
 const { fail } = require("./http");
 
@@ -10,12 +10,4 @@ function requireQuantity(value, res) {
   return null;
 }
 
-/* 可售不足：錯誤碼與 payload 只在這裡產生。 */
-function insufficientQuantity(res, message, details) {
-  fail(res, 409, "INSUFFICIENT_QUANTITY", message, details);
-}
-
-module.exports = {
-  requireQuantity: requireQuantity,
-  insufficientQuantity: insufficientQuantity
-};
+module.exports = { requireQuantity: requireQuantity };

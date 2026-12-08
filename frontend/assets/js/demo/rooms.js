@@ -3,9 +3,8 @@
 import { state, update, replaceMessages } from "./store.js";
 import * as api from "./api.js";
 
-export function viewOf() {
-  return "assistant";
-}
+export const ASSISTANT_VIEW = "assistant";
+export const ROOM_LABEL = "助手房";
 
 export function clearUnread(conversations, roomId) {
   return (conversations || []).map(function (item) {
@@ -27,7 +26,7 @@ export async function openRoom(room) {
   const messages = await api.listMessages(room.id, 0);
   replaceMessages(messages, {
     room: room,
-    view: "assistant",
+    view: ASSISTANT_VIEW,
     aiRetry: null
   });
   await api.markRead(room.id);
@@ -54,16 +53,9 @@ export async function createAssistantRoom() {
   return openRoom(room);
 }
 
-export function roomLabel() {
-  return "助手房";
-}
-
 /* 刪除目前房間後，切到下一間助手房；沒有就回到空狀態，不自動補一間。 */
 export async function deleteConversation(conversationId, options) {
-  const target = (state.conversations || []).find(function (item) {
-    return item.id === conversationId;
-  }) || (state.room && state.room.id === conversationId ? state.room : null);
-  const text = "確定刪除" + roomLabel() + "？";
+  const text = "確定刪除" + ROOM_LABEL + "？";
   if (!(options && options.confirm === false) && window.confirm && !window.confirm(text)) {
     return false;
   }
@@ -81,7 +73,7 @@ export async function deleteConversation(conversationId, options) {
     room: null,
     messages: [],
     lastSeq: 0,
-    view: conversations.length ? "inbox" : "assistant"
+    view: conversations.length ? "inbox" : ASSISTANT_VIEW
   });
   return true;
 }

@@ -28,8 +28,7 @@ function loggedInStorage() {
   return createStorage({
     haisen_token_v1: "token-123",
     haisen_user_v1: JSON.stringify({ nick: "阿海", phone: "0912345678" }),
-    haisen_avatar_v1: "data:image/png;base64,abc",
-    haisen_region_v1: "基隆市"
+    haisen_avatar_v1: "data:image/png;base64,abc"
   });
 }
 
@@ -48,7 +47,7 @@ function contextWithAccount(storage) {
   return ctx;
 }
 
-test("登出會清除 Token、會員資料與頭像，但保留地區偏好", function () {
+test("登出會清除 Token、會員資料與頭像", function () {
   const storage = loggedInStorage();
   const ctx = contextWithAccount(storage);
 
@@ -57,7 +56,6 @@ test("登出會清除 Token、會員資料與頭像，但保留地區偏好", fu
   assert.equal(storage.getItem("haisen_token_v1"), null);
   assert.equal(storage.getItem("haisen_user_v1"), null);
   assert.equal(storage.getItem("haisen_avatar_v1"), null);
-  assert.equal(storage.getItem("haisen_region_v1"), "基隆市");
   /* 下次載入時 syncSessionFromApi() 沒有 Token 就不會再自動登入。 */
   assert.equal(vm.runInContext("window.HaisenAPI.getToken()", ctx), "");
   assert.equal(vm.runInContext("getUser()", ctx), null);

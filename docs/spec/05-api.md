@@ -35,6 +35,10 @@
 | `GET` | `/api/market/markets` | 公開 | 市場對照 |
 | `POST` | `/api/uploads` | 登入 | 上傳圖片（base64 data URL） |
 
+## 訊息卡片
+
+`POST /api/chat/message` 的 `card` 必須是物件且帶 `type`。只接受 `draft`、`market_quote`、`draft_cancel`、`sources`；`product`、`deal`、`deal_cancelled`、`review`、`legal_consent` 或未知型別回 400 `CARD_TYPE_NOT_ALLOWED`。純文字、圖片與系統訊息不受影響。
+
 ## 已移除並回 404
 
 - `POST /api/users/seller-consent`

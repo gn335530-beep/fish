@@ -4,7 +4,7 @@ import { state, update } from "./store.js";
 import * as api from "./api.js";
 import { refreshRooms } from "./poll.js";
 import {
-  openRoom, viewOf, createAssistantRoom, deleteConversation, latestAssistant
+  openRoom, ASSISTANT_VIEW, createAssistantRoom, deleteConversation, latestAssistant
 } from "./rooms.js";
 import { submitText, retryReply, publishDraft } from "./flow.js";
 import {
@@ -54,7 +54,7 @@ export async function startListingAssistant() {
   }
   try {
     await openLatestAssistant();
-    update({ view: "assistant", listingOrigin: "profile" });
+    update({ view: ASSISTANT_VIEW, listingOrigin: "profile" });
     render();
     await submitText("我要賣魚");
   } catch (error) {
@@ -116,7 +116,7 @@ export async function handleAction(action, data) {
     return;
   }
   if (action === "back") {
-    update({ view: viewOf() });
+    update({ view: ASSISTANT_VIEW });
     render();
     return;
   }
@@ -131,7 +131,7 @@ export async function handleAction(action, data) {
   if (action === "new-assistant") {
     try {
       await createAssistantRoom();
-      update({ view: "assistant" });
+      update({ view: ASSISTANT_VIEW });
       render();
     } catch (error) {
       notify(error);

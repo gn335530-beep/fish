@@ -35,7 +35,7 @@ python -m http.server 8000 --directory frontend
 backend/
   server.js       啟動
   app.js          middleware、靜態目錄、路由掛載
-  lib/            auth / store / db-file / messages / units / product-stock /
+  lib/            auth / store / db-file / units / product-stock /
                   product-pricing / product-data / quantities / conversations /
                   regions / conditions/ / ai/ (含 tools/) / market/ / http
   routes/         auth / users / products / product-lifecycle / chat /
@@ -84,7 +84,7 @@ backend/
 | `GET` | `/api/conversations` | 只回自己的助手房 |
 | `POST` | `/api/conversations/assistant` | 每次建立一間新的助手房 |
 | `GET` | `/api/conversations/{id}/messages` | 房間訊息（`after_seq` 增量） |
-| `POST` | `/api/chat/message` | 送出訊息 |
+| `POST` | `/api/chat/message` | 送出訊息；卡片型別限 `draft`、`market_quote`、`draft_cancel`、`sources` |
 | `POST` | `/api/ai/reply` | 助手 AI 回覆（beta） |
 | `PUT` | `/api/conversations/{id}/context` | 更新助手 context |
 | `POST` | `/api/conversations/{id}/read` | 標記已讀 |
@@ -146,5 +146,5 @@ npm run test:e2e
 
 | 身分 | 電話 | 密碼 |
 | --- | --- | --- |
-| 釣客 | `0912345678` | `seller123` |
-| 使用者 | `0987654321` | `buyer123` |
+| 使用者 1 | `0912345678` | `seller123` |
+| 使用者 2 | `0987654321` | `buyer123` |
