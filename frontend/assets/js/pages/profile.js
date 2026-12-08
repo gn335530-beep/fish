@@ -32,6 +32,17 @@ async function currentUser() {
   }
 }
 
+function bindStartListing() {
+  el("profile-head").addEventListener("click", function (event) {
+    if (!event.target.closest("[data-start-listing]")) return;
+    if (window.FishMatchBot && typeof window.FishMatchBot.startListing === "function") {
+      window.FishMatchBot.startListing();
+    } else if (window.toast) {
+      window.toast("助手尚未載入，請重新整理頁面");
+    }
+  });
+}
+
 async function boot() {
   const id = userId();
   if (!id) {
@@ -53,6 +64,7 @@ async function boot() {
     });
 
     el("profile-products").addEventListener("click", products.handleClick);
+    bindStartListing();
 
     products.load();
   } catch (error) {

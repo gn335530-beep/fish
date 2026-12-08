@@ -12,6 +12,7 @@ export function emptyState() {
     publishing: false,
     aiPending: 0,
     aiRetry: null,
+    listingOrigin: "",
     marketDays: {},
     marketWeights: {},
     marketUnits: {}

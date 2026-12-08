@@ -4,15 +4,6 @@
 function productEscape(value) { return window.HaisenFormat.escapeHtml(value); }
 function productMoney(value) { return window.HaisenFormat.money(value); }
 
-/* location 是完整地址，正常以 region 開頭；避免再串一次 region 造成重複縣市。 */
-function placeOf(p) {
-  var region = normalizeCityName(p.region).trim();
-  var location = normalizeCityName(p.location).trim();
-  if (!region || !location) return "地區未提供";
-  if (location.indexOf(region) === 0) return location;
-  return region + "　" + location;
-}
-
 /* 處理方式太長時縮小字級；超長時改用膠囊，避免文字擠出圓框。 */
 function conditionClass(condition) {
   if (condition.length > 6) return " catch-card__condition--xlong";
@@ -77,7 +68,6 @@ function productCardHTML(p, options) {
       : '') +
     '<p>整批售價：' + productMoney(p.price) + '</p>' +
     '</div>' +
-    '<p class="catch-card__place">' + productEscape(placeOf(p)) + '</p>' +
     actions +
     '</div></article>';
 }

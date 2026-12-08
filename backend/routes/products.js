@@ -72,7 +72,7 @@ router.get("/api/products/mine", requireUser, function (req, res) {
   const rows = all("products").filter(function (product) {
     return ownedBy(product, req.user.id);
   });
-  ok(res, decorateProducts(rows).sort(newestListedFirst), "取得上架紀錄成功");
+  ok(res, decorateProducts(rows).sort(newestListedFirst), "取得自己的商品成功");
 });
 
 router.get("/api/products/:id", function (req, res) {

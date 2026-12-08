@@ -1,4 +1,4 @@
-/* 個人資訊商品區：數量、管理切換與商品卡選項；不含上架紀錄入口。 */
+/* 個人資訊商品區：數量、管理切換與商品卡選項。 */
 
 function sectionCount(count) {
   return '<span class="profile-section__count">' + Number(count || 0) + ' 件</span>';

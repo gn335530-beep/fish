@@ -22,7 +22,7 @@ async function loginAs(page, account) {
   await page.locator("#li-submit").click();
   await expect(page.locator("#auth-modal")).toHaveClass(/show/);
   await page.locator("#auth-go").click();
-  await expect(page).toHaveURL(/\/pages\/index\.html$/);
+  await expect(page).toHaveURL(/\/pages\/profile\.html\?id=\d+$/);
   await expect(page.locator(".nav-user__name")).toHaveText(user.displayName);
 }
 

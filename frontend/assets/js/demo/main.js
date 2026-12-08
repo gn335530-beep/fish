@@ -10,7 +10,7 @@ import { escapeHtml } from "./views/html.js";
 import { startPolling, pollNow, refreshRooms } from "./poll.js";
 import { initFlow, ensureRoom, submitText, submitPhoto } from "./flow.js";
 import { initListingActions } from "./listing-actions.js";
-import { initActions, handleAction, openAssistantWithPrompt } from "./actions.js";
+import { initActions, handleAction, openAssistantWithPrompt, startListingAssistant } from "./actions.js";
 import { clearUnread, openRoom, latestAssistant } from "./rooms.js";
 import { ensureCatalog } from "./ai/species-catalog.js";
 import { clearSession } from "./session.js";
@@ -147,6 +147,7 @@ window.FishMatchBot = {
   close: function () { panel.close(); },
   toggle: function () { panel.toggle(); },
   refresh: function () { return pollNow(); },
+  startListing: startListingAssistant,
   logout: function () { clearSession(panel); }
 };
 

@@ -66,7 +66,6 @@ function renderAuthNav(){
         <div class="nav-menu__label">我的</div>
         <a class="nav-menu__item" href="profile.html?id=${encodeURIComponent(u.id || "")}">個人資訊</a>
         <a class="nav-menu__item" href="settings.html">設定</a>
-        <button class="nav-menu__item" type="button" data-open-listings>上架紀錄</button>
         <button class="nav-menu__item nav-menu__item--out" type="button" id="nav-menu-logout">登出</button>
       </div>`;
   } else {
@@ -82,14 +81,8 @@ function renderAuthNav(){
 function bindNavMenu(){
   const inner = document.getElementById("nav-menu-inner");
   if(!inner) return;
-  inner.querySelectorAll("[data-open-listings]").forEach(b => b.addEventListener("click", ()=>{
-    closeNavMenu();
-    openDrawer();
-    openListings();
-  }));
   const out = document.getElementById("nav-menu-logout");
   if(out) out.addEventListener("click", ()=>{
-    resetListingHistory();
     logoutUser(); closeNavMenu(); toast("已登出"); renderAuthNav();
   });
 }

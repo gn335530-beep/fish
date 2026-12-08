@@ -6,6 +6,12 @@ import {
   listProducts, listMyProducts, delistProduct, relistProduct, deleteProduct
 } from "../api/products.js";
 
+const ACTIONS = {
+  delist: { toast: "已下架", confirm: "確定下架？下架後商品將從公開菜單移除。" },
+  relist: { toast: "已重新上架" },
+  delete: { toast: "已刪除", confirm: "確定刪除？刪除後商品將永久消失。" }
+};
+
 export function createProductsController(options) {
   const section = options.section;
   const userId = options.userId;
@@ -58,8 +64,8 @@ export function createProductsController(options) {
   }
 
   async function run(action, productId) {
-    const config = window.HaisenListingActions && window.HaisenListingActions[action];
-    if (config && config.confirm && window.confirm && !window.confirm(config.confirm)) return;
+    const config = ACTIONS[action] || {};
+    if (config.confirm && window.confirm && !window.confirm(config.confirm)) return;
     try {
       if (action === "delete") {
         await deleteProduct(productId);
@@ -76,7 +82,7 @@ export function createProductsController(options) {
       }
       await syncStatuses();
       render();
-      if (window.toast) window.toast((config && config.toast) || "已更新商品");
+      if (window.toast) window.toast(config.toast || "已更新商品");
       document.dispatchEvent(new CustomEvent("haisen:products-changed"));
     } catch (failure) {
       if (window.toast) window.toast(failure.message || "操作失敗");

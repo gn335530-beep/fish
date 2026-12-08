@@ -1,4 +1,4 @@
-/* 面板動作分流：卡片按鈕、房間切換與首頁 CTA。 */
+/* 面板動作分流：卡片按鈕、房間切換、首頁 CTA 與個人頁上架。 */
 
 import { state, update } from "./store.js";
 import * as api from "./api.js";
@@ -21,6 +21,16 @@ export function initActions(options) {
   notify = options.notify;
 }
 
+async function openLatestAssistant() {
+  if (!state.user) update({ user: await api.fetchMe() });
+  await refreshRooms();
+  const room = latestAssistant(state.conversations);
+  if (room) await openRoom(room);
+  else await createAssistantRoom();
+  panel.open();
+  render();
+}
+
 /* 首頁 CTA：切到最近的助手房（沒有就建立），開啟面板並帶入範例問題。 */
 export async function openAssistantWithPrompt(prompt) {
   if (!api.isLoggedIn()) {
@@ -29,14 +39,24 @@ export async function openAssistantWithPrompt(prompt) {
     return;
   }
   try {
-    if (!state.user) update({ user: await api.fetchMe() });
-    await refreshRooms();
-    const room = latestAssistant(state.conversations);
-    if (room) await openRoom(room);
-    else await createAssistantRoom();
-    panel.open();
-    render();
+    await openLatestAssistant();
     panel.setInput(prompt);
+  } catch (error) {
+    notify(error);
+  }
+}
+
+/* 個人頁「上架」：開啟助手並直接送出販賣意圖，讓使用者從上架模式開始。 */
+export async function startListingAssistant() {
+  if (!api.isLoggedIn()) {
+    window.location.href = "login.html";
+    return;
+  }
+  try {
+    await openLatestAssistant();
+    update({ view: "assistant", listingOrigin: "profile" });
+    render();
+    await submitText("我要賣魚");
   } catch (error) {
     notify(error);
   }

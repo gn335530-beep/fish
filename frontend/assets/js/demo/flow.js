@@ -143,6 +143,10 @@ export async function publishDraft() {
 
     document.dispatchEvent(new CustomEvent("haisen:products-changed"));
     if (window.toast) window.toast(notice);
+    if (state.listingOrigin === "profile" && state.user && state.user.id) {
+      window.location.href = "profile.html?id=" + encodeURIComponent(state.user.id);
+      return;
+    }
   } catch (error) {
     if (window.toast) window.toast(error && error.message ? error.message : "上架失敗，請再試一次");
     if (isCurrentRoom(roomId)) ui.notify(error);

@@ -52,6 +52,21 @@ test("連點確認上架只送出一次建立商品請求，並顯示上架中",
   assert.deepEqual(harness.events, ["haisen:products-changed"]);
 });
 
+test("從個人頁上架成功後跳回自己的個人頁", async function () {
+  publish.reset();
+  store.update({ listingOrigin: "profile", user: { id: 2 } });
+  const originalLocation = globalThis.window.location;
+  globalThis.window.location = { href: "" };
+
+  try {
+    await flow.publishDraft();
+    assert.equal(globalThis.window.location.href, "profile.html?id=2");
+    assert.deepEqual(harness.toasts, [NOTICE]);
+  } finally {
+    globalThis.window.location = originalLocation;
+  }
+});
+
 test("發布失敗時恢復按鈕、保留草稿並顯示錯誤", async function () {
   publish.reset();
   harness.createHandler = function () { throw new Error("後端壞了"); };

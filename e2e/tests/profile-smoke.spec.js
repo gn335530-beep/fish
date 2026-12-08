@@ -17,6 +17,7 @@ test("未登入可看公開個人資訊，且不顯示電話、地址、評分�
   await expect(page.locator("#profile-head")).not.toContainText("瑞芳區");
   await expect(page.locator("#profile-head")).not.toContainText("成交");
   await expect(page.locator("#profile-head")).not.toContainText("評價");
+  await expect(page.locator("#profile-products")).not.toContainText("鼻頭路");
   await expect(page.locator("[data-start-room]")).toHaveCount(0);
   await expect(page.locator(".profile-head__avatar img")).toBeVisible();
   await expectNoHorizontalOverflow(page);
@@ -38,6 +39,27 @@ test("登入後自己的個人資訊顯示設定入口與商品", async function
   await expect(page.locator("#set-city")).toHaveValue("新北市");
   await expect(page.locator("#avatar-preview img")).toBeVisible();
   await expectNoHorizontalOverflow(page);
+});
+
+test("自己的頁面按上架會開啟助手並進入上架模式", async function ({ page }) {
+  await loginAsSeller(page);
+  await page.goto("/pages/profile.html?id=1");
+  await expect(page.locator("[data-start-listing]")).toHaveText("上架");
+  await page.locator("[data-start-listing]").click();
+  await expect(page.locator("#fm-panel")).toBeVisible();
+  await expect(page.locator("#fm-body")).toContainText("請問想要販售什麼魚類？");
+});
+
+test("導覽「我的」只剩個人資訊、設定與登出", async function ({ page }) {
+  await loginAsSeller(page);
+  await page.goto("/pages/profile.html?id=1");
+  await page.locator("#nav-user-slot").click();
+  const menu = page.locator("#nav-menu-inner");
+  await expect(menu).toContainText("個人資訊");
+  await expect(menu).toContainText("設定");
+  await expect(menu).toContainText("登出");
+  await expect(menu).not.toContainText("上架紀錄");
+  await expect(menu).not.toContainText("交易紀錄");
 });
 
 test("自己的商品可從個人資訊下架並重新上架，卡片留在原位", async function ({ page }) {

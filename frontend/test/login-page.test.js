@@ -43,3 +43,9 @@ test("左側文案已修正且不再承諾低溫直送", function () {
   assert.match(html, /個人頁/);
   assert.doesNotMatch(html, /澎湖魚市|下單|隔日清晨低溫直送|洽談後成立訂單/);
 });
+
+test("登入／註冊成功後前往自己的個人頁", function () {
+  assert.match(script, /profile\.html\?id=/);
+  assert.match(script, /前往我的菜單/);
+  assert.match(script, /saved\.id/);
+});

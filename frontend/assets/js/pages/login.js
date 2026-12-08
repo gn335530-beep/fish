@@ -70,15 +70,21 @@ bindValidation(["rg-nick","rg-city","rg-phone","rg-pass"], validateRegister);
 /* 送出 */
 function finish(kind, nick, phone, city){
   const shownCity = city ? normalizeCityName(city) : "—";
+  const saved = window.HaisenAPI && typeof window.HaisenAPI.getUser === "function"
+    ? window.HaisenAPI.getUser()
+    : null;
+  const target = saved && saved.id
+    ? "profile.html?id=" + encodeURIComponent(saved.id)
+    : "index.html";
   document.getElementById("auth-modal-ic").textContent = kind === "register" ? "Account Created" : "Welcome Back";
   document.getElementById("auth-modal-title").textContent = kind === "register" ? "帳號已建立" : "登入成功";
-  document.getElementById("auth-modal-text").textContent = "歡迎回來，" + (nick || "朋友") + "。前往首頁開始選購或上架。";
+  document.getElementById("auth-modal-text").textContent = "歡迎回來，" + (nick || "朋友") + "。前往我的菜單開始上架。";
   document.getElementById("auth-summary").innerHTML =
     `<div><span>暱稱</span><b>${nick || "—"}</b></div>
      <div><span>電話</span><b>${phone}</b></div>
      <div><span>縣市</span><b>${shownCity}</b></div>`;
-  document.getElementById("auth-go").setAttribute("href", "index.html");
-  document.getElementById("auth-go").textContent = "前往首頁";
+  document.getElementById("auth-go").setAttribute("href", target);
+  document.getElementById("auth-go").textContent = "前往我的菜單";
   document.getElementById("auth-modal").classList.add("show");
   /* 登入狀態由 assets/js/api/ 的 HaisenAPI 統一寫入，
      不再於此處覆寫，以免遺失 id 等欄位。 */

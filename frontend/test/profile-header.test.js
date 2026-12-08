@@ -35,11 +35,13 @@ test("空地區不顯示地區", function () {
   assert.doesNotMatch(html, /地區未提供/);
 });
 
-test("自己的頁面連到設定，別人的頁面沒有任何動作", function () {
+test("自己的頁面有上架與設定入口，別人的頁面沒有任何動作", function () {
   const own = profileHeaderHTML(USER, { isSelf: true });
+  assert.match(own, /data-start-listing/);
+  assert.match(own, />上架</);
   assert.match(own, /href="settings\.html"/);
   assert.match(own, /編輯個人資訊/);
 
   const other = profileHeaderHTML(USER, { isSelf: false });
-  assert.doesNotMatch(other, /編輯個人資訊|聊聊|data-start-room/);
+  assert.doesNotMatch(other, /data-start-listing|編輯個人資訊|聊聊|data-start-room/);
 });

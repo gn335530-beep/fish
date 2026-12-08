@@ -1,4 +1,4 @@
-/* 頁面契約：個人資訊／設定頁載入共用頁殼，導覽與抽屜入口符合新資訊架構。 */
+/* 頁面契約：個人資訊／設定頁載入共用頁殼，導覽與個人頁入口符合新資訊架構。 */
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -11,8 +11,6 @@ function read(path) {
 const profilePage = read("../pages/profile.html");
 const settingsPage = read("../pages/settings.html");
 const account = read("../assets/js/app/02-account.js");
-const drawer = read("../assets/js/app/06-drawer.js");
-const drawerPanels = read("../assets/js/app/07-drawer-panels.js");
 const settingsScript = read("../assets/js/pages/settings.js");
 const profileScript = read("../assets/js/pages/profile.js");
 const productsController = read("../assets/js/profile/products-controller.js");
@@ -28,7 +26,7 @@ test("新頁面有 header／footer placeholder、共用 CSS 與正確模組", fu
     assert.match(html, /assets\/js\/api\/client\.js/);
     assert.match(html, /assets\/js\/app\/02-account\.js/);
     assert.match(html, /assets\/js\/app\/08-api-init\.js/);
-    assert.doesNotMatch(html, /product-detail/);
+    assert.doesNotMatch(html, /product-detail|06-drawer|07-drawer|11-listing-history|12-listing-actions/);
   });
   assert.match(profilePage, /type="module" src="\.\.\/assets\/js\/pages\/profile\.js/);
   assert.match(profilePage, /assets\/css\/profile-content\.css/);
@@ -36,35 +34,37 @@ test("新頁面有 header／footer placeholder、共用 CSS 與正確模組", fu
   assert.doesNotMatch(settingsPage, /地址|set-address/);
 });
 
-test("導覽列「我的」順序為個人資訊、設定、上架紀錄、登出", function () {
+test("導覽列「我的」只剩個人資訊、設定、登出", function () {
   const start = account.indexOf('<div class="nav-menu__label">我的</div>');
   assert.ok(start >= 0);
   const end = account.indexOf("</div>`;", start);
   assert.ok(end > start);
   const nav = account.slice(start, end);
-  const order = ["個人資訊", "設定", "上架紀錄", "登出"].map(function (label) {
+  const order = ["個人資訊", "設定", "登出"].map(function (label) {
     const index = nav.indexOf(label);
     assert.ok(index >= 0, "導覽列缺少 " + label);
     return index;
   });
   assert.deepEqual(order, order.slice().sort(function (a, b) { return a - b; }));
-  assert.doesNotMatch(nav, /交易紀錄/);
+  assert.doesNotMatch(nav, /交易紀錄|上架紀錄/);
   assert.match(account, /href="profile\.html\?id=/);
   assert.match(account, /href="settings\.html"/);
-});
-
-test("抽屜只留上架紀錄，標題頭像與名字連到自己的個人資訊", function () {
-  assert.match(drawerPanels, /上架紀錄/);
-  assert.doesNotMatch(drawerPanels, /交易紀錄/);
-  assert.doesNotMatch(drawerPanels, /dr-nick-input|dr-av-file|dr-save|handleAvatarFile/);
-  assert.match(drawer, /id="dr-who"/);
-  assert.match(drawer, /profile\.html\?id=/);
 });
 
 test("商品卡沒有洽談購買、聊聊或釣客資訊入口", function () {
   const productView = read("../assets/js/app/05-product-view.js");
   assert.doesNotMatch(productView, /data-deal-product|洽談購買|聊聊|data-start-room|釣客資訊/);
   assert.match(productView, /data-profile-action/);
+});
+
+test("自己的頁面有上架與管理商品入口", function () {
+  const header = read("../assets/js/profile/header.js");
+  assert.match(header, /data-start-listing/);
+  assert.match(header, />上架</);
+  assert.match(profileScript, /startListing/);
+  assert.match(profileScript, /data-start-listing/);
+  assert.match(productsController, /productSectionHTML/);
+  assert.match(productsController, /data-profile-manage/);
 });
 
 test("設定頁未登入導到登入頁，儲存後同步本機會員與導覽列", function () {
@@ -74,6 +74,4 @@ test("設定頁未登入導到登入頁，儲存後同步本機會員與導覽�
   assert.match(profileScript, /getPublicUser/);
   assert.match(profileScript, /isSelf/);
   assert.doesNotMatch(profileScript, /startRoom/);
-  assert.match(productsController, /productSectionHTML/);
-  assert.match(productsController, /data-profile-manage/);
 });

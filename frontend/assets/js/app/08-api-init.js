@@ -20,6 +20,5 @@ async function syncSessionFromApi(){
 
 document.addEventListener("DOMContentLoaded", ()=>{
   initNav();
-  initUserMenu();
   syncSessionFromApi();
 });

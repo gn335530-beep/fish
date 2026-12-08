@@ -58,7 +58,8 @@ export async function setupAiTest(options) {
     messages: [],
     lastSeq: 0,
     aiPending: 0,
-    aiRetry: null
+    aiRetry: null,
+    listingOrigin: ""
   };
 
   function reset(overrides) {

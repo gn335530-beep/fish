@@ -112,6 +112,9 @@
 }
 
 .profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   flex: none;
   padding-top: 8px;
 }

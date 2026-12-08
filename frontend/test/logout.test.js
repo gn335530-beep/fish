@@ -13,7 +13,6 @@ const clientSource = read("../assets/js/api/client.js");
 const authSource = read("../assets/js/api/auth.js");
 const accountSource = read("../assets/js/app/02-account.js");
 const initSource = read("../assets/js/app/08-api-init.js");
-const drawerSource = read("../assets/js/app/06-drawer.js");
 const loginSource = read("../assets/js/pages/login.js");
 
 function createStorage(initial) {
@@ -87,7 +86,7 @@ test("登入狀態在重整後仍保留，登出後清除", function () {
 });
 
 test("登入狀態的儲存 key 只由 api/client.js 讀寫", function () {
-  [accountSource, initSource, drawerSource, authSource, loginSource].forEach(function (source) {
+  [accountSource, initSource, authSource, loginSource].forEach(function (source) {
     assert.doesNotMatch(source, /haisen_token_v1|haisen_user_v1/);
   });
 });
@@ -105,11 +104,11 @@ test("沒有 Token 但有舊會員資料時，載入頁面會清掉登入狀態"
   assert.equal(storage.getItem("haisen_token_v1"), null);
 });
 
-test("導覽選單與個人抽屜的登出鈕都走同一條登出流程", function () {
+test("導覽選單的登出鈕走同一條登出流程", function () {
   assert.match(accountSource, /function logoutUser\(/);
   assert.match(accountSource, /window\.FishMatchBot\.logout/);
-  assert.match(drawerSource, /logoutUser\(\)/);
-  assert.doesNotMatch(drawerSource, /setUser\(null\)/);
+  assert.match(accountSource, /nav-menu-logout/);
+  assert.doesNotMatch(accountSource, /openDrawer|data-open-listings|resetListingHistory/);
 });
 
 test("助手登出會清掉房間、訊息與會員狀態，並收起面板", function () {
