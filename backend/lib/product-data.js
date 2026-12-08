@@ -74,7 +74,9 @@ function migrateProducts() {
 function listingConversations(messages, migrated) {
   const ids = new Set();
   for (const message of messages) {
-    if (message.card && message.card.type === "product" && migrated.has(message.card.product_id)) {
+    /* 舊 product 卡只作為對話線索，不再更新卡片本身；同房的草稿與文字仍要正規化。 */
+    const productId = message.card && message.card.product_id;
+    if (productId && migrated.has(productId)) {
       ids.add(message.conversation_id);
     }
     for (const info of migrated.values()) {
@@ -109,12 +111,6 @@ function migrateMessages(migrated, conversations) {
           touched = true;
         }
       }
-    }
-
-    if (next.card && next.card.type === "product" && migrated.has(next.card.product_id)) {
-      const info = migrated.get(next.card.product_id);
-      next.card = Object.assign({}, next.card, { condition: "放血冰鎮", title: info.newTitle });
-      touched = true;
     }
 
     if (typeof next.text === "string" && next.text) {

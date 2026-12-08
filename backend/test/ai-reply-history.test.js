@@ -56,6 +56,32 @@ test("歷史只取最近 10 則使用者／助手訊息，卡片以一行摘要�
   assert.doesNotMatch(serialized, /"card"|"species_code"/);
 });
 
+test("舊 product 卡在歷史只留下一般卡片摘要，不再描述商品", async function () {
+  const room = await h.createRoom();
+  addMessage(room.id, {
+    sender_id: "ai",
+    type: "card",
+    card: {
+      type: "product",
+      product_id: "prd_old",
+      title: "花枝（2尾 / 放血冰鎮）",
+      condition: "放血冰鎮",
+      quantity: 2,
+      price: 300,
+      region: "高雄市",
+      location: "前鎮區"
+    }
+  });
+  const current = await h.sendUser(room.id, "吳郭魚口感如何");
+
+  const result = await h.reply(room.id, current.id);
+  assert.equal(result.body.data.handled, true);
+  const texts = h.calls[0].messages.map(function (message) { return message.text; });
+  assert.ok(texts.indexOf("卡片：product") !== -1);
+  const serialized = JSON.stringify(h.calls[0].messages);
+  assert.doesNotMatch(serialized, /商品卡|花枝，2 尾|高雄市|前鎮區/);
+});
+
 test("歷史中的長文字回覆截短，避免模型重複先前內容", async function () {
   const room = await h.createRoom();
   await h.sendUser(room.id, "吳郭魚適合怎麼料理？");

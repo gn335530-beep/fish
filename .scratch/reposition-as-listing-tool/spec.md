@@ -116,7 +116,7 @@
 - `POST /api/ai/reply`：移除 `search_products` 工具與 `PRODUCT_RECOMMEND`／`BUY` 意圖路由；保留上架、行情、`CHAT`／`WEB` 與在地工具。
 - `GET /api/conversations`：只回助手房。
 
-**保留的端點**：`register`／`login`／`signin`／`me`、`PUT /api/users/profile`、`POST /api/products/create`、`GET /api/conversations/assistant`、`POST /api/chat/message`、`PUT /api/conversations/:id/context`、`POST /api/conversations/:id/read`、`POST /api/conversations/:id/clear`、`DELETE /api/conversations/:id`、`GET /api/market/*`、`POST /api/uploads`。
+**保留的端點**：`register`／`login`／`signin`／`me`、`PUT /api/users/profile`、`POST /api/products/create`、`POST /api/conversations/assistant`、`POST /api/chat/message`、`PUT /api/conversations/:id/context`、`POST /api/conversations/:id/read`、`POST /api/conversations/:id/clear`、`DELETE /api/conversations/:id`、`GET /api/market/*`、`POST /api/uploads`。
 
 ### 5. AI 助手範圍
 

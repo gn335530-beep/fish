@@ -39,7 +39,6 @@
   background:var(--paper-2);min-height:0;
 }
 /* 示範卡面維持真正卡面的固定寬度，不因訊息上限被縮小。 */
-.ha-chat__body .fm-msg--product,
 .ha-chat__body .fm-msg--market,
 .ha-chat__body .fm-msg--draft{max-width:100%}
 /* 示範卡面只呈現，不接行為；唯一動作是下方 CTA。 */

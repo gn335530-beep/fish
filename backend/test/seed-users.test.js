@@ -48,7 +48,7 @@ test("種子商品沒有已售或保留欄位", function () {
   }
 });
 
-test("種子只有助手房，沒有交易、評價或法規卡", function () {
+test("種子只有助手房，沒有 product、交易、評價或法規卡", function () {
   assert.equal("deals" in seed, false);
   assert.equal("reviews" in seed, false);
   assert.ok(seed.conversations.length > 0);
@@ -60,7 +60,7 @@ test("種子只有助手房，沒有交易、評價或法規卡", function () {
   const cardTypes = seed.messages.map(function (message) {
     return message.card && message.card.type;
   }).filter(Boolean);
-  ["deal", "deal_cancelled", "review", "legal_consent"].forEach(function (type) {
+  ["product", "deal", "deal_cancelled", "review", "legal_consent"].forEach(function (type) {
     assert.equal(cardTypes.indexOf(type), -1, type);
   });
   for (const message of seed.messages) {

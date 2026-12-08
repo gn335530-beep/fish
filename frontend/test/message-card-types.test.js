@@ -1,4 +1,4 @@
-/* 卡片訊息型別：草稿與行情各自使用對應的 fm-msg class。 */
+/* 卡片訊息型別：現行卡片使用對應的 fm-msg class；product 只留純文字 fallback。 */
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -57,4 +57,21 @@ test("行情卡訊息仍使用 fm-msg--market", function () {
 
   assert.match(html, /fm-msg--other fm-msg--market/);
   assert.match(html, /fm-card--market/);
+});
+
+test("product 卡只使用一般純文字 fallback，不套商品專用 class", function () {
+  const html = render({
+    type: "product",
+    product_id: "prd_1",
+    title: "花枝（2尾 / 放血冰鎮）",
+    region: "高雄市",
+    location: "前鎮區"
+  });
+
+  assert.match(html, /fm-card--plain/);
+  assert.match(html, /花枝（2尾 \/ 放血冰鎮）/);
+  assert.doesNotMatch(html, /fm-card--product|fm-msg--product/);
+  ["洽談購買", "聊聊", "高雄市", "前鎮區"].forEach(function (text) {
+    assert.equal(html.indexOf(text), -1, text);
+  });
 });

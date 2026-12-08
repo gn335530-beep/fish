@@ -22,9 +22,9 @@
 | `GET` | `/api/products/mine` | 登入 | 自己的所有商品（上架中／已下架） |
 | `GET` | `/api/products/{id}` | 公開 | 單一商品 |
 | `POST` | `/api/products/create` | 登入 | 上架；可帶 `species_code`、`client_request_id` |
-| `POST` | `/api/products/{id}/delist` | 登入 | 下架自己的商品 |
-| `POST` | `/api/products/{id}/relist` | 登入 | 重新上架自己的已下架商品 |
-| `DELETE` | `/api/products/{id}` | 登入 | 刪除已下架商品 |
+| `POST` | `/api/products/{id}/delist` | 擁有者 | 下架自己的商品 |
+| `POST` | `/api/products/{id}/relist` | 擁有者 | 重新上架自己的已下架商品 |
+| `DELETE` | `/api/products/{id}` | 擁有者 | 刪除已下架商品 |
 | `GET` | `/api/conversations` | 登入 | 自己的助手房清單 |
 | `POST` | `/api/conversations/assistant` | 登入 | 每次建立一間新的助手房 |
 | `GET` | `/api/conversations/{id}/messages` | 參與者 | 訊息，支援 `after_seq`、`limit` |

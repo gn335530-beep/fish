@@ -6,7 +6,6 @@ import { renderCard } from "./cards.js";
 
 const CARD_MESSAGE_CLASSES = Object.freeze({
   market_quote: "fm-msg--market",
-  product: "fm-msg--product",
   draft: "fm-msg--draft",
   sources: "fm-msg--sources"
 });

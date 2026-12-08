@@ -18,10 +18,6 @@ function oneLine(value) {
 
 function cardSummary(card) {
   const type = card && card.type;
-  if (type === "product") {
-    return "商品卡：" + oneLine(card.fish_species) + "，" + Number(card.quantity || 0) +
-      " 尾，整批 " + Number(card.price || 0) + " 元";
-  }
   if (type === "market_quote") {
     return "行情卡：" + oneLine(card.species_name || card.official_name) + "，" +
       Number(card.price_per_taijin || 0) + " 元／台斤，" + oneLine(card.trade_date);

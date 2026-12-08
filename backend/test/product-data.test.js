@@ -41,11 +41,6 @@ function fixture() {
     text: "",
     card: { type: "draft", draft: { fish_species: "花枝", condition: "冷凍" } }
   }, {
-    id: "msg_product",
-    conversation_id: "conv_1",
-    text: "",
-    card: { type: "product", product_id: "prd_migrate", title: "花枝（3kg / 2尾 / 冷凍）", condition: "冷凍" }
-  }, {
     id: "msg_listed",
     conversation_id: "conv_1",
     text: "已上架：花枝（3kg / 2尾 / 冷凍）",
@@ -73,7 +68,7 @@ function fixture() {
   }]);
 }
 
-test("舊冷凍商品、草稿卡、商品卡與上架訊息一起更新", function () {
+test("舊冷凍商品、草稿卡與上架訊息一起更新", function () {
   fixture();
   normalizeProductData();
 
@@ -96,13 +91,49 @@ test("舊冷凍商品、草稿卡、商品卡與上架訊息一起更新", funct
   const messages = {};
   all("messages").forEach(function (message) { messages[message.id] = message; });
   assert.equal(messages.msg_draft.card.draft.condition, "放血冰鎮");
-  assert.equal(messages.msg_product.card.condition, "放血冰鎮");
-  assert.equal(messages.msg_product.card.title, "花枝（2尾 / 放血冰鎮）");
   assert.equal(messages.msg_listed.text, "已上架：花枝（2尾 / 放血冰鎮）");
   assert.equal(messages.msg_reply.text, "放血冰鎮");
   assert.match(messages.msg_prompt.text, /三去處理或冷凍/);
   assert.equal(messages.msg_unrelated.text, "冷凍");
   assert.equal(messages.msg_unrelated_draft.card.draft.condition, "冷凍");
+});
+
+test("只剩舊 product 卡的對話仍正規化同房草稿，但卡片本身不更新", function () {
+  setAll("products", [{
+    id: "prd_card_link",
+    title: "花枝（3kg / 2尾 / 冷凍）",
+    fish_species: "花枝",
+    condition: "冷凍",
+    weight_kg: 3,
+    quantity: 2,
+    price: 300,
+    created_at: "2026-10-01T00:00:00.000Z"
+  }]);
+  setAll("messages", [{
+    id: "msg_product_only",
+    conversation_id: "conv_card",
+    text: "",
+    card: { type: "product", product_id: "prd_card_link", title: "花枝（3kg / 2尾 / 冷凍）", condition: "冷凍" }
+  }, {
+    id: "msg_draft_only",
+    conversation_id: "conv_card",
+    text: "",
+    card: { type: "draft", draft: { fish_species: "花枝", weight_kg: 3, quantity: 2, condition: "冷凍" } }
+  }, {
+    id: "msg_text_only",
+    conversation_id: "conv_card",
+    text: "冷凍",
+    card: null
+  }]);
+
+  normalizeProductData();
+
+  const messages = {};
+  all("messages").forEach(function (message) { messages[message.id] = message; });
+  assert.equal(messages.msg_draft_only.card.draft.condition, "放血冰鎮");
+  assert.equal(messages.msg_text_only.text, "放血冰鎮");
+  assert.equal(messages.msg_product_only.card.condition, "冷凍");
+  assert.equal(messages.msg_product_only.card.title, "花枝（3kg / 2尾 / 冷凍）");
 });
 
 test("沒有冷凍商品時只移除示意行情，不硬造資料", function () {
