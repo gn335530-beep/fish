@@ -50,6 +50,8 @@ npm run docs:check # 文件連結、指令與端點一致性檢查
 
 後端測試需先 `docker compose up -d db`，每個測試檔會建立獨立命名的 Postgres 測試庫並在結束時刪除，不會動到開發資料；E2E 使用獨立資料庫與固定行情 fixture，不呼叫真實批發行情上游。詳見 [`e2e/README.md`](./e2e/README.md) 與 [`backend/README.md`](./backend/README.md)。
 
+`npm run docs:check` 執行 `tools/check-docs.js`，唯讀檢查文件中的 `npm run` 指令、相對連結、API 端點與環境變數是否和程式一致；發現待確認項目時列出報告，仍以 0 結束（不阻斷流程）。
+
 ## 文件導覽
 
 | 需求 | 文件 |

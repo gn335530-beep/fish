@@ -1,9 +1,9 @@
 /* 每次 e2e 都建立獨立 PostgreSQL 測試庫並從 seed 重建，避免污染開發資料。 */
 
 const path = require("node:path");
-const { Client } = require("pg");
 const { loadEnv } = require("../../backend/lib/env");
 const { databaseUrl, createPool } = require("../../backend/lib/db");
+const dbAdmin = require("../../backend/lib/db-admin");
 const { migrate } = require("../../backend/lib/migrate");
 const { seedDatabase } = require("../../backend/lib/seed");
 
@@ -14,20 +14,10 @@ async function prepareDatabase() {
   loadEnv();
   const baseUrl = databaseUrl();
   const name = process.env.E2E_DATABASE_NAME || "fishmatch_e2e";
-  const target = new URL(baseUrl);
-  target.pathname = "/" + name;
-  const admin = new URL(baseUrl);
-  admin.pathname = "/postgres";
-  const client = new Client({ connectionString: admin.toString() });
-  await client.connect();
-  try {
-    await client.query('DROP DATABASE IF EXISTS "' + name + '" WITH (FORCE)');
-    await client.query('CREATE DATABASE "' + name + '"');
-  } finally {
-    await client.end();
-  }
-  process.env.DATABASE_URL = target.toString();
-  const pool = createPool(process.env.DATABASE_URL);
+  await dbAdmin.recreateDatabase(name, baseUrl);
+  const target = dbAdmin.urlForDatabase(name, baseUrl);
+  process.env.DATABASE_URL = target;
+  const pool = createPool(target);
   try {
     await migrate(pool);
     await seedDatabase(pool, SEED_FILE);

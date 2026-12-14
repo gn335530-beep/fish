@@ -96,7 +96,7 @@ npm run market:fetch -- --status
 
 ## API 契約
 
-端點、權限、請求／回應格式見 [`docs/api/README.md`](../docs/api/README.md) 與 [`docs/spec/05-api.md`](../docs/spec/05-api.md)。錯誤回應為 `{ "success": false, "code": "代碼", "message": "說明" }`。Token 只存在記憶體，重啟後需重新登入。
+端點、權限、請求／回應格式見 [`docs/api/README.md`](../docs/api/README.md) 與 [`docs/spec/05-api.md`](../docs/spec/05-api.md)。錯誤回應為 `{ "success": false, "code": "代碼", "message": "說明" }`；未預期的伺服器錯誤回 500 `INTERNAL_ERROR`。Token 只存在記憶體，重啟後需重新登入。
 
 已移除並回 404：`POST /api/users/seller-consent`、所有 `/api/deals/*`、`POST /api/reviews/submit`、`GET /api/reviews`。
 

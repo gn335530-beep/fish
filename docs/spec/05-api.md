@@ -4,6 +4,11 @@
 
 所有回應為 JSON：成功 `{ success: true, message, data }`，失敗 `{ success: false, code, message }`。除公開端點外需 `Authorization: Bearer <token>`。只開放下列 `/api/*` 與 `/uploads`；其他路徑（含舊 json-server 預設路由）一律回 404 `NOT_FOUND`。
 
+## 錯誤回應
+
+- 驗證、權限、不存在與衝突：4xx（例如 404 `NOT_FOUND`、404 `PRODUCT_NOT_FOUND`、400 `CARD_TYPE_NOT_ALLOWED`；其餘代碼見各端點與後續章節）。
+- 未預期的伺服器錯誤：500 `INTERNAL_ERROR`（`message` 為「伺服器錯誤」）。
+
 ## 端點
 
 | 方法 | 路徑 | 權限 | 說明 |
