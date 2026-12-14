@@ -16,3 +16,11 @@ test("明確賣魚、行情與取消仍對應正確意圖", function () {
   assert.equal(detectIntent("算了"), INTENT.CANCEL);
   assert.equal(isCancelListing("取消上架"), true);
 });
+
+test("賣魚詞帶價格字樣仍判上架，純問句才判行情", function () {
+  assert.equal(detectIntent("我要賣花枝 每斤價格102"), INTENT.SELL);
+  assert.equal(detectIntent("我要賣花枝 每斤售價102"), INTENT.SELL);
+  assert.equal(detectIntent("賣花枝 每斤價格102"), INTENT.SELL);
+  assert.equal(detectIntent("石斑價格"), INTENT.MARKET);
+  assert.equal(detectIntent("花枝要賣多少錢"), INTENT.MARKET);
+});

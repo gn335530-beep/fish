@@ -145,3 +145,23 @@ test("一次補齊售價時直接進草稿卡，不自動計算", async function
     return reply.card && reply.card.type === "draft";
   }));
 });
+
+test("價格階段打「每斤價格102」只填每台斤，不覆蓋處理方式或整批", async function () {
+  const started = await service.handleText(null, "我要賣花枝 2尾 放血冰鎮", USER);
+  const photographed = await service.handlePhoto(started.context, "/uploads/a.jpg", USER);
+  const priced = await service.handleText(photographed.context, "每斤價格102", USER);
+
+  assert.equal(priced.context.draft.price_per_taijin, 102);
+  assert.equal(priced.context.draft.price, null);
+  assert.equal(priced.context.draft.condition, "放血冰鎮");
+});
+
+test("一句「我要賣花枝 每斤價格102」走進上架並抽出每台斤", async function () {
+  const result = await service.handleText(null, "我要賣花枝 每斤價格102", USER);
+
+  assert.equal(result.context.mode, "listing");
+  assert.equal(result.context.draft.fish_species, "花枝");
+  assert.equal(result.context.draft.price_per_taijin, 102);
+  assert.equal(result.context.draft.price, null);
+  assert.equal(result.context.draft.condition, "");
+});

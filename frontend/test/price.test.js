@@ -49,6 +49,15 @@ test("句子可以抽出每台斤、整批或兩者", function () {
   assert.equal(both.price, 1000);
 });
 
+test("每斤價格／售價／價錢都只抽出每台斤，不誤當整批或處理方式", function () {
+  for (const text of ["每斤 102", "每斤價格102", "每斤售價 250", "每台斤售價 250", "每斤價錢102"]) {
+    const found = slots.extractSlots(text, "price");
+    assert.equal(found.price_per_taijin, Number(text.match(/\d+/)[0]), text);
+    assert.equal(found.price, undefined, text + " 不該有整批");
+    assert.equal(found.condition, undefined, text + " 不該污染處理方式");
+  }
+});
+
 test("送後端時送出整批價，每台斤有值才送，也不再送重量", function () {
   const draft = draftApi.mergeDraft({}, { price: 1000, price_per_taijin: 200 });
   const payload = draftApi.draftToProduct(draft, { city: "高雄市" });

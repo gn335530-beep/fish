@@ -4,7 +4,9 @@ import { INTENT } from "./intents.js";
 
 const CANCEL_WORDS = ["算了", "不要了", "取消", "重來", "清除", "重新開始"];
 
-const MARKET_WORDS = ["行情", "多少錢", "價錢", "價格", "均價"];
+/* 行情／均價／多少錢是明確問句，永遠優先；價格／價錢在有賣魚詞時是陳述售價，不算問行情。 */
+const MARKET_WORDS = ["行情", "多少錢", "均價"];
+const PRICE_WORDS = ["價錢", "價格"];
 
 /* 「怎麼賣」是問法，不是賣魚意圖；不能落到下面的「賣」字判斷。 */
 const HOW_TO_TRADE = ["怎麼賣", "怎麼買"];
@@ -33,5 +35,6 @@ export function detectIntent(text) {
   if (includesAny(source, HOW_TO_TRADE)) return INTENT.UNKNOWN;
   if (includesAny(source, SELL_WORDS)) return INTENT.SELL;
   if (source.indexOf("賣") !== -1) return INTENT.SELL;
+  if (includesAny(source, PRICE_WORDS)) return INTENT.MARKET;
   return INTENT.UNKNOWN;
 }

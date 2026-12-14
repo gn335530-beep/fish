@@ -22,9 +22,17 @@ function bareIntegers(text) {
   return values;
 }
 
+/* 「每斤」與「每台斤」視為相同；口語單位只在這裡定義。
+   後端 listing-prompt 第 3 條對應（兩份 runtime 不共用，改動要同步）。 */
+const JIN = "(?:台斤|斤)";
+const PER_JIN = new RegExp("(?:每\\s*" + JIN + "|一\\s*" + JIN + ")\\s*(?:售價|價格|價錢)?\\s*(?:是|為)?\\s*(\\d+(?:\\.\\d+)?)");
+const PER_JIN_SLASH = new RegExp("(\\d+(?:\\.\\d+)?)\\s*(?:元)?\\s*[／/]\\s*" + JIN);
+const PER_JIN_SUFFIX = new RegExp("(\\d+(?:\\.\\d+)?)\\s*元?\\s*(?:每|一)?\\s*" + JIN);
+const WEIGHT_MENTIONS = new RegExp("\\d+(?:\\.\\d+)?\\s*(?:公斤|kg|KG|Kg|" + JIN + ")", "g");
+
 /* 重量已不再收集，但仍先移除，避免把「3公斤」的 3 當成尾數。 */
 function dropWeightMentions(text) {
-  return text.replace(/\d+(?:\.\d+)?\s*(?:公斤|kg|KG|Kg|台斤|斤)/g, " ");
+  return text.replace(WEIGHT_MENTIONS, " ");
 }
 
 /* assumeSlot：當使用者只回一個數字時，要放進哪個槽位。 */
@@ -52,9 +60,9 @@ export function extractSlots(text, assumeSlot) {
     }
   }
 
-  const perTaijinMatch = /(?:每\s*(?:台斤|斤)|一\s*(?:台斤|斤))\s*(\d+(?:\.\d+)?)/.exec(rest)
-    || /(\d+(?:\.\d+)?)\s*(?:元)?\s*[／/]\s*(?:台斤|斤)/.exec(rest)
-    || /(\d+(?:\.\d+)?)\s*元?\s*(?:每|一)?\s*(?:台斤|斤)/.exec(rest);
+  const perTaijinMatch = PER_JIN.exec(rest)
+    || PER_JIN_SLASH.exec(rest)
+    || PER_JIN_SUFFIX.exec(rest);
   if (perTaijinMatch) {
     found.price_per_taijin = Number(perTaijinMatch[1]);
     rest = strip(rest, perTaijinMatch[0]);

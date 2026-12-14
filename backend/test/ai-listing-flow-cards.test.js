@@ -154,6 +154,23 @@ test("價格階段的裸數字寫入整批售價並顯示草稿卡", async funct
   assert.equal("price_per_taijin" in listing.draft_changes, false);
   assert.match(h.calls[0].system, /裸數字/);
   assert.match(h.calls[0].system, /price_per_taijin/);
+  assert.match(h.calls[0].system, /「每台斤」「每斤」/);
+});
+
+test("listing system prompt 明示開頭或句尾意圖前綴要剝除", async function () {
+  const room = await h.createRoom();
+  const message = await h.sendUser(room.id, "活體");
+  h.useJson({
+    reply_text: "好的，處理方式是活體。",
+    draft_changes: { condition: "活體" },
+    next_action: "ask"
+  });
+
+  await h.reply(room.id, message.id, undefined,
+    listingContext(draft({ condition: "" })));
+  assert.match(h.calls[0].system, /開頭或句尾/);
+  assert.match(h.calls[0].system, /「我要」「我想要」「我想」/);
+  assert.match(h.calls[0].system, /fish_species/);
 });
 
 test("2026-12-01 卡住的對話補上照片後可走到行情卡與草稿卡", async function () {

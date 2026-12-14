@@ -70,6 +70,40 @@ test("冷凍、自行處理等自由文字都能進草稿", function () {
   assert.equal(extractSlots("放血冰鎮", "condition").condition, "放血冰鎮");
 });
 
+test("處理方式作答時剝掉「我要／我想要／我想」意圖前綴", function () {
+  assert.equal(extractSlots("我要放血冰鎮", "condition").condition, "放血冰鎮");
+  assert.equal(extractSlots("我想要 活體", "condition").condition, "活體");
+  assert.equal(extractSlots("我想 冷凍", "condition").condition, "冷凍");
+});
+
+test("處理方式作答時句尾的意圖語也被剝掉", function () {
+  assert.equal(extractSlots("放血冰鎮 我要", "condition").condition, "放血冰鎮");
+  assert.equal(extractSlots("活體 我想", "condition").condition, "活體");
+});
+
+test("規則對話回答處理方式時也剝除開頭與句尾意圖語", async function () {
+  const started = await service.handleText(null, "我要賣魚", USER);
+  const asked = await service.handleText(started.context, "石斑 3公斤 2尾", USER);
+  const head = await service.handleText(asked.context, "我要放血冰鎮", USER);
+  const tail = await service.handleText(asked.context, "放血冰鎮 我要", USER);
+  assert.equal(head.context.draft.condition, "放血冰鎮");
+  assert.equal(tail.context.draft.condition, "放血冰鎮");
+});
+
+test("自由句子殘留的「我要」不寫進處理方式", function () {
+  const found = extractSlots("石斑 2尾 我要", null);
+  assert.equal(found.fish_species, "石斑");
+  assert.equal(found.condition, undefined);
+});
+
+test("魚種作答時「我要」不滲進魚名", function () {
+  assert.equal(extractSlots("我要石斑", "fish_species").fish_species, "石斑");
+});
+
+test("未知魚種猜測不夾帶意圖前綴", function () {
+  assert.equal(extractSlots("我要鱸鰻", "fish_species").fish_species, "鱸鰻");
+});
+
 test("一般句子仍可抽出處理方式與其他欄位", function () {
   const found = extractSlots("石斑 3公斤 2尾 冷凍", null);
   assert.equal(found.fish_species, "石斑");

@@ -114,3 +114,20 @@ test("模型上下文列出缺少欄位，售價排在最後", async function ()
   await h.reply(room.id, message.id, undefined, listingContext(draft({ photo_url: "" })));
   assert.deepEqual(h.calls[0].context.missing_fields, ["quantity", "photo_url", "price"]);
 });
+
+test("每斤價格只填每台斤售價，不填整批", async function () {
+  const room = await h.createRoom();
+  const message = await h.sendUser(room.id, "每斤價格102");
+  h.useJson({
+    reply_text: "好的，每台斤 102 元。",
+    draft_changes: { price_per_taijin: 102 },
+    next_action: "ask"
+  });
+
+  const result = await h.reply(room.id, message.id, undefined,
+    listingContext(draft({ quantity: 2 }), { market_quoted: true }));
+  const listing = result.body.data.listing;
+  assert.equal(listing.draft_changes.price_per_taijin, 102);
+  assert.equal("price" in listing.draft_changes, false);
+  assert.match(h.calls[0].system, /不要同時填 price/);
+});
