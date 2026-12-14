@@ -1,117 +1,102 @@
-/* json-server（lowdb）的資料存取集中層，其他模組不直接碰 db 物件。 */
+/* PostgreSQL 資料存取集中層：函式名稱與語意沿用原 lowdb store，全部改為 async。 */
 
-let database = null;
+const sql = require("./store-sql");
+const ids = require("./store-ids");
+const { runTransaction } = require("./store-transaction");
 
-function setDb(instance) {
-  database = instance;
+let pool = null;
+
+function setPool(instance) {
+  pool = instance;
 }
 
-function db() {
-  if (!database) throw new Error("store 尚未初始化");
-  return database;
+function requirePool() {
+  if (!pool) throw new Error("store 尚未初始化");
+  return pool;
+}
+
+function apiFor(client) {
+  return {
+    all: function (collection) { return sql.all(client, collection); },
+    findById: function (collection, id) { return sql.findById(client, collection, id); },
+    insert: function (collection, row) { return sql.insert(client, collection, row); },
+    setAll: function (collection, rows) { return sql.replaceAll(client, collection, rows); },
+    dropCollection: function (collection) { return sql.dropCollection(client, collection); },
+    patch: function (collection, id, changes) { return sql.patch(client, collection, id, changes); },
+    remove: function (collection, id) { return sql.remove(client, collection, id); },
+    nextCode: function (collection, prefix) { return ids.nextCode(client, collection, prefix); },
+    nextStableCode: function (collection, prefix) {
+      return ids.nextStableCode(client, collection, prefix);
+    },
+    nextProductCode: function () { return ids.nextProductCode(client); },
+    bumpStableCode: function (collection, prefix, id) {
+      return ids.bumpStableCode(client, collection, prefix, id);
+    },
+    nextNumericId: function (collection) { return ids.nextNumericId(client, collection); },
+    nextSeq: function (collection) { return ids.nextSeq(client, collection); }
+  };
 }
 
 function all(collection) {
-  return db().get(collection).value() || [];
+  return sql.all(requirePool(), collection);
 }
 
 function findById(collection, id) {
-  return all(collection).find(function (row) { return String(row.id) === String(id); }) || null;
+  return sql.findById(requirePool(), collection, id);
 }
 
 function insert(collection, row) {
-  if (!Array.isArray(db().get(collection).value())) db().set(collection, []).write();
-  db().get(collection).push(row).write();
-  return row;
-}
-
-/* 整批取代唯讀對照表；重啟時用它讓 db 與程式內建對照保持一致。 */
-function setAll(collection, rows) {
-  db().set(collection, rows).write();
-  return rows;
+  return sql.insert(requirePool(), collection, row);
 }
 
 function dropCollection(collection) {
-  db().unset(collection).write();
-}
-
-function patch(collection, id, changes) {
-  db().get(collection).find({ id: id }).assign(changes).write();
-  return findById(collection, id);
+  return sql.dropCollection(requirePool(), collection);
 }
 
 function remove(collection, id) {
-  db().get(collection).remove({ id: id }).write();
+  return sql.remove(requirePool(), collection, id);
 }
 
-function pad3(n) {
-  return String(n).padStart(3, "0");
+/* 下列操作含多個 SQL 步驟，公開呼叫時各自包一層交易；交易介面內則共用外層 client。 */
+function transaction(fn) {
+  return runTransaction(requirePool(), apiFor, fn);
 }
 
-function todayCode() {
-  const local = new Date(Date.now() + 8 * 3600 * 1000);
-  return local.toISOString().slice(0, 10).replace(/-/g, "");
+function setAll(collection, rows) {
+  return transaction(function (tx) { return tx.setAll(collection, rows); });
 }
 
-/* 產生 prd_20261024_001 這種可讀的流水號。 */
+function patch(collection, id, changes) {
+  return transaction(function (tx) { return tx.patch(collection, id, changes); });
+}
+
 function nextCode(collection, prefix) {
-  const base = prefix + "_" + todayCode() + "_";
-  const max = all(collection).reduce(function (m, row) {
-    const id = String(row.id || "");
-    if (id.indexOf(base) !== 0) return m;
-    return Math.max(m, Number(id.slice(base.length)) || 0);
-  }, 0);
-  return base + pad3(max + 1);
+  return transaction(function (tx) { return tx.nextCode(collection, prefix); });
 }
 
-/* 硬刪後仍不重用 ID：每日流水號另存於 counters，只保留數字。 */
 function nextStableCode(collection, prefix) {
-  const day = todayCode();
-  const base = prefix + "_" + day + "_";
-  const existingMax = all(collection).reduce(function (m, row) {
-    const id = String(row.id || "");
-    if (id.indexOf(base) !== 0) return m;
-    return Math.max(m, Number(id.slice(base.length)) || 0);
-  }, 0);
-  const key = collection + "_" + day;
-  const counter = findById("counters", key);
-  const next = Math.max(existingMax, Number(counter && counter.value) || 0) + 1;
-  if (counter) patch("counters", key, { value: next });
-  else insert("counters", { id: key, value: next });
-  return base + pad3(next);
+  return transaction(function (tx) { return tx.nextStableCode(collection, prefix); });
 }
 
 function nextProductCode() {
   return nextStableCode("products", "prd");
 }
 
-/* 硬刪房間時把當日計數器推到至少該序號，避免舊資料引用被新 ID 撞上。 */
 function bumpStableCode(collection, prefix, id) {
-  const base = prefix + "_" + todayCode() + "_";
-  const text = String(id || "");
-  if (text.indexOf(base) !== 0) return;
-  const key = collection + "_" + todayCode();
-  const counter = findById("counters", key);
-  const next = Math.max(Number(text.slice(base.length)) || 0, Number(counter && counter.value) || 0);
-  if (counter) patch("counters", key, { value: next });
-  else insert("counters", { id: key, value: next });
+  return transaction(function (tx) { return tx.bumpStableCode(collection, prefix, id); });
 }
 
 function nextNumericId(collection) {
-  return all(collection).reduce(function (m, row) {
-    return Math.max(m, Number(row.id) || 0);
-  }, 0) + 1;
+  return transaction(function (tx) { return tx.nextNumericId(collection); });
 }
 
-/* 訊息用單調遞增序號，輪詢時以此取增量，避免同毫秒時間戳漏訊息。 */
 function nextSeq(collection) {
-  return all(collection).reduce(function (m, row) {
-    return Math.max(m, Number(row.seq) || 0);
-  }, 0) + 1;
+  return ids.nextSeq(requirePool(), collection);
 }
 
 module.exports = {
-  setDb: setDb,
+  setPool: setPool,
+  transaction: transaction,
   all: all,
   findById: findById,
   insert: insert,
