@@ -54,9 +54,10 @@ test("同一魚種同時查詢只發一次上游 request", async function () {
   upstream.setFetcher(function () {
     calls += 1;
     return new Promise(function (resolve) {
+      /* 延遲要明顯大於 async 讀取／HTTP 路由的開銷，才能真實模擬「並行」上游請求。 */
       setTimeout(function () {
         resolve({ ok: true, json: async function () { return [raw()]; } });
-      }, 20);
+      }, 200);
     });
   });
   const results = await Promise.all([

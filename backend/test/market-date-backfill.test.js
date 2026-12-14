@@ -81,6 +81,7 @@ test("同一天並行查詢只發一次上游 request", async function () {
   upstream.setFetcher(function () {
     calls += 1;
     return new Promise(function (resolve) {
+      /* 延遲要明顯大於 async 讀取／HTTP 路由的開銷，才能真實模擬「並行」上游請求。 */
       setTimeout(function () {
         resolve({
           ok: true,
@@ -88,7 +89,7 @@ test("同一天並行查詢只發一次上游 request", async function () {
             return [raw({ "交易日期": "1151023", "平均價": 333 })];
           }
         });
-      }, 20);
+      }, 200);
     });
   });
 
