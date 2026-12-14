@@ -23,6 +23,25 @@ test("未登入可看公開個人資訊，且不顯示電話、地址、評分�
   await expectNoHorizontalOverflow(page);
 });
 
+test("個人頁商品卡手機兩欄、桌面四欄，且不水平溢出", async function ({ page }) {
+  await page.goto("/pages/profile.html?id=1");
+  const grid = page.locator("#profile-products .catch-grid");
+  await expect(grid).toBeVisible();
+  const tracks = await grid.evaluate(function (el) {
+    return getComputedStyle(el).gridTemplateColumns.split(" ").length;
+  });
+  expect(tracks).toBe(page.viewportSize().width <= 760 ? 2 : 4);
+  await expectNoHorizontalOverflow(page);
+});
+
+test("未登入導覽的登入／註冊不被截斷", async function ({ page }) {
+  await page.goto("/pages/profile.html?id=1");
+  const fits = await page.locator(".nav-user__name").evaluate(function (el) {
+    return el.scrollWidth <= el.clientWidth + 1;
+  });
+  expect(fits).toBe(true);
+});
+
 test("登入後自己的個人資訊顯示設定入口與商品", async function ({ page }) {
   await loginAsSeller(page);
   await page.goto("/pages/profile.html?id=1");

@@ -42,7 +42,8 @@
 /* ---------- v10 響應式 ---------- */
 @media(max-width:760px){
   /* 未登入時仍保留「登入 / 註冊」文字，避免只看到圖示而不知如何登入 */
-  .nav-user--guest .nav-user__name{display:inline;max-width:none;font-size:.76rem}
+  .nav-user--guest .nav-user__name,
+  .nav-user--out .nav-user__name{display:inline;max-width:none;font-size:.76rem}
   .nav-user{padding:4px 9px 4px 6px;gap:7px}
   .nav-user__av{width:22px;height:22px;font-size:.66rem}
 }

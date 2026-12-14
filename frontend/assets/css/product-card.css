@@ -188,6 +188,4 @@
   font-size: 5.8cqw;
 }
 
-@media(max-width:760px){
-  .grid.catch-grid{gap:18px}
-}
+/* 手機版另有兩欄緊湊卡，見 product-card-mobile.css。 */
