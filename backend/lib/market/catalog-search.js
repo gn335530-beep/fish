@@ -34,16 +34,17 @@ function candidate(row) {
   };
 }
 
-function sortedRows() {
-  return catalogStore.allCodes().slice().sort(function (a, b) {
+async function sortedRows() {
+  const rows = await catalogStore.allCodes();
+  return rows.slice().sort(function (a, b) {
     return Number(a.species_code) - Number(b.species_code);
   });
 }
 
 /* 回傳候選；同名多代碼時全部回傳，順序固定為代碼由小到大。 */
-function lookup(query) {
+async function lookup(query) {
   const text = String(query === undefined || query === null ? "" : query).trim();
-  const rows = sortedRows();
+  const rows = await sortedRows();
   if (!text) return { candidates: rows.map(candidate) };
 
   if (/^\d+$/.test(text)) {

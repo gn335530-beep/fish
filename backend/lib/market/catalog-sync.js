@@ -62,8 +62,8 @@ async function runSync(timeoutMs) {
     if (entries.length === 0) {
       throw new Error("官方回傳沒有新鮮代碼");
     }
-    catalogStore.replace(entries);
-    catalogStore.saveState({
+    await catalogStore.replace(entries);
+    await catalogStore.saveState({
       last_status: "ok",
       last_synced_at: attemptedAt,
       last_attempt_at: attemptedAt,
@@ -76,14 +76,14 @@ async function runSync(timeoutMs) {
     const message = err && err.message ? err.message : String(err);
     const timedOut = Boolean(err && (err.timedOut === true ||
       err.name === "TimeoutError" || err.name === "AbortError"));
-    catalogStore.saveState({
+    await catalogStore.saveState({
       last_status: "error",
       last_attempt_at: attemptedAt,
       last_error: message,
       last_error_at: attemptedAt
     });
     return {
-      available: catalogStore.count() > 0,
+      available: (await catalogStore.count()) > 0,
       status: "error",
       cached: false,
       error: message,
@@ -92,9 +92,9 @@ async function runSync(timeoutMs) {
   }
 }
 
-function timeoutResult() {
+async function timeoutResult() {
   return {
-    available: catalogStore.count() > 0,
+    available: (await catalogStore.count()) > 0,
     status: "error",
     cached: true,
     timedOut: true,
@@ -105,12 +105,21 @@ function timeoutResult() {
 /* 有 24 小時內的字典就不再抓；最近失敗後短時間內也不再重試。 */
 async function ensureCatalog(options) {
   const timeoutMs = options && options.timeoutMs;
-  const state = catalogStore.getState();
+  const state = await catalogStore.getState();
   if (isFresh(state)) {
-    return { available: catalogStore.count() > 0, status: state.last_status, cached: true };
+    return {
+      available: (await catalogStore.count()) > 0,
+      status: state.last_status,
+      cached: true
+    };
   }
   if (inFailureBackoff(state)) {
-    return { available: catalogStore.count() > 0, status: "error", cached: true, error: state.last_error };
+    return {
+      available: (await catalogStore.count()) > 0,
+      status: "error",
+      cached: true,
+      error: state.last_error
+    };
   }
   if (inFlight) return deadline.race(inFlight, timeoutMs, timeoutResult());
 

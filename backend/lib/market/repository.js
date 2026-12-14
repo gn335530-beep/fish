@@ -3,33 +3,28 @@
 const { all, findById, insert, patch, remove } = require("../store");
 const { addDays, maxDate, todayIso } = require("./dates");
 
-function stateId(code) {
-  return "mfs_" + code;
-}
-
-function upsertPrices(rows) {
+async function upsertPrices(rows) {
   let written = 0;
   for (const row of rows) {
-    const existing = findById("market_prices", row.id);
+    const existing = await findById("market_prices", row.id);
     if (existing) {
-      patch("market_prices", existing.id, row);
+      await patch("market_prices", existing.id, row);
     } else {
-      insert("market_prices", row);
+      await insert("market_prices", row);
     }
     written += 1;
   }
   return written;
 }
 
-function getState(code) {
-  return findById("market_fetch_state", stateId(code));
+async function getState(code) {
+  return findById("market_fetch_state", code);
 }
 
-function saveState(code, changes) {
-  const existing = getState(code);
-  if (existing) return patch("market_fetch_state", existing.id, changes);
+async function saveState(code, changes) {
+  const existing = await getState(code);
+  if (existing) return patch("market_fetch_state", code, changes);
   return insert("market_fetch_state", Object.assign({
-    id: stateId(code),
     species_code: Number(code),
     last_checked_at: null,
     last_trade_date: null,
@@ -51,28 +46,31 @@ function allPrices() {
   return all("market_prices");
 }
 
-function pricesForCode(code, tradeDate) {
-  return allPrices().filter(function (row) {
+async function pricesForCode(code, tradeDate) {
+  const rows = await allPrices();
+  return rows.filter(function (row) {
     return Number(row.species_code) === Number(code) && row.trade_date === tradeDate;
   });
 }
 
-function hasPricesForCodeDate(code, tradeDate) {
-  return allPrices().some(function (row) {
+async function hasPricesForCodeDate(code, tradeDate) {
+  const rows = await allPrices();
+  return rows.some(function (row) {
     return Number(row.species_code) === Number(code) && row.trade_date === tradeDate;
   });
 }
 
-function hasPricesInCodeRange(code, from, to) {
+async function hasPricesInCodeRange(code, from, to) {
   if (!from || !to) return false;
-  return allPrices().some(function (row) {
+  const rows = await allPrices();
+  return rows.some(function (row) {
     return Number(row.species_code) === Number(code) && row.trade_date >= from && row.trade_date <= to;
   });
 }
 
-function latestTradeDateForCode(code, onOrBefore) {
+async function latestTradeDateForCode(code, onOrBefore) {
   let latest = null;
-  for (const row of allPrices()) {
+  for (const row of await allPrices()) {
     if (Number(row.species_code) !== Number(code)) continue;
     if (onOrBefore && row.trade_date > onOrBefore) continue;
     latest = maxDate(latest, row.trade_date);
@@ -80,9 +78,9 @@ function latestTradeDateForCode(code, onOrBefore) {
   return latest;
 }
 
-function tradeDatesForCode(code, onOrBefore) {
+async function tradeDatesForCode(code, onOrBefore) {
   const dates = new Set();
-  for (const row of allPrices()) {
+  for (const row of await allPrices()) {
     if (Number(row.species_code) !== Number(code)) continue;
     if (onOrBefore && row.trade_date > onOrBefore) continue;
     dates.add(row.trade_date);
@@ -90,19 +88,19 @@ function tradeDatesForCode(code, onOrBefore) {
   return [...dates].sort();
 }
 
-function pruneOlderThan(days) {
+async function pruneOlderThan(days) {
   const cutoff = addDays(todayIso(), -days);
   let removed = 0;
-  for (const row of allPrices()) {
+  for (const row of await allPrices()) {
     if (row.trade_date < cutoff) {
-      remove("market_prices", row.id);
+      await remove("market_prices", row.id);
       removed += 1;
     }
   }
-  for (const state of allStates()) {
+  for (const state of await allStates()) {
     const lastChecked = String(state.last_checked_at || "");
     if (!lastChecked || lastChecked.slice(0, 10) < cutoff) {
-      remove("market_fetch_state", state.id);
+      await remove("market_fetch_state", state.species_code);
       removed += 1;
     }
   }

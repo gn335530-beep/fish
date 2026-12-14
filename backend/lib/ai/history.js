@@ -45,9 +45,9 @@ function isDialogMessage(message) {
 }
 
 /* 依 seq 取錨定訊息（含）以前、同一間助手房的最近 10 則使用者／助手訊息。 */
-function historyFor(conversationId, anchor) {
+async function historyFor(conversationId, anchor) {
   const anchorSeq = anchor ? Number(anchor.seq) : null;
-  const rows = all("messages")
+  const rows = (await all("messages"))
     .filter(function (message) {
       return String(message.conversation_id) === String(conversationId) &&
         isDialogMessage(message) &&

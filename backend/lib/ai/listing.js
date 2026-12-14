@@ -53,7 +53,7 @@ async function buildInput(options, config, deadline) {
     timeoutMs: remainingMs(deadline),
     system: LISTING_PROMPT,
     context: context,
-    messages: historyFor(options.conversation.id, options.message)
+    messages: await historyFor(options.conversation.id, options.message)
   };
 }
 

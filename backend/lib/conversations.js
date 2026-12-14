@@ -11,23 +11,28 @@ function isParticipant(conversation, userId) {
   });
 }
 
-function messagesOf(conversationId) {
-  return all("messages").filter(function (m) {
+async function messagesOf(conversationId) {
+  const rows = await all("messages");
+  return rows.filter(function (m) {
     return String(m.conversation_id) === String(conversationId);
   });
 }
 
-function unreadCount(conversation, userId) {
+function countUnread(messages, conversation, userId) {
   const readAt = (conversation.read_at || {})[String(userId)] || "";
-  return messagesOf(conversation.id).filter(function (m) {
+  return messages.filter(function (m) {
     if (String(m.sender_id) === String(userId)) return false;
     if (m.type === "system") return false;
     return !readAt || m.created_at > readAt;
   }).length;
 }
 
-function summary(conversation, user) {
-  const messages = messagesOf(conversation.id);
+async function unreadCount(conversation, userId) {
+  return countUnread(await messagesOf(conversation.id), conversation, userId);
+}
+
+async function summary(conversation, user) {
+  const messages = await messagesOf(conversation.id);
   return {
     id: conversation.id,
     type: conversation.type,
@@ -35,7 +40,7 @@ function summary(conversation, user) {
     context: conversation.context,
     peer: AI_PEER,
     last_message: messages.length ? messages[messages.length - 1] : null,
-    unread_count: unreadCount(conversation, user.id),
+    unread_count: countUnread(messages, conversation, user.id),
     deletable: true,
     created_at: conversation.created_at,
     last_message_at: conversation.last_message_at || null
@@ -43,8 +48,8 @@ function summary(conversation, user) {
 }
 
 /* 取得房間並檢查權限；失敗時直接回應並回傳 null。 */
-function requireRoom(req, res) {
-  const conversation = findById("conversations", req.params.id);
+async function requireRoom(req, res) {
+  const conversation = await findById("conversations", req.params.id);
   if (!conversation) {
     fail(res, 404, "CONVERSATION_NOT_FOUND", "找不到對話");
     return null;

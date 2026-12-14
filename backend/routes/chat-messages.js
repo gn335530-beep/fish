@@ -1,8 +1,9 @@
 /* 訊息寫入、AI 上下文更新與已讀標記。 */
 
 const express = require("express");
-const { findById, insert, patch, nextCode, nextSeq } = require("../lib/store");
+const { findById, transaction, patch } = require("../lib/store");
 const { requireUser } = require("../lib/auth");
+const { asyncHandler } = require("../lib/async-handler");
 const { isParticipant, summary, requireRoom } = require("../lib/conversations");
 const { ok, created, fail } = require("../lib/http");
 
@@ -16,14 +17,14 @@ function cardTypeAllowed(card) {
     CARD_TYPES.indexOf(card.type) !== -1;
 }
 
-router.post("/api/chat/message", requireUser, function (req, res) {
+router.post("/api/chat/message", requireUser, asyncHandler(async function (req, res) {
   const body = req.body || {};
   if (!body.conversation_id) {
     fail(res, 400, "MISSING_CONVERSATION", "缺少 conversation_id");
     return;
   }
 
-  const conversation = findById("conversations", body.conversation_id);
+  const conversation = await findById("conversations", body.conversation_id);
   if (!conversation) {
     fail(res, 404, "CONVERSATION_NOT_FOUND", "找不到對話");
     return;
@@ -70,29 +71,33 @@ router.post("/api/chat/message", requireUser, function (req, res) {
   }
 
   const now = new Date().toISOString();
-  const message = insert("messages", {
-    id: nextCode("messages", "msg"),
-    seq: nextSeq("messages"),
-    conversation_id: conversation.id,
-    sender_id: isAi ? "ai" : req.user.id,
-    type: imageUrl ? "image" : (card ? "card" : "text"),
-    text: text,
-    image_url: imageUrl,
-    card: card,
-    created_at: now
+  const message = await transaction(async function (tx) {
+    const current = (await tx.findById("conversations", conversation.id)) || conversation;
+    const inserted = await tx.insert("messages", {
+      id: await tx.nextCode("messages", "msg"),
+      seq: await tx.nextSeq("messages"),
+      conversation_id: conversation.id,
+      sender_id: isAi ? "ai" : req.user.id,
+      type: imageUrl ? "image" : (card ? "card" : "text"),
+      text: text,
+      image_url: imageUrl,
+      card: card,
+      created_at: now
+    });
+
+    const readAt = Object.assign({}, current.read_at || {});
+    readAt[String(req.user.id)] = now;
+    const changes = { last_message_at: now, read_at: readAt };
+    if (hasContext) changes.context = body.context;
+    await tx.patch("conversations", conversation.id, changes);
+    return inserted;
   });
 
-  const readAt = Object.assign({}, conversation.read_at || {});
-  readAt[String(req.user.id)] = now;
-  const changes = { last_message_at: now, read_at: readAt };
-  if (hasContext) changes.context = body.context;
-  patch("conversations", conversation.id, changes);
-
   created(res, message, "訊息已送出");
-});
+}));
 
-router.put("/api/conversations/:id/context", requireUser, function (req, res) {
-  const conversation = requireRoom(req, res);
+router.put("/api/conversations/:id/context", requireUser, asyncHandler(async function (req, res) {
+  const conversation = await requireRoom(req, res);
   if (!conversation) return;
   if (conversation.type !== "assistant") {
     fail(res, 409, "NOT_ASSISTANT_ROOM", "只有助手房可以更新 AI 狀態");
@@ -108,21 +113,22 @@ router.put("/api/conversations/:id/context", requireUser, function (req, res) {
     return;
   }
 
-  ok(res, summary(patch("conversations", conversation.id, changes), req.user), "已更新 AI 狀態");
-});
+  const updated = await patch("conversations", conversation.id, changes);
+  ok(res, await summary(updated, req.user), "已更新 AI 狀態");
+}));
 
-router.post("/api/conversations/:id/read", requireUser, function (req, res) {
-  const conversation = requireRoom(req, res);
+router.post("/api/conversations/:id/read", requireUser, asyncHandler(async function (req, res) {
+  const conversation = await requireRoom(req, res);
   if (!conversation) return;
 
   const readAt = Object.assign({}, conversation.read_at || {});
   readAt[String(req.user.id)] = new Date().toISOString();
-  patch("conversations", conversation.id, { read_at: readAt });
+  await patch("conversations", conversation.id, { read_at: readAt });
   ok(res, { unread_count: 0 }, "已標記為已讀");
-});
+}));
 
-router.post("/api/conversations/:id/clear", requireUser, function (req, res) {
-  const conversation = requireRoom(req, res);
+router.post("/api/conversations/:id/clear", requireUser, asyncHandler(async function (req, res) {
+  const conversation = await requireRoom(req, res);
   if (!conversation) return;
   if (conversation.type !== "assistant") {
     fail(res, 409, "NOT_ASSISTANT_ROOM", "只有助手房可以清除對話");
@@ -131,8 +137,8 @@ router.post("/api/conversations/:id/clear", requireUser, function (req, res) {
 
   const keepFrom = Number((req.body || {}).keep_from_seq) || 0;
   const floor = Math.max(0, keepFrom - 1);
-  patch("conversations", conversation.id, { cleared_before_seq: floor });
+  await patch("conversations", conversation.id, { cleared_before_seq: floor });
   ok(res, { cleared_before_seq: floor }, "對話已清除");
-});
+}));
 
 module.exports = router;

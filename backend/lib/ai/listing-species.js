@@ -19,13 +19,13 @@ function brief(row) {
 async function lookup(name, timeoutMs) {
   const text = String(name || "").trim();
   if (!text) return { available: true, candidates: [] };
-  if (catalogStore.count() === 0) {
+  if ((await catalogStore.count()) === 0) {
     const ready = await sync.ensureCatalog({ timeoutMs: timeoutMs });
     if (!ready.available) return { available: false, candidates: [] };
   }
   return {
     available: true,
-    candidates: search.lookup(text).candidates.map(brief)
+    candidates: (await search.lookup(text)).candidates.map(brief)
   };
 }
 

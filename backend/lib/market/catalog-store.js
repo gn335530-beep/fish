@@ -10,12 +10,12 @@ function allCodes() {
   return all(CATALOG);
 }
 
-function count() {
-  return allCodes().length;
+async function count() {
+  return (await allCodes()).length;
 }
 
-function replace(rows) {
-  setAll(CATALOG, rows);
+async function replace(rows) {
+  await setAll(CATALOG, rows);
   return rows;
 }
 
@@ -23,8 +23,8 @@ function getState() {
   return findById(STATE, STATE_ID);
 }
 
-function saveState(changes) {
-  const existing = getState();
+async function saveState(changes) {
+  const existing = await getState();
   if (existing) return patch(STATE, existing.id, changes);
   return insert(STATE, Object.assign({
     id: STATE_ID,
@@ -37,9 +37,9 @@ function saveState(changes) {
   }, changes));
 }
 
-function reset() {
-  setAll(CATALOG, []);
-  setAll(STATE, []);
+async function reset() {
+  await setAll(CATALOG, []);
+  await setAll(STATE, []);
 }
 
 module.exports = {

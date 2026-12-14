@@ -29,8 +29,8 @@ function verifiedMarketsFor(region) {
   }).map(function (row) { return row.market_name; });
 }
 
-function pickScope(code, tradeDate, region) {
-  const rows = repository.pricesForCode(code, tradeDate);
+async function pickScope(code, tradeDate, region) {
+  const rows = await repository.pricesForCode(code, tradeDate);
   if (!region) return { scope: "national", rows: rows, region: null };
   const names = verifiedMarketsFor(region);
   const cityRows = rows.filter(function (row) { return names.indexOf(row.market_name) !== -1; });
@@ -51,15 +51,15 @@ function responseSource(rows) {
   };
 }
 
-function historyFor(code, scope, region, endDate, days) {
+async function historyFor(code, scope, region, endDate, days) {
   const names = scope === "city" ? verifiedMarketsFor(region) : null;
   const from = addDays(endDate, -(days - 1));
-  const dates = repository.tradeDatesForCode(code, endDate).filter(function (date) {
+  const dates = (await repository.tradeDatesForCode(code, endDate)).filter(function (date) {
     return date >= from;
   });
   const points = [];
   for (const tradeDate of dates) {
-    const rows = repository.pricesForCode(code, tradeDate).filter(function (row) {
+    const rows = (await repository.pricesForCode(code, tradeDate)).filter(function (row) {
       return names === null || names.indexOf(row.market_name) !== -1;
     });
     const avg = averageRows(rows);
@@ -81,15 +81,15 @@ function identityOf(mapping) {
   };
 }
 
-function buildResult(options) {
+async function buildResult(options) {
   const mapping = options.mapping;
   const identity = identityOf(mapping);
-  const tradeDate = repository.latestTradeDateForCode(mapping.code, options.date || null);
+  const tradeDate = await repository.latestTradeDateForCode(mapping.code, options.date || null);
   if (!tradeDate) {
     return Object.assign({ found: false, reason: "NO_TRADE_DATA" }, identity);
   }
 
-  const picked = pickScope(mapping.code, tradeDate, options.region);
+  const picked = await pickScope(mapping.code, tradeDate, options.region);
   const avg = averageRows(picked.rows);
   if (avg === null) {
     return Object.assign({ found: false, reason: "NO_TRADE_DATA" }, identity);
@@ -104,7 +104,7 @@ function buildResult(options) {
   });
   Object.assign(data, responseSource(picked.rows));
   if (options.includeHistory) {
-    data.history = historyFor(mapping.code, picked.scope, picked.region, tradeDate, options.days || 7);
+    data.history = await historyFor(mapping.code, picked.scope, picked.region, tradeDate, options.days || 7);
   }
   return data;
 }

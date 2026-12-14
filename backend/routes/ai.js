@@ -4,6 +4,7 @@ const crypto = require("node:crypto");
 const express = require("express");
 const { findById } = require("../lib/store");
 const { requireUser } = require("../lib/auth");
+const { asyncHandler } = require("../lib/async-handler");
 const { isParticipant } = require("../lib/conversations");
 const { ok, fail } = require("../lib/http");
 const { isPlainObject } = require("../lib/ai/json");
@@ -22,7 +23,7 @@ function validateRequest(body) {
   return null;
 }
 
-router.post("/api/ai/reply", requireUser, async function (req, res) {
+router.post("/api/ai/reply", requireUser, asyncHandler(async function (req, res) {
   const body = req.body || {};
   const invalid = validateRequest(body);
   if (invalid) {
@@ -30,7 +31,7 @@ router.post("/api/ai/reply", requireUser, async function (req, res) {
     return;
   }
 
-  const conversation = findById("conversations", body.conversation_id);
+  const conversation = await findById("conversations", body.conversation_id);
   if (!conversation) {
     fail(res, 404, "CONVERSATION_NOT_FOUND", "找不到對話");
     return;
@@ -45,7 +46,7 @@ router.post("/api/ai/reply", requireUser, async function (req, res) {
   }
 
   /* 訊息必須屬於這間房、由目前使用者送出；文字以資料庫為準，不信任前端。 */
-  const message = findById("messages", body.message_id);
+  const message = await findById("messages", body.message_id);
   if (!message || String(message.conversation_id) !== String(conversation.id) ||
     String(message.sender_id) !== String(req.user.id)) {
     fail(res, 404, "MESSAGE_NOT_FOUND", "找不到這則訊息");
@@ -64,6 +65,6 @@ router.post("/api/ai/reply", requireUser, async function (req, res) {
     requestId: crypto.randomUUID()
   });
   ok(res, result, "AI 回覆");
-});
+}));
 
 module.exports = router;

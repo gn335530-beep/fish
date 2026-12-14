@@ -25,9 +25,9 @@ async function performFetch(mapping, from, to, options) {
         code: mapping.code, from: from, to: to, timeoutMs: timeoutMs
       });
       const rows = normalizeRows(raw, mapping, fetchedAt);
-      repository.upsertPrices(rows);
+      await repository.upsertPrices(rows);
 
-      const previous = repository.getState(mapping.code);
+      const previous = await repository.getState(mapping.code);
       const latest = rows.reduce(function (value, row) { return maxDate(value, row.trade_date); }, null);
       const status = rows.length > 0 ? "ok" : "no_data";
       const changes = {
@@ -41,8 +41,8 @@ async function performFetch(mapping, from, to, options) {
         last_range_to: to
       };
       if (isLatest) changes.last_latest_at = fetchedAt;
-      repository.saveState(mapping.code, changes);
-      repository.pruneOlderThan(KEEP_DAYS);
+      await repository.saveState(mapping.code, changes);
+      await repository.pruneOlderThan(KEEP_DAYS);
       cache.remember(mapping.code, from, to, fetchedAt, status);
       return { status: status, rows: rows, cached: false };
     } catch (err) {
@@ -56,7 +56,7 @@ async function performFetch(mapping, from, to, options) {
         last_error_at: fetchedAt
       };
       if (isLatest) changes.last_latest_at = fetchedAt;
-      repository.saveState(mapping.code, changes);
+      await repository.saveState(mapping.code, changes);
       /* 逾時不進 negative cache：下一次查詢要能重新嘗試並回報 LLM_TIMEOUT。 */
       if (!timedOut) cache.remember(mapping.code, from, to, fetchedAt, "error");
       return { status: "error", error: message, timedOut: timedOut, rows: [], cached: false };
@@ -72,11 +72,11 @@ async function performFetch(mapping, from, to, options) {
 }
 
 async function ensureLatest(mapping, options) {
-  const state = repository.getState(mapping.code);
+  const state = await repository.getState(mapping.code);
   const to = todayIso();
   const from = addDays(to, -LATEST_WINDOW_DAYS);
   if (state && cache.isFresh(state.last_latest_at) &&
-    cache.hasBackingData(state, mapping, from, to)) {
+    await cache.hasBackingData(state, mapping, from, to)) {
     return cache.result(state.last_status);
   }
   return performFetch(mapping, from, to, {
@@ -86,16 +86,16 @@ async function ensureLatest(mapping, options) {
 
 /* 指定日若無資料（週末、休市），往回抓一週補上最近交易日；查詢仍只取 <= date。 */
 async function ensureDate(mapping, date, options) {
-  if (repository.hasPricesForCodeDate(mapping.code, date)) return cache.result("ok");
+  if (await repository.hasPricesForCodeDate(mapping.code, date)) return cache.result("ok");
   const from = addDays(date, -DATE_LOOKBACK_DAYS);
-  const state = repository.getState(mapping.code);
+  const state = await repository.getState(mapping.code);
   if (cache.stateCovers(state, from, date) &&
-    cache.hasBackingData(state, mapping, from, date)) {
+    await cache.hasBackingData(state, mapping, from, date)) {
     return cache.result(state.last_status);
   }
   const cachedEntry = cache.entry(mapping.code);
   if (cachedEntry && cache.covers(cachedEntry, from, date) &&
-    cache.hasRangeData(cachedEntry, mapping, from, date)) {
+    await cache.hasRangeData(cachedEntry, mapping, from, date)) {
     return cache.result(cachedEntry.status);
   }
   return performFetch(mapping, from, date, { timeoutMs: options && options.timeoutMs });
@@ -106,13 +106,14 @@ async function ensureDate(mapping, date, options) {
 async function ensureHistory(mapping, endDate, days, options) {
   const to = endDate || todayIso();
   const from = addDays(to, -(days - 1 + DATE_LOOKBACK_DAYS));
-  const state = repository.getState(mapping.code);
-  if (cache.stateCovers(state, from, to) && cache.hasBackingData(state, mapping, from, to)) {
+  const state = await repository.getState(mapping.code);
+  if (cache.stateCovers(state, from, to) &&
+    await cache.hasBackingData(state, mapping, from, to)) {
     return cache.result(state.last_status);
   }
   const cachedEntry = cache.entry(mapping.code);
   if (cachedEntry && cache.covers(cachedEntry, from, to) &&
-    cache.hasRangeData(cachedEntry, mapping, from, to)) {
+    await cache.hasRangeData(cachedEntry, mapping, from, to)) {
     return cache.result(cachedEntry.status);
   }
   return performFetch(mapping, from, to, { timeoutMs: options && options.timeoutMs });

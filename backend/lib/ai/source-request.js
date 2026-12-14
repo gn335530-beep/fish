@@ -46,9 +46,9 @@ function sourcesFromTools(toolResults) {
   return sourcesOf(toolResults && toolResults.webResults);
 }
 
-function previousUser(conversationId, anchor) {
+async function previousUser(conversationId, anchor) {
   const anchorSeq = Number(anchor && anchor.seq);
-  return all("messages").filter(function (message) {
+  return (await all("messages")).filter(function (message) {
     return String(message.conversation_id) === String(conversationId) &&
       message.type === "text" &&
       message.sender_id !== "ai" &&
@@ -106,7 +106,7 @@ async function webSources(previous, options) {
 
 /* 下一句只要求來源：重查上一則問題對應的工具，不呼叫模型。 */
 async function previousReply(options) {
-  const previous = previousUser(options.conversationId, options.anchor);
+  const previous = await previousUser(options.conversationId, options.anchor);
   if (!previous) return noSources();
   const kind = sourceKindFor(previous.text);
   if (!kind || kind === "platform") return noSources();

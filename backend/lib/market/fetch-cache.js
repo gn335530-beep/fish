@@ -37,12 +37,12 @@ function stateCovers(state, from, to) {
 }
 
 /* 狀態說「抓成功」時，本機必須真的還有對應範圍的資料，否則視為失效。 */
-function hasBackingData(state, mapping, from, to) {
+async function hasBackingData(state, mapping, from, to) {
   if (!state || state.last_status !== "ok") return true;
   return repository.hasPricesInCodeRange(mapping.code, from, to);
 }
 
-function hasRangeData(cachedEntry, mapping, from, to) {
+async function hasRangeData(cachedEntry, mapping, from, to) {
   if (!cachedEntry) return false;
   if (cachedEntry.status !== "ok") return true;
   return repository.hasPricesInCodeRange(mapping.code, from, to);

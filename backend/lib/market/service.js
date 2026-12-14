@@ -16,7 +16,7 @@ async function getMarketPrice(options) {
     : { date: options.date, force: options.force === true, timeoutMs: options.timeoutMs };
   const fetched = await fetchService.ensureFor(mapping, fetchOptions);
 
-  const result = query.buildResult(Object.assign({}, options, { mapping: mapping }));
+  const result = await query.buildResult(Object.assign({}, options, { mapping: mapping }));
   if (fetched.status === "error" && !result.found) {
     return {
       found: false,

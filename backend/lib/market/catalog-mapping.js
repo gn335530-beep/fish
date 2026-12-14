@@ -21,7 +21,7 @@ async function resolveCode(code, options) {
   if (!ready.available) {
     return { error: "CATALOG_UNAVAILABLE", timedOut: ready.timedOut === true };
   }
-  const candidate = search.lookup(String(code)).candidates[0];
+  const candidate = (await search.lookup(String(code))).candidates[0];
   if (!candidate) return { error: "SPECIES_NOT_FOUND" };
   return { mapping: mappingFromCandidate(candidate) };
 }
@@ -31,7 +31,7 @@ async function resolveName(name, options) {
   if (!ready.available) {
     return { error: "CATALOG_UNAVAILABLE", timedOut: ready.timedOut === true };
   }
-  const candidates = search.lookup(name).candidates;
+  const candidates = (await search.lookup(name)).candidates;
   if (candidates.length === 0) return { error: "SPECIES_NOT_FOUND" };
   if (candidates.length > 1) return { error: "AMBIGUOUS_SPECIES", candidates: candidates };
   return { mapping: mappingFromCandidate(candidates[0]) };

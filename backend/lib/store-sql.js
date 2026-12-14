@@ -37,23 +37,29 @@ async function findById(client, collection, id) {
   return result.rows[0] ? result.rows[0].doc : null;
 }
 
-function insertSql(definition, row) {
+function insertManySql(definition, rows) {
   const names = columnNames(definition);
-  const projected = project(definition, row);
-  const params = names.map(function (name) { return projected[name]; });
-  const placeholders = params.map(function (_, index) { return "$" + (index + 1); });
-  params.push(JSON.stringify(row));
-  placeholders.push("$" + params.length);
+  const params = [];
+  const tuples = rows.map(function (row) {
+    const projected = project(definition, row);
+    const slots = names.map(function (name) {
+      params.push(projected[name]);
+      return "$" + params.length;
+    });
+    params.push(JSON.stringify(row));
+    slots.push("$" + params.length);
+    return "(" + slots.join(", ") + ")";
+  });
   return {
     text: "INSERT INTO " + tableSql(definition) +
-      " (" + names.map(quote).join(", ") + ", doc) VALUES (" + placeholders.join(", ") + ")",
+      " (" + names.map(quote).join(", ") + ", doc) VALUES " + tuples.join(", "),
     values: params
   };
 }
 
 async function insert(client, collection, row) {
   const definition = definitionFor(collection);
-  const statement = insertSql(definition, row);
+  const statement = insertManySql(definition, [row]);
   await client.query(statement.text, statement.values);
   return row;
 }
@@ -64,12 +70,17 @@ async function syncMessagesSequence(client) {
   await client.query("SELECT setval('messages_seq', $1, false)", [next]);
 }
 
+const REPLACE_BATCH_SIZE = 500;
+
 async function replaceAll(client, collection, rows) {
   const definition = definitionFor(collection);
   if (!definition) return rows;
   await client.query("DELETE FROM " + tableSql(definition));
-  for (const row of rows || []) {
-    await insert(client, collection, row);
+  const list = rows || [];
+  for (let start = 0; start < list.length; start += REPLACE_BATCH_SIZE) {
+    const batch = list.slice(start, start + REPLACE_BATCH_SIZE);
+    const statement = insertManySql(definition, batch);
+    await client.query(statement.text, statement.values);
   }
   if (collection === "messages") await syncMessagesSequence(client);
   return rows;

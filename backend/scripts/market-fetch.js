@@ -2,11 +2,17 @@
 /* 手動行情 CLI：npm run market:fetch -- <代碼或魚種> [--date YYYY-MM-DD] [--days 7|30]
    或 npm run market:fetch -- --status */
 
-require("../app"); // 初始化 store 與市場對照表
+const path = require("node:path");
+const { loadEnv } = require("../lib/env");
+const { createPool } = require("../lib/db");
+const { initializeDatabase } = require("../lib/startup");
 const fetchService = require("../lib/market/fetch");
 const repository = require("../lib/market/repository");
 const { resolveCode, resolveName } = require("../lib/market/catalog-mapping");
 const { parseIsoDate } = require("../lib/market/dates");
+
+loadEnv(path.join(__dirname, "..", "..", ".env"));
+loadEnv();
 
 function parseArgs(argv) {
   const out = { species: null, date: null, days: null, status: false };
@@ -20,8 +26,8 @@ function parseArgs(argv) {
   return out;
 }
 
-function printStatus() {
-  const rows = repository.allStates().sort(function (a, b) {
+async function printStatus() {
+  const rows = (await repository.allStates()).sort(function (a, b) {
     return Number(a.species_code) - Number(b.species_code);
   });
   if (rows.length === 0) {
@@ -62,41 +68,47 @@ async function resolveSpecies(value) {
 
 async function run() {
   const args = parseArgs(process.argv.slice(2));
-  if (args.status) {
-    printStatus();
-    return 0;
-  }
-  if (!args.species) {
-    console.error("用法：npm run market:fetch -- <代碼或魚種> [--date YYYY-MM-DD] [--days 7|30]");
-    return 1;
-  }
-  if (args.date && !parseIsoDate(args.date)) {
-    console.error("日期格式必須是 YYYY-MM-DD：" + args.date);
-    return 1;
-  }
-  if (args.days !== null && args.days !== 7 && args.days !== 30) {
-    console.error("--days 只接受 7 或 30");
-    return 1;
-  }
+  const pool = createPool();
+  try {
+    await initializeDatabase(pool);
+    if (args.status) {
+      await printStatus();
+      return 0;
+    }
+    if (!args.species) {
+      console.error("用法：npm run market:fetch -- <代碼或魚種> [--date YYYY-MM-DD] [--days 7|30]");
+      return 1;
+    }
+    if (args.date && !parseIsoDate(args.date)) {
+      console.error("日期格式必須是 YYYY-MM-DD：" + args.date);
+      return 1;
+    }
+    if (args.days !== null && args.days !== 7 && args.days !== 30) {
+      console.error("--days 只接受 7 或 30");
+      return 1;
+    }
 
-  const resolved = await resolveSpecies(args.species);
-  const mapping = resolved.mapping;
-  const result = await fetchService.ensureFor(mapping, {
-    date: args.date,
-    days: args.days
-  });
+    const resolved = await resolveSpecies(args.species);
+    const mapping = resolved.mapping;
+    const result = await fetchService.ensureFor(mapping, {
+      date: args.date,
+      days: args.days
+    });
 
-  const state = repository.getState(mapping.code);
-  const summary = {
-    species_code: mapping.code,
-    official_name: mapping.official_name,
-    status: result.status,
-    rows: result.rows.length,
-    last_trade_date: state ? state.last_trade_date : null,
-    error: result.error || null
-  };
-  console.log(JSON.stringify(summary, null, 2));
-  return result.status === "error" ? 1 : 0;
+    const state = await repository.getState(mapping.code);
+    const summary = {
+      species_code: mapping.code,
+      official_name: mapping.official_name,
+      status: result.status,
+      rows: result.rows.length,
+      last_trade_date: state ? state.last_trade_date : null,
+      error: result.error || null
+    };
+    console.log(JSON.stringify(summary, null, 2));
+    return result.status === "error" ? 1 : 0;
+  } finally {
+    await pool.end();
+  }
 }
 
 run().then(function (code) {

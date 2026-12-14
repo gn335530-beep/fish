@@ -18,7 +18,7 @@ async function run(args, ctx) {
   if (!ready.available) {
     return { found: false, query: name, candidates: [], reason: "CATALOG_UNAVAILABLE" };
   }
-  const candidates = search.lookup(name).candidates.map(brief);
+  const candidates = (await search.lookup(name)).candidates.map(brief);
   return { found: candidates.length > 0, query: name, candidates: candidates };
 }
 

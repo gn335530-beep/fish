@@ -68,7 +68,7 @@ async function prepareTurn(options, config, webEnabled, baseLog, started) {
     system: SYSTEM_PROMPT + localContext.dateLine() +
       (local.active && localPlace ? localContext.promptLine(localPlace) : ""),
     context: contextSummary(options.context),
-    messages: historyFor(options.conversation.id, options.message)
+    messages: await historyFor(options.conversation.id, options.message)
   };
   return {
     input: input,

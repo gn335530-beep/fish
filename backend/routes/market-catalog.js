@@ -3,11 +3,12 @@
 const express = require("express");
 const sync = require("../lib/market/catalog-sync");
 const search = require("../lib/market/catalog-search");
+const { asyncHandler } = require("../lib/async-handler");
 const { ok, fail } = require("../lib/http");
 
 const router = express.Router();
 
-router.get("/api/market/codes", async function (req, res) {
+router.get("/api/market/codes", asyncHandler(async function (req, res) {
   const query = req.query || {};
   const text = query.q === undefined ? "" : String(query.q).trim();
 
@@ -17,7 +18,7 @@ router.get("/api/market/codes", async function (req, res) {
     return;
   }
 
-  const found = search.lookup(text);
+  const found = await search.lookup(text);
   if (text && found.candidates.length === 0) {
     fail(res, 404, "SPECIES_NOT_FOUND", "查無此魚種代碼");
     return;
@@ -25,6 +26,6 @@ router.get("/api/market/codes", async function (req, res) {
 
   ok(res, { query: text || null, candidates: found.candidates },
     text ? "取得魚種候選成功" : "取得魚種代碼字典成功");
-});
+}));
 
 module.exports = router;
