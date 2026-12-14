@@ -17,13 +17,13 @@ const CHAT = {
 test.before(start);
 test.after(stop);
 /* LLM_HISTORY_LIMIT 已移除；刻意設成 30 驗證歷史仍固定只取 10 則。 */
-test.beforeEach(function () { h.reset({ LLM_HISTORY_LIMIT: 30 }); h.useJson(CHAT); });
+test.beforeEach(async function () { h.reset({ LLM_HISTORY_LIMIT: 30 }); h.useJson(CHAT); });
 
 test("歷史只取最近 10 則使用者／助手訊息，卡片以一行摘要取代", async function () {
   const room = await h.createRoom();
   for (let i = 1; i <= 8; i++) await h.sendUser(room.id, "問題" + i);
-  addMessage(room.id, { sender_id: "system", type: "system", text: "系統訊息不送模型" });
-  addMessage(room.id, {
+  await addMessage(room.id, { sender_id: "system", type: "system", text: "系統訊息不送模型" });
+  await addMessage(room.id, {
     sender_id: tokens.buyer,
     type: "image",
     image_url: "/uploads/photo.jpg",
@@ -58,7 +58,7 @@ test("歷史只取最近 10 則使用者／助手訊息，卡片以一行摘要�
 
 test("舊 product 卡在歷史只留下一般卡片摘要，不再描述商品", async function () {
   const room = await h.createRoom();
-  addMessage(room.id, {
+  await addMessage(room.id, {
     sender_id: "ai",
     type: "card",
     card: {

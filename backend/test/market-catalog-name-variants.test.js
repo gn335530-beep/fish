@@ -53,16 +53,16 @@ async function notFound(query) {
   assert.equal(res.body.code, "SPECIES_NOT_FOUND", query);
 }
 
-function isolated(rows) {
-  resetCatalog();
-  seedCatalog(rows);
+async function isolated(rows) {
+  await resetCatalog();
+  await seedCatalog(rows);
 }
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
-  resetCatalog();
-  seedCatalog(ROWS);
+test.beforeEach(async function () {
+  await resetCatalog();
+  await seedCatalog(ROWS);
 });
 
 test("「、」列舉的各段都能查到同一個代碼", async function () {
@@ -149,7 +149,7 @@ test("常見別名表的現行名稱也能查到", async function () {
 });
 
 test("「其他」開頭的名稱不拆段，完整名稱仍可查", async function () {
-  isolated([raw({ "品種代碼": 1169, "魚貨名稱": "其他魚類/下雜魚" })]);
+  await isolated([raw({ "品種代碼": 1169, "魚貨名稱": "其他魚類/下雜魚" })]);
 
   assert.deepEqual(await codesOf("其他魚類/下雜魚"), [1169]);
   await notFound("其他魚類");
@@ -157,14 +157,14 @@ test("「其他」開頭的名稱不拆段，完整名稱仍可查", async funct
 });
 
 test("「養殖」前綴展開成基底名稱，原字串仍可查", async function () {
-  isolated([raw({ "品種代碼": 4015, "魚貨名稱": "養殖白蝦" })]);
+  await isolated([raw({ "品種代碼": 4015, "魚貨名稱": "養殖白蝦" })]);
 
   assert.deepEqual(await codesOf("白蝦"), [4015]);
   assert.deepEqual(await codesOf("養殖白蝦"), [4015]);
 });
 
 test("括號裡的品質標記不單獨成為查詢名稱", async function () {
-  isolated([
+  await isolated([
     raw({ "品種代碼": 2203, "魚貨名稱": "石斑魚(野生)" }),
     raw({ "品種代碼": 1022, "魚貨名稱": "（進口）鮭魚" }),
     raw({ "品種代碼": 4014, "魚貨名稱": "白蝦(冷凍)" }),

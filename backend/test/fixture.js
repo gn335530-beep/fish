@@ -1,8 +1,6 @@
-/* 測試用資料庫：每個測試檔一份暫存 db.json，避免動到開發資料。 */
+/* 測試用初始資料：灌入 4 位使用者與 3 筆商品到每個測試檔自己的測試庫。 */
 
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
+const { setAll } = require("../lib/store");
 
 function user(id, username, displayName) {
   return {
@@ -38,26 +36,20 @@ function product(id, sellerId, name, quantity, price) {
   };
 }
 
-function createDb() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fishmatch-"));
-  const file = path.join(dir, "db.json");
-  const data = {
-    users: [
-      user(1, "0911111111", "使用者甲"),
-      user(2, "0922222222", "使用者乙"),
-      user(3, "0933333333", "使用者丙"),
-      user(4, "0944444444", "使用者丁")
-    ],
-    products: [
-      product("prd_a", 1, "石斑", 2, 2800),
-      product("prd_b", 1, "黑鯛", 2, 3060),
-      product("prd_c", 4, "花枝", 1, 500)
-    ],
-    conversations: [],
-    messages: []
-  };
-  fs.writeFileSync(file, JSON.stringify(data, null, 2));
-  return file;
+async function seedFixture() {
+  await setAll("users", [
+    user(1, "0911111111", "使用者甲"),
+    user(2, "0922222222", "使用者乙"),
+    user(3, "0933333333", "使用者丙"),
+    user(4, "0944444444", "使用者丁")
+  ]);
+  await setAll("products", [
+    product("prd_a", 1, "石斑", 2, 2800),
+    product("prd_b", 1, "黑鯛", 2, 3060),
+    product("prd_c", 4, "花枝", 1, 500)
+  ]);
+  await setAll("conversations", []);
+  await setAll("messages", []);
 }
 
-module.exports = { createDb: createDb };
+module.exports = { seedFixture: seedFixture };

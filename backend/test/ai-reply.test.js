@@ -15,7 +15,7 @@ const CHAT = {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () { h.reset(); });
+test.beforeEach(async function () { h.reset(); });
 
 test("未登入、非參與者與訊息不屬於房間都回 4xx", async function () {
   const room = await h.createRoom(tokens.buyer);

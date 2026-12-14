@@ -34,13 +34,13 @@ function listingContext(draftValue, overrides) {
 }
 
 test.before(start);
+test.after(resetCatalog);
 test.after(stop);
-test.beforeEach(function () {
-  resetCatalog();
-  seedCatalog(ROWS);
+test.beforeEach(async function () {
+  await resetCatalog();
+  await seedCatalog(ROWS);
   h.reset({ LLM_ENABLED: "true", GEMINI_API_KEY: "test-key" });
 });
-test.after(resetCatalog);
 
 test("魚種改變時即使價格已填，也先重新顯示行情卡", async function () {
   const room = await h.createRoom();

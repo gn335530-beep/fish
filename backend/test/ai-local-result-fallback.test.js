@@ -24,13 +24,13 @@ async function ask(text) {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset({ CWA_API_KEY: "test-key" });
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();
 });
-test.afterEach(function () {
+test.afterEach(async function () {
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();

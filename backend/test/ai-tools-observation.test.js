@@ -41,14 +41,14 @@ function obsStation(values) {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset({ CWA_API_KEY: "test-key" });
   openMeteo.resetFetcher();
   regionStore.clear();
-  buyerCity = findById("users", 2).city;
+  buyerCity = (await findById("users", 2)).city;
 });
-test.afterEach(function () {
-  patch("users", 2, { city: buyerCity || "新北市" });
+test.afterEach(async function () {
+  await patch("users", 2, { city: buyerCity || "新北市" });
   openMeteo.resetFetcher();
   regionStore.clear();
 });

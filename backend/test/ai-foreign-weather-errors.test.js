@@ -14,11 +14,11 @@ function webCall() {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset({ LLM_WEB_SEARCH: "true", TAVILY_API_KEY: "tvly-test" });
   web.resetFetcher();
 });
-test.afterEach(function () { web.resetFetcher(); });
+test.afterEach(async function () { web.resetFetcher(); });
 
 test("Tavily 逾時時國外天氣回查不到，不呼叫模型產生替代答案", async function () {
   const tavily = fakeTavily([], { error: c.timeoutError() });

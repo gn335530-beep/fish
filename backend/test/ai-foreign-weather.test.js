@@ -13,14 +13,14 @@ const c = require("./ai-conditions-helpers");
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset();
   web.resetFetcher();
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();
 });
-test.afterEach(function () {
+test.afterEach(async function () {
   web.resetFetcher();
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();

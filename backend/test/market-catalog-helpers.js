@@ -41,9 +41,9 @@ function useFailure() {
   return state;
 }
 
-function seedCatalog(rows) {
-  store.replace(buildEntries(rows));
-  store.saveState({
+async function seedCatalog(rows) {
+  await store.replace(buildEntries(rows));
+  await store.saveState({
     last_status: "ok",
     last_synced_at: new Date().toISOString(),
     last_attempt_at: new Date().toISOString(),
@@ -53,8 +53,8 @@ function seedCatalog(rows) {
   });
 }
 
-function resetCatalog() {
-  store.reset();
+async function resetCatalog() {
+  await store.reset();
   sync.reset();
   upstream.setFetcher(null);
 }

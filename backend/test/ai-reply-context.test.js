@@ -15,7 +15,7 @@ const CHAT = {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () { h.reset(); h.useJson(CHAT); });
+test.beforeEach(async function () { h.reset(); h.useJson(CHAT); });
 
 test("訊息與 context 的電話、Email、身分證與地址先遮蔽再送 provider", async function () {
   const room = await h.createRoom();

@@ -14,14 +14,14 @@ let buyerCity = "";
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset();
   openMeteo.resetFetcher();
   regionStore.clear();
-  buyerCity = findById("users", 2).city;
+  buyerCity = (await findById("users", 2)).city;
 });
-test.afterEach(function () {
-  patch("users", 2, { city: buyerCity || "新北市" });
+test.afterEach(async function () {
+  await patch("users", 2, { city: buyerCity || "新北市" });
   openMeteo.resetFetcher();
   regionStore.clear();
 });
@@ -83,7 +83,7 @@ test("海況直回縣市主要海域，含浪況、風、天氣與潮汐", async
 
 test("訊息中的明確海域優先，沒有縣市也能直回海況", async function () {
   h.reset();
-  patch("users", 2, { city: "" });
+  await patch("users", 2, { city: "" });
   const upstream = c.fakeOpenMeteo();
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, "臺灣海峽南部浪況如何？");
@@ -99,7 +99,7 @@ test("訊息中的明確海域優先，沒有縣市也能直回海況", async fu
 });
 
 test("內陸縣市或無法對應海域時先反問，不呼叫模型或 Open-Meteo", async function () {
-  patch("users", 2, { city: "台北市" });
+  await patch("users", 2, { city: "台北市" });
   const upstream = c.fakeOpenMeteo();
   h.useJson({ intent: "CHAT", slots: {}, reply_text: "不該呼叫", sources: [], tool_results: {} });
   const room = await h.createRoom(tokens.buyer);

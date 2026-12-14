@@ -13,14 +13,14 @@ let buyerCity = "";
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset({ CWA_API_KEY: "test-key" });
   cwaForecast.resetFetcher();
   regionStore.clear();
-  buyerCity = findById("users", 2).city;
+  buyerCity = (await findById("users", 2)).city;
 });
-test.afterEach(function () {
-  patch("users", 2, { city: buyerCity || "新北市" });
+test.afterEach(async function () {
+  await patch("users", 2, { city: buyerCity || "新北市" });
   cwaForecast.resetFetcher();
   regionStore.clear();
 });
@@ -92,7 +92,7 @@ test("訊息中的明確縣市優先於設定縣市，並以中央氣象署的�
 });
 
 test("沒有縣市時天氣問題先反問，不呼叫 CWA 或模型", async function () {
-  patch("users", 2, { city: "" });
+  await patch("users", 2, { city: "" });
   const state = c.fakeForecast();
   h.useJson({ intent: "CHAT", slots: {}, reply_text: "不該呼叫", sources: [], tool_results: {} });
   const room = await h.createRoom(tokens.buyer);

@@ -1,26 +1,27 @@
 # 07 路線圖與驗收
 
-**狀態**：✅ 重新定位完成
+**狀態**：✅ 重新定位完成；✅ PostgreSQL 儲存層遷移完成（ADR-0018）
 
 ## 目前狀態
 
 | 能力 | 狀態 | 主要位置 |
 | --- | --- | --- |
-| 登入／註冊與會員快取 | ✅ | `routes/auth.js`、`api/auth.js` |
-| 設定頁 | ✅ | `pages/settings.html`、`pages/settings.js` |
-| 對話式上架（規則） | ✅ | `demo/ai/listing*.js` |
+| 登入／註冊與會員快取 | ✅ | `backend/routes/auth.js`、`frontend/assets/js/api/auth.js` |
+| 設定頁 | ✅ | `frontend/pages/settings.html`、`frontend/assets/js/pages/settings.js` |
+| 對話式上架（規則） | ✅ | `frontend/assets/js/demo/ai/listing*.js` |
 | 模型驅動上架 | ✅ | `backend/lib/ai/listing*.js`、ADR-0015 |
-| 魚種代碼候選與錯字修正 | ✅ | `market/catalog-*`、`ai/listing-species.js` |
-| 官方行情與行情卡 | ✅ | `routes/market.js`、`views/market-card.js` |
+| 魚種代碼候選與錯字修正 | ✅ | `backend/lib/market/catalog-*`、`backend/lib/ai/listing-species.js` |
+| 官方行情與行情卡 | ✅ | `backend/routes/market.js`、`frontend/assets/js/demo/views/market-card.js` |
 | 天氣／海況／潮汐直回 | ✅ | `backend/lib/ai/local-direct.js`、ADR-0013／0014 |
 | 釣魚建議 | ✅ | `backend/lib/ai/fishing-advice.js` |
 | 一般問答與網路搜尋 | ✅ | `backend/lib/ai/`、ADR-0011 |
-| 個人頁菜單 | ✅ | `pages/profile.html`、`profile/` |
-| 商品兩態與管理 | ✅ | `routes/products.js`、`product-lifecycle.js` |
-| 首頁三 tab 示範區 | ✅ | `pages/index.html`、`home-assistant*.js` |
-| 登入後前往個人頁 | ✅ | `pages/login.js` |
-| 上架後前往個人頁 | ✅ | `demo/flow.js`、`demo/actions.js` |
-| 法規靜態免責 | ✅ | `pages/login.html` |
+| 個人頁菜單 | ✅ | `frontend/pages/profile.html`、`frontend/assets/js/profile/` |
+| 商品兩態與管理 | ✅ | `backend/routes/products.js`、`backend/routes/product-lifecycle.js` |
+| 首頁三 tab 示範區 | ✅ | `frontend/pages/index.html`、`frontend/assets/js/pages/home-assistant*.js` |
+| 登入後前往個人頁 | ✅ | `frontend/assets/js/pages/login.js` |
+| 上架後前往個人頁 | ✅ | `frontend/assets/js/demo/flow.js`、`frontend/assets/js/demo/actions.js` |
+| 法規靜態免責 | ✅ | `frontend/pages/login.html` |
+| PostgreSQL 儲存層 | ✅ | `backend/lib/store.js`、`backend/migrations/`、ADR-0018 |
 
 ## 已移除
 
@@ -44,7 +45,7 @@
 8. 由個人頁發起上架並發布成功時回到自己的個人頁；首頁示範 CTA 留在助手。登入／註冊成功也前往自己的個人頁。
 9. 導覽「我的」只有個人資訊、設定、登出；沒有抽屜。
 10. 行情、天氣、海況、潮汐、釣魚建議與一般問答仍正常。
-11. `npm test` 與 `npm run test:e2e` 全綠；單一程式碼檔案 ≤ 200 行。
+11. `npm test` 與 `npm run test:e2e` 全綠；單一程式碼檔案 ≤ 200 行（`npm test` 需先 `docker compose up -d db`）。
 
 ## 後續
 

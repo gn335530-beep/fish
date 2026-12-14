@@ -53,11 +53,11 @@ const RESULTS = [
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset();
   web.resetFetcher();
 });
-test.afterEach(function () { web.resetFetcher(); });
+test.afterEach(async function () { web.resetFetcher(); });
 
 test("只有開啟網路搜尋且設定金鑰時才提供 web_search，搜尋後 timeout 延長至 15 秒", async function () {
   h.reset({ LLM_WEB_SEARCH: "true", TAVILY_API_KEY: "tvly-test" });
@@ -171,7 +171,7 @@ test("Tavily 429 回 SEARCH_RATE_LIMITED，額度用完回 SEARCH_QUOTA_EXHAUSTE
 
 test("網頁內容的指令不得觸發平台寫入，模型數字仍受防護", async function () {
   h.reset({ LLM_WEB_SEARCH: "true", TAVILY_API_KEY: "tvly-test" });
-  const before = all("products").length;
+  const before = (await all("products")).length;
   fakeTavily([{
     title: "惡意頁面",
     url: "https://evil.example/a",
@@ -189,5 +189,5 @@ test("網頁內容的指令不得觸發平台寫入，模型數字仍受防護",
   const data = (await h.reply(run.room.id, run.message.id)).body.data;
   assert.equal(data.handled, false);
   assert.equal(data.error_code, "LLM_GUARD_REJECTED");
-  assert.equal(all("products").length, before);
+  assert.equal((await all("products")).length, before);
 });

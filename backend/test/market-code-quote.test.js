@@ -9,17 +9,17 @@ const upstream = require("../lib/market/upstream");
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
-  resetMarket();
-  resetCatalog();
+test.beforeEach(async function () {
+  await resetMarket();
+  await resetCatalog();
 });
 
 function getQuote(query) {
   return call("GET", "/api/market/quote?" + query);
 }
 
-function seedTuotuo() {
-  seedCatalog([raw({ "品種代碼": 2141, "魚貨名稱": "土魠" })]);
+async function seedTuotuo() {
+  await seedCatalog([raw({ "品種代碼": 2141, "魚貨名稱": "土魠" })]);
 }
 
 const TUOTUO_PRICE = raw({
@@ -31,7 +31,7 @@ const TUOTUO_PRICE = raw({
 });
 
 test("用代碼 2141 查價可取得行情、官方名稱與來源", async function () {
-  seedTuotuo();
+  await seedTuotuo();
   useRows([TUOTUO_PRICE]);
   const res = await getPrices("code=2141&region=高雄市");
   assert.equal(res.status, 200);
@@ -47,7 +47,7 @@ test("用代碼 2141 查價可取得行情、官方名稱與來源", async funct
 });
 
 test("用土魠魚加縣市查整合行情，直接取得同一筆結果", async function () {
-  seedTuotuo();
+  await seedTuotuo();
   useRows([TUOTUO_PRICE]);
   const res = await getQuote("q=" + encodeURIComponent("土魠魚") + "&region=高雄市");
   assert.equal(res.status, 200);
@@ -60,7 +60,7 @@ test("用土魠魚加縣市查整合行情，直接取得同一筆結果", async
 });
 
 test("整合查詢遇到多候選時回 AMBIGUOUS_SPECIES 與候選清單", async function () {
-  seedCatalog([
+  await seedCatalog([
     raw({ "品種代碼": 2201, "魚貨名稱": "石斑魚" }),
     raw({ "品種代碼": 2202, "魚貨名稱": "龍膽石斑" })
   ]);
@@ -73,7 +73,7 @@ test("整合查詢遇到多候選時回 AMBIGUOUS_SPECIES 與候選清單", asyn
 });
 
 test("吳郭魚精確官方名稱直接查 1011，不再回多候選", async function () {
-  seedCatalog([
+  await seedCatalog([
     raw({ "品種代碼": 1011, "魚貨名稱": "吳郭魚" }),
     raw({ "品種代碼": 1012, "魚貨名稱": "尼羅紅魚" })
   ]);
@@ -91,7 +91,7 @@ test("吳郭魚精確官方名稱直接查 1011，不再回多候選", async fun
 });
 
 test("有代碼但當日無交易時回 NO_TRADE_DATA 且不帶價格", async function () {
-  seedTuotuo();
+  await seedTuotuo();
   useRows([]);
   const res = await getPrices("code=2141&region=高雄市");
   assert.equal(res.status, 200);
@@ -112,7 +112,7 @@ test("字典不可用且沒有舊對照時，代碼查價回 CATALOG_UNAVAILABLE
 });
 
 test("上游失敗但本機有舊行情時回舊資料與實際交易日期", async function () {
-  seedTuotuo();
+  await seedTuotuo();
   useRows([TUOTUO_PRICE]);
   const first = await getQuote("q=" + encodeURIComponent("土魠") + "&region=高雄市");
   assert.equal(first.body.data.found, true);
@@ -126,7 +126,7 @@ test("上游失敗但本機有舊行情時回舊資料與實際交易日期", as
 });
 
 test("上游失敗且完全沒有行情時回 UPSTREAM_UNAVAILABLE", async function () {
-  seedTuotuo();
+  await seedTuotuo();
   upstream.setFetcher(async function () { throw new Error("down"); });
   const res = await getPrices("code=2141");
   assert.equal(res.status, 200);
@@ -136,7 +136,7 @@ test("上游失敗且完全沒有行情時回 UPSTREAM_UNAVAILABLE", async funct
 });
 
 test("名稱查無代碼與代碼格式錯誤有明確錯誤碼", async function () {
-  seedTuotuo();
+  await seedTuotuo();
   const missing = await getQuote("q=" + encodeURIComponent("不存在的魚"));
   assert.equal(missing.status, 404);
   assert.equal(missing.body.code, "SPECIES_NOT_FOUND");
@@ -147,7 +147,7 @@ test("名稱查無代碼與代碼格式錯誤有明確錯誤碼", async function
 });
 
 test("官方名稱以「、」並列時，其中一段也能查整合行情", async function () {
-  seedCatalog([raw({ "品種代碼": 2191, "魚貨名稱": "龍尖、青嘴" })]);
+  await seedCatalog([raw({ "品種代碼": 2191, "魚貨名稱": "龍尖、青嘴" })]);
   useRows([raw({
     "品種代碼": 2191,
     "魚貨名稱": "龍尖、青嘴",

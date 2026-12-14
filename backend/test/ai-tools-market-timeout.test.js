@@ -11,8 +11,8 @@ function marketCall() {
   return { name: "get_market_price", args: { species_name: "石斑魚", region: "高雄市" } };
 }
 
-function seedGrouper() {
-  seedCatalog([raw({ "品種代碼": 2201, "魚貨名稱": "石斑魚" })]);
+async function seedGrouper() {
+  await seedCatalog([raw({ "品種代碼": 2201, "魚貨名稱": "石斑魚" })]);
 }
 
 async function askRoom() {
@@ -23,12 +23,12 @@ async function askRoom() {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset();
-  resetMarket();
-  seedGrouper();
+  await resetMarket();
+  await seedGrouper();
 });
-test.afterEach(function () { resetMarket(); });
+test.afterEach(async function () { await resetMarket(); });
 
 test("行情上游逾時回 LLM_TIMEOUT，端點在期限內 fallback", async function () {
   h.reset({ LLM_TIMEOUT_MS: 80 });
@@ -71,7 +71,7 @@ test("期限用完後不再呼叫行情上游", async function () {
 
 test("代碼字典同步逾時也回 LLM_TIMEOUT", async function () {
   h.reset({ LLM_TIMEOUT_MS: 80 });
-  resetCatalog();
+  await resetCatalog();
   const state = { calls: 0 };
   upstream.setFetcher(async function () {
     state.calls += 1;

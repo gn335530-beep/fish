@@ -26,7 +26,7 @@ const SENSITIVE =
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () { h.reset(); });
+test.beforeEach(async function () { h.reset(); });
 
 test("一般句子原樣送出，電話、Email、身分證與地址換成 [已遮蔽]", async function () {
   h.useJson(CHAT);

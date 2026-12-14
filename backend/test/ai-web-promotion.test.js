@@ -38,7 +38,7 @@ async function askAndReply(text) {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset({ LLM_WEB_SEARCH: "true", TAVILY_API_KEY: "tvly-test" });
   web.setFetcher(async function () {
     return {
@@ -48,7 +48,7 @@ test.beforeEach(function () {
     };
   });
 });
-test.afterEach(function () { web.resetFetcher(); });
+test.afterEach(async function () { web.resetFetcher(); });
 
 test("模型回 CHAT 但成功使用 web_search 時升級為 WEB，預設不附來源", async function () {
   h.useSequence([{ tool_calls: [webCall()] }, output()]);

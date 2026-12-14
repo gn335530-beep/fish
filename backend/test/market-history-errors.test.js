@@ -8,9 +8,9 @@ const { raw, useRows, resetMarket, seedGrouperCatalog, getPrices, priceFields, u
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
-  resetMarket();
-  seedGrouperCatalog();
+test.beforeEach(async function () {
+  await resetMarket();
+  await seedGrouperCatalog();
 });
 
 test("include=history 回最近 N 個日曆天內的交易日，依日期升冪", async function () {

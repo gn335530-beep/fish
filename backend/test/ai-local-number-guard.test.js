@@ -22,7 +22,7 @@ function safeWeatherPayload() {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset({ CWA_API_KEY: "test-key" });
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
@@ -30,7 +30,7 @@ test.beforeEach(function () {
   c.fakeOpenMeteo({ weather: safeWeatherPayload() });
   c.fakeTide();
 });
-test.afterEach(function () {
+test.afterEach(async function () {
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();

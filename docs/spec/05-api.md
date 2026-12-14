@@ -2,7 +2,7 @@
 
 **狀態**：✅ 已實作
 
-所有回應為 JSON：成功 `{ success: true, message, data }`，失敗 `{ success: false, code, message }`。除公開端點外需 `Authorization: Bearer <token>`。
+所有回應為 JSON：成功 `{ success: true, message, data }`，失敗 `{ success: false, code, message }`。除公開端點外需 `Authorization: Bearer <token>`。只開放下列 `/api/*` 與 `/uploads`；其他路徑（含舊 json-server 預設路由）一律回 404 `NOT_FOUND`。
 
 ## 端點
 

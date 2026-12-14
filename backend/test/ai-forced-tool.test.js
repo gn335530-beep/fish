@@ -10,7 +10,7 @@ const CHAT = { intent: "CHAT", slots: {}, reply_text: "好的。", sources: [], 
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () { h.reset(); });
+test.beforeEach(async function () { h.reset(); });
 
 async function ask(text, overrides) {
   h.reset(overrides);

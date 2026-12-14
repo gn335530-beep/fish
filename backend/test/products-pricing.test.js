@@ -8,8 +8,8 @@ const { create } = require("./product-helpers");
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
-  resetMarket();
+test.beforeEach(async function () {
+  await resetMarket();
   useRows([]);
 });
 

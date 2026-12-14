@@ -21,25 +21,25 @@ let buyerCity = "";
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset();
   openMeteo.resetFetcher();
   regionStore.clear();
-  buyerCity = findById("users", 2).city;
+  buyerCity = (await findById("users", 2)).city;
 });
 
-test.afterEach(function () {
-  patch("users", 2, { city: buyerCity || "新北市" });
+test.afterEach(async function () {
+  await patch("users", 2, { city: buyerCity || "新北市" });
   openMeteo.resetFetcher();
   regionStore.clear();
 });
 
-function withoutCity() {
-  patch("users", 2, { city: "" });
+async function withoutCity() {
+  await patch("users", 2, { city: "" });
 }
 
 test("平台問題優先於地區分類，不反問也不帶入縣市", async function () {
-  withoutCity();
+  await withoutCity();
   const room = await h.createRoom(tokens.buyer);
 
   for (const text of ["最新行情", "我要賣魚，今天天氣如何？", "最新新聞行情"]) {
@@ -55,7 +55,7 @@ test("平台問題優先於地區分類，不反問也不帶入縣市", async fu
 });
 
 test("平台問題即使模型呼叫在地工具，也不反問縣市", async function () {
-  withoutCity();
+  await withoutCity();
   const upstream = c.fakeOpenMeteo();
   h.useSequence([
     { tool_calls: [c.conditionsCall("weather")] },
@@ -89,7 +89,7 @@ test("非地區問題若模型自行呼叫在地工具，不再拒絕，改以�
 });
 
 test("一般新聞沒有縣市時不反問，並走網路搜尋", async function () {
-  withoutCity();
+  await withoutCity();
   const room = await h.createRoom(tokens.buyer);
 
   for (const text of ["NBA 新聞", "今天有什麼新聞？"]) {
@@ -107,7 +107,7 @@ test("一般新聞沒有縣市時不反問，並走網路搜尋", async function
 });
 
 test("在地新聞或地方新聞沒有縣市時仍反問", async function () {
-  withoutCity();
+  await withoutCity();
   const room = await h.createRoom(tokens.buyer);
 
   for (const text of ["在地新聞", "地方新聞"]) {
@@ -122,7 +122,7 @@ test("在地新聞或地方新聞沒有縣市時仍反問", async function () {
 });
 
 test("在地新聞有暫存縣市時帶入縣市並走網路搜尋", async function () {
-  withoutCity();
+  await withoutCity();
   const room = await h.createRoom(tokens.buyer);
   regionStore.rememberCity(room.id, "高雄市");
   h.reset({ LLM_WEB_SEARCH: true, TAVILY_API_KEY: "test" });
@@ -138,7 +138,7 @@ test("在地新聞有暫存縣市時帶入縣市並走網路搜尋", async funct
 });
 
 test("天氣、海況、潮汐與釣魚建議沒有縣市時仍反問", async function () {
-  withoutCity();
+  await withoutCity();
   const room = await h.createRoom(tokens.buyer);
 
   for (const text of ["今天天氣如何？", "今天海況如何？", "今天潮汐如何？", "適合釣魚嗎？"]) {

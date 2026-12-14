@@ -91,7 +91,7 @@ test("同步失敗但已有舊字典時，查詢仍可用且不反覆重試", as
   usePages([[raw({ "魚貨名稱": "土魠" })]]);
   assert.equal((await getCodes("土魠")).status, 200);
 
-  store.saveState({
+  await store.saveState({
     last_synced_at: new Date(Date.now() - sync.TTL_MS - 1000).toISOString(),
     last_attempt_at: new Date(Date.now() - sync.TTL_MS - 1000).toISOString()
   });
@@ -101,7 +101,7 @@ test("同步失敗但已有舊字典時，查詢仍可用且不反覆重試", as
   const res = await getCodes("土魠");
   assert.equal(res.status, 200);
   assert.equal(res.body.data.candidates[0].official_name, "土魠");
-  assert.equal(store.getState().last_status, "error");
+  assert.equal((await store.getState()).last_status, "error");
 
   const again = await getCodes("土魠");
   assert.equal(again.status, 200);
@@ -112,7 +112,7 @@ test("上游成功但回空資料時，不覆蓋既有字典", async function ()
   usePages([[raw({ "魚貨名稱": "土魠" })]]);
   assert.equal((await getCodes("土魠")).status, 200);
 
-  store.saveState({
+  await store.saveState({
     last_synced_at: new Date(Date.now() - sync.TTL_MS - 1000).toISOString(),
     last_attempt_at: new Date(Date.now() - sync.TTL_MS - 1000).toISOString()
   });
@@ -122,5 +122,5 @@ test("上游成功但回空資料時，不覆蓋既有字典", async function ()
   const res = await getCodes("土魠");
   assert.equal(res.status, 200);
   assert.equal(res.body.data.candidates[0].official_name, "土魠");
-  assert.equal(store.getState().last_status, "error");
+  assert.equal((await store.getState()).last_status, "error");
 });

@@ -26,13 +26,13 @@ function listingContext(draftValue, overrides) {
 }
 
 test.before(start);
+test.after(resetCatalog);
 test.after(stop);
-test.beforeEach(function () {
-  resetCatalog();
-  seedCatalog(ROWS);
+test.beforeEach(async function () {
+  await resetCatalog();
+  await seedCatalog(ROWS);
   h.reset({ LLM_ENABLED: "true", GEMINI_API_KEY: "test-key" });
 });
-test.after(resetCatalog);
 
 test("非價格欄位齊、行情卡未顯示時，模型問價仍先進行情階段", async function () {
   const room = await h.createRoom();

@@ -53,7 +53,7 @@ test("助手房不出現在別人的收件匣", async function () {
 });
 
 test("舊的交易房不會出現在對話清單", async function () {
-  insert("conversations", {
+  await insert("conversations", {
     id: "conv_legacy_deal",
     type: "deal",
     user_ids: [2],

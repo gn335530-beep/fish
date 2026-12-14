@@ -20,12 +20,12 @@ const ROWS = [
   raw({ "品種代碼": 1021, "魚貨名稱": "鮭魚" })
 ];
 
-function seed() {
-  seedCatalog(ROWS);
+async function seed() {
+  await seedCatalog(ROWS);
 }
 
 test("精確官方名稱、常見別名與數字代碼都能查到", async function () {
-  seed();
+  await seed();
 
   const byName = await getCodes("土魠");
   assert.equal(byName.status, 200);
@@ -43,13 +43,13 @@ test("精確官方名稱、常見別名與數字代碼都能查到", async funct
 });
 
 test("吳郭魚與鮭魚等官方名稱也能查到候選", async function () {
-  seed();
+  await seed();
   assert.equal((await getCodes("吳郭魚")).body.data.candidates[0].species_code, 1051);
   assert.equal((await getCodes("鮭魚")).body.data.candidates[0].species_code, 1021);
 });
 
 test("精確官方名稱優先，不併入其他魚種的常見別名", async function () {
-  seedCatalog([
+  await seedCatalog([
     raw({ "品種代碼": 1011, "魚貨名稱": "吳郭魚" }),
     raw({ "品種代碼": 1012, "魚貨名稱": "尼羅紅魚" })
   ]);
@@ -62,14 +62,14 @@ test("精確官方名稱優先，不併入其他魚種的常見別名", async fu
 });
 
 test("沒有精確官方名稱時，常見別名仍可 fallback", async function () {
-  seedCatalog([raw({ "品種代碼": 1012, "魚貨名稱": "尼羅紅魚" })]);
+  await seedCatalog([raw({ "品種代碼": 1012, "魚貨名稱": "尼羅紅魚" })]);
   assert.deepEqual((await getCodes("吳郭魚")).body.data.candidates.map(function (row) {
     return row.species_code;
   }), [1012]);
 });
 
 test("石斑這類名稱回傳多個候選，順序固定且不自動選第一個", async function () {
-  seed();
+  await seed();
   const res = await getCodes("石斑");
   assert.equal(res.status, 200);
   assert.deepEqual(res.body.data.candidates.map(function (row) {
@@ -78,7 +78,7 @@ test("石斑這類名稱回傳多個候選，順序固定且不自動選第一�
 });
 
 test("同名多代碼時全部回傳並以代碼排序", async function () {
-  seedCatalog([
+  await seedCatalog([
     raw({ "品種代碼": 2202, "魚貨名稱": "石斑" }),
     raw({ "品種代碼": 2201, "魚貨名稱": "石斑" })
   ]);
@@ -89,7 +89,7 @@ test("同名多代碼時全部回傳並以代碼排序", async function () {
 });
 
 test("候選包含代碼、官方名稱與養殖旗標", async function () {
-  seed();
+  await seed();
   const seabass = await getCodes("海鱸");
   assert.equal(seabass.status, 200);
   assert.deepEqual(seabass.body.data.candidates[0], {
@@ -106,7 +106,7 @@ test("候選包含代碼、官方名稱與養殖旗標", async function () {
 });
 
 test("省略 q 時回傳完整字典", async function () {
-  seed();
+  await seed();
   const res = await getCodes();
   assert.equal(res.status, 200);
   assert.equal(res.body.data.candidates.length, 8);

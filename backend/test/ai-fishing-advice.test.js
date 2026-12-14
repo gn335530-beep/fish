@@ -14,13 +14,13 @@ const ADVICE = "浪高 1.5 公尺、陣風 4 級；滿潮 09:12、21:30，乾潮
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset();
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();
 });
-test.afterEach(function () {
+test.afterEach(async function () {
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();

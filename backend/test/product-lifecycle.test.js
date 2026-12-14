@@ -29,25 +29,25 @@ function product(id, overrides) {
   }, overrides || {});
 }
 
-function seed(products) {
-  setAll("products", products);
+async function seed(products) {
+  await setAll("products", products);
 }
 
 test.before(start);
 test.after(stop);
 
-test("既有商品回填 listed_at 為 created_at", function () {
-  seed([product("prd_old", { listed_at: undefined })]);
-  normalizeProductData();
+test("既有商品回填 listed_at 為 created_at", async function () {
+  await seed([product("prd_old", { listed_at: undefined })]);
+  await normalizeProductData();
 
-  const row = all("products")[0];
+  const row = (await all("products"))[0];
   assert.equal(row.created_at, "2026-10-25T05:00:00.000Z");
   assert.equal(row.listed_at, row.created_at);
   assert.equal(row.delisted_at, null);
 });
 
 test("公開列表只回上架中，單筆仍可讀已下架", async function () {
-  seed([
+  await seed([
     product("prd_active", { listed_at: "2026-10-25T01:00:00.000Z" }),
     product("prd_delisted", { listed_at: "2026-10-25T02:00:00.000Z", delisted_at: "2026-10-26T00:00:00.000Z" })
   ]);
@@ -64,7 +64,7 @@ test("公開列表只回上架中，單筆仍可讀已下架", async function ()
 });
 
 test("公開列表用 listed_at 由新到舊排序，seller_id 只回上架中商品", async function () {
-  seed([
+  await seed([
     product("prd_old", { listed_at: "2026-10-24T00:00:00.000Z" }),
     product("prd_new", { listed_at: "2026-10-26T00:00:00.000Z" }),
     product("prd_other", { seller_id: 4 }),
@@ -76,7 +76,7 @@ test("公開列表用 listed_at 由新到舊排序，seller_id 只回上架中�
 });
 
 test("上架紀錄只回自己的商品，含兩種狀態並依 listed_at 排序", async function () {
-  seed([
+  await seed([
     product("prd_delisted", { listed_at: "2026-10-24T00:00:00.000Z", delisted_at: "2026-10-25T00:00:00.000Z" }),
     product("prd_active", { listed_at: "2026-10-26T00:00:00.000Z" }),
     product("prd_other", { seller_id: 4 })
@@ -101,7 +101,7 @@ test("未登入不能讀上架紀錄", async function () {
 });
 
 test("建立商品時 listed_at 等於上架時間，且沒有已售欄位", async function () {
-  seed([]);
+  await seed([]);
   const result = await create();
   assert.equal(result.status, 201);
   assert.ok(Number.isFinite(Date.parse(result.body.data.listed_at)));

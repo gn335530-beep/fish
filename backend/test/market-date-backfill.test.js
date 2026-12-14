@@ -36,9 +36,9 @@ function useRangeRows(rows) {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
-  resetMarket();
-  seedGrouperCatalog();
+test.beforeEach(async function () {
+  await resetMarket();
+  await seedGrouperCatalog();
 });
 
 test("冷資料庫查星期日回上一個交易日與實際 trade_date", async function () {
@@ -98,5 +98,5 @@ test("同一天並行查詢只發一次上游 request", async function () {
   assert.equal(calls, 1);
   assert.equal(results[0].body.data.trade_date, "2026-10-23");
   assert.equal(results[1].body.data.trade_date, "2026-10-23");
-  assert.equal(repository.allPrices().length, 1);
+  assert.equal((await repository.allPrices()).length, 1);
 });

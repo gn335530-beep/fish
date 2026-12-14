@@ -14,16 +14,16 @@ let buyerCity = "";
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset({ LLM_ENABLED: false, CWA_API_KEY: "test-key" });
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();
-  buyerCity = findById("users", 2).city;
-  patch("users", 2, { city: "" });
+  buyerCity = (await findById("users", 2)).city;
+  await patch("users", 2, { city: "" });
 });
-test.afterEach(function () {
-  patch("users", 2, { city: buyerCity || "新北市" });
+test.afterEach(async function () {
+  await patch("users", 2, { city: buyerCity || "新北市" });
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();
@@ -43,7 +43,7 @@ test("LLM 關閉時回答縣市得到已記住，再問天氣仍直回且不寫�
   assert.equal(data.handled, true, JSON.stringify(data));
   assert.match(data.reply_text, /已記住你在高雄市/);
   assert.equal(data.error_code, null);
-  assert.equal(findById("users", 2).city, "");
+  assert.equal((await findById("users", 2)).city, "");
   assert.equal(regionStore.cityOf(room.id), "高雄市");
 
   message = await h.sendUser(room.id, "今天天氣如何？");
@@ -56,7 +56,7 @@ test("LLM 關閉時回答縣市得到已記住，再問天氣仍直回且不寫�
 });
 
 test("LLM 關閉時回答海域得到已記住，再問海況仍直回", async function () {
-  patch("users", 2, { city: "台北市" });
+  await patch("users", 2, { city: "台北市" });
   const upstream = c.fakeOpenMeteo();
   c.fakeTide();
   const room = await h.createRoom(tokens.buyer);
@@ -73,7 +73,7 @@ test("LLM 關閉時回答海域得到已記住，再問海況仍直回", async f
   assert.match(data.reply_text, /已記住/);
   assert.match(data.reply_text, /臺灣北部海面/);
   assert.equal(data.error_code, null);
-  assert.equal(findById("users", 2).city, "台北市");
+  assert.equal((await findById("users", 2)).city, "台北市");
 
   message = await h.sendUser(room.id, "今天海況如何？");
   data = (await h.reply(room.id, message.id)).body.data;

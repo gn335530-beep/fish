@@ -22,9 +22,11 @@
 
 - 程式與資料模型大幅簡化：`deals`、`reviews`、交易房、評價卡、法規確認欄位與相關 UI 都刪除。
 - 使用者少掉站內成交與信用機制；需要交易時自行在站外處理。
-- `db.json` 不提供舊資料遷移；改版後刪除重建種子即可。
+- 不提供舊資料遷移；改版後從 `db.seed.json` 重建。
 - AI 助手的工具與意圖集合縮小，行情與在地資訊能力不變。
 - 文件、GLOSSARY、API 與測試都以此定位為唯一來源。
+
+> **後續（2026-12-15）**：持久層已從 json-server 遷移至 PostgreSQL（見 [ADR-0018](0018-postgresql-jsonb-store.md)），不改變本 ADR 的產品定位；「`db.json` 不提供舊資料遷移」仍成立，遷移後以 `db.seed.json` 與 schema migration 重建。
 
 ## 取代的決策
 

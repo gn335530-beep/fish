@@ -19,7 +19,7 @@ test("會員資料不再有 seller_terms_accepted_at 欄位", async function () 
 });
 
 test("舊資料的 seller_terms_accepted_at 也不外洩", async function () {
-  patch("users", 2, { seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
+  await patch("users", 2, { seller_terms_accepted_at: "2026-10-27T00:00:00.000Z" });
   const me = await call("GET", "/api/auth/me", { token: tokens.buyer });
   assert.equal(hasField(me.body.data), false);
 

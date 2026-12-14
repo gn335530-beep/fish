@@ -59,7 +59,7 @@ const SIMPLE = {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset({ LLM_ENABLED: "true", GEMINI_API_KEY: "test-key" });
 });
 

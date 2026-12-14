@@ -11,9 +11,9 @@ const { raw, useRows, resetMarket, seedGrouperCatalog, getPrices, mapping } = re
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
-  resetMarket();
-  seedGrouperCatalog();
+test.beforeEach(async function () {
+  await resetMarket();
+  await seedGrouperCatalog();
 });
 
 test("行情 API 每次查詢都重新抓上游", async function () {
@@ -32,7 +32,7 @@ test("state 說成功但行情已被刪除時會重新抓取", async function ()
   assert.equal(first.status, "ok");
   assert.equal(fetcher.calls, 1);
 
-  setAll("market_prices", []);
+  await setAll("market_prices", []);
   fetchService.resetCache();
 
   const second = await fetchService.ensureDate(mapping, "2026-10-22");
@@ -71,7 +71,7 @@ test("強制重抓時 state 會記錄最新的抓取結果", async function () {
   const fetcher = useRows([raw({ "交易日期": "1151027" })]);
   await getPrices("code=2201&region=高雄市");
 
-  const state = repository.getState(mapping.code);
+  const state = await repository.getState(mapping.code);
   assert.equal(fetcher.calls, 1);
   assert.equal(state.last_status, "ok");
   assert.equal(state.last_trade_date, "2026-10-27");

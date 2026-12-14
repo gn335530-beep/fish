@@ -30,9 +30,9 @@ function useRows(rows) {
   return state;
 }
 
-function resetMarket() {
-  setAll("market_prices", []);
-  setAll("market_fetch_state", []);
+async function resetMarket() {
+  await setAll("market_prices", []);
+  await setAll("market_fetch_state", []);
   fetchService.resetCache();
   upstream.setFetcher(null);
 }
@@ -45,8 +45,8 @@ function priceFields(data) {
   return [data.price_per_kg, data.price_per_taijin];
 }
 
-function seedGrouperCatalog() {
-  seedCatalog([
+async function seedGrouperCatalog() {
+  await seedCatalog([
     raw({ "品種代碼": 2201, "魚貨名稱": "石斑魚" }),
     raw({ "品種代碼": 1073, "魚貨名稱": "七星鱸" })
   ]);

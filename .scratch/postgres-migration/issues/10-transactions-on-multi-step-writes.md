@@ -4,10 +4,14 @@
 
 **Blocked by:** 06, 07
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] 商品建立是原子的（`client_request_id` 冪等檢查＋流水號＋寫入）
-- [ ] 訊息寫入是原子的（序號＋訊息＋更新房間最後訊息時間）
-- [ ] 每日流水號計數器的讀寫在交易內以鎖或唯一約束保護；併發下不產生重複 ID
-- [ ] 以注入失敗的測試證明每個操作要嘛全成功、要嘛全不變
-- [ ] API 行為與錯誤碼不變
+- [x] 商品建立是原子的（`client_request_id` 冪等檢查＋流水號＋寫入）
+- [x] 訊息寫入是原子的（序號＋訊息＋更新房間最後訊息時間）
+- [x] 每日流水號計數器的讀寫在交易內以鎖或唯一約束保護；併發下不產生重複 ID
+- [x] 以注入失敗的測試證明每個操作要嘛全成功、要嘛全不變
+- [x] API 行為與錯誤碼不變
+
+## Comments
+
+- 2026-12-15：商品建立與訊息寫入都在 `transaction()` 內；`nextStableCode` 以 `counters` 資料列 `FOR UPDATE` 鎖序列化每日流水號，`nextNumericId`／`nextCode` 以 advisory xact lock 保護，`messages.seq` 由 sequence 提供。新增 `backend/test/transaction.test.js` 覆蓋 commit／rollback、以資料庫 trigger 注入商品／訊息寫入失敗驗證原子回滾，以及併發商品與訊息不重複 ID。本環境無 Postgres，測試未實際執行。

@@ -2,7 +2,10 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-require("./client");
+const { start, stop } = require("./client");
+
+test.before(start);
+test.after(stop);
 
 const repository = require("../lib/market/repository");
 const upstream = require("../lib/market/upstream");
@@ -19,7 +22,7 @@ test("TTL 內第二次不再打上游；超過 30 分鐘會重新抓", async fun
   assert.equal(second.cached, true);
   assert.equal(fetcher.calls, 1);
 
-  repository.saveState(2201, {
+  await repository.saveState(2201, {
     last_checked_at: new Date(Date.now() - fetchService.TTL_MS - 1000).toISOString(),
     last_latest_at: new Date(Date.now() - fetchService.TTL_MS - 1000).toISOString()
   });
@@ -32,12 +35,12 @@ test("negative cache 在 30 分鐘內有效，之後會重試", async function (
   const fetcher = useRows([]);
   const first = await fetchService.ensureLatest(mapping);
   assert.equal(first.status, "no_data");
-  assert.equal(repository.getState(2201).last_status, "no_data");
+  assert.equal((await repository.getState(2201)).last_status, "no_data");
 
   await fetchService.ensureLatest(mapping);
   assert.equal(fetcher.calls, 1);
 
-  repository.saveState(2201, {
+  await repository.saveState(2201, {
     last_checked_at: new Date(Date.now() - fetchService.TTL_MS - 1000).toISOString(),
     last_latest_at: new Date(Date.now() - fetchService.TTL_MS - 1000).toISOString()
   });
@@ -71,7 +74,7 @@ test("最近交易日只抓最近視窗，並標記 latest 快取", async functi
   const url = fetcher.urls[0];
   assert.match(url, /StartDate=115\d{4}/);
   assert.match(url, /EndDate=115\d{4}/);
-  const state = repository.getState(2201);
+  const state = await repository.getState(2201);
   assert.ok(state.last_latest_at);
 });
 
@@ -86,13 +89,13 @@ test("指定日期抓取不會讓最近交易日誤用快取", async function ()
   const latest = await fetchService.ensureLatest(mapping);
   assert.equal(fetcher.calls, 2);
   assert.equal(latest.status, "ok");
-  assert.equal(repository.latestTradeDateForCode(2201), "2026-10-22");
+  assert.equal(await repository.latestTradeDateForCode(2201), "2026-10-22");
 });
 
 test("最近交易日視窗內的查無資料可 negative cache", async function () {
   const fetcher = useRows([]);
   await fetchService.ensureLatest(mapping);
-  assert.equal(repository.getState(2201).last_status, "no_data");
+  assert.equal((await repository.getState(2201)).last_status, "no_data");
 
   const second = await fetchService.ensureDate(mapping, addDays(todayIso(), -3));
   assert.equal(second.cached, true);

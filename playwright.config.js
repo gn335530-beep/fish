@@ -2,7 +2,7 @@
    baseline 規則見 e2e/README.md。 */
 
 const { defineConfig } = require("@playwright/test");
-const { FRONTEND_PORT, API_PORT, E2E_DB } = require("./e2e/config");
+const { FRONTEND_PORT, API_PORT } = require("./e2e/config");
 
 function envWith(extra) {
   return Object.assign({}, process.env, extra);
@@ -52,7 +52,6 @@ module.exports = defineConfig({
       reuseExistingServer: false,
       env: envWith({
         PORT: String(API_PORT),
-        FISHMATCH_DB: E2E_DB,
         LLM_ENABLED: "false"
       })
     },

@@ -45,11 +45,11 @@ async function askRoom() {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset({ LLM_WEB_SEARCH: "true", TAVILY_API_KEY: "tvly-test" });
   web.resetFetcher();
 });
-test.afterEach(function () { web.resetFetcher(); });
+test.afterEach(async function () { web.resetFetcher(); });
 
 test("Tavily 查詢不含個資，也不含被誤遮的一般文字", async function () {
   const tavily = fakeTavily();

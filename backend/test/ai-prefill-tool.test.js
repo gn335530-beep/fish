@@ -13,13 +13,13 @@ const ADVICE = "以目前浪高 1.5 公尺與陣風 4 級來看，整體偏適�
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset();
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();
 });
-test.afterEach(function () {
+test.afterEach(async function () {
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();

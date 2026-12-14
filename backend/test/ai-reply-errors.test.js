@@ -16,7 +16,7 @@ async function askAndReply() {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () { h.reset(); });
+test.beforeEach(async function () { h.reset(); });
 
 test("provider 逾時回 handled:false、LLM_TIMEOUT，且不寫入訊息", async function () {
   h.useError(h.providerError({ code: "LLM_TIMEOUT", message: "timeout" }));

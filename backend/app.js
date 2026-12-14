@@ -37,4 +37,8 @@ app.use(function (req, res) {
   res.status(404).json({ success: false, code: "NOT_FOUND", message: "找不到資源" });
 });
 
+app.use(function (error, req, res, next) {
+  res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "伺服器錯誤" });
+});
+
 module.exports = app;

@@ -9,7 +9,8 @@
     "db:migrate": "node backend/scripts/db-migrate.js",
     "db:seed": "node backend/scripts/db-seed.js",
     "test": "node --test \"backend/test/*.test.js\" \"frontend/test/*.test.js\"",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "docs:check": "node tools/check-docs.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0"

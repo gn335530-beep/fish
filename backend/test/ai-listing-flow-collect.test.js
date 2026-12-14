@@ -26,13 +26,13 @@ function listingContext(draftValue, overrides) {
 }
 
 test.before(start);
+test.after(resetCatalog);
 test.after(stop);
-test.beforeEach(function () {
-  resetCatalog();
-  seedCatalog(ROWS);
+test.beforeEach(async function () {
+  await resetCatalog();
+  await seedCatalog(ROWS);
   h.reset({ LLM_ENABLED: "true", GEMINI_API_KEY: "test-key" });
 });
-test.after(resetCatalog);
 
 test("照片缺漏時，模型回價格已記錄仍要追問照片", async function () {
   const room = await h.createRoom();

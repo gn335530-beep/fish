@@ -2,13 +2,16 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-require("./client");
+const { start, stop } = require("./client");
+
+test.before(start);
+test.after(stop);
 
 const { all, setAll } = require("../lib/store");
 const { normalizeProductData } = require("../lib/product-data");
 
-function fixture() {
-  setAll("products", [{
+async function fixture() {
+  await setAll("products", [{
     id: "prd_migrate",
     seller_id: 4,
     title: "花枝（3kg / 2尾 / 冷凍）",
@@ -35,7 +38,7 @@ function fixture() {
     market_snapshot: null
   }]);
 
-  setAll("messages", [{
+  await setAll("messages", [{
     id: "msg_draft",
     conversation_id: "conv_1",
     text: "",
@@ -68,11 +71,11 @@ function fixture() {
   }]);
 }
 
-test("舊冷凍商品、草稿卡與上架訊息一起更新", function () {
-  fixture();
-  normalizeProductData();
+test("舊冷凍商品、草稿卡與上架訊息一起更新", async function () {
+  await fixture();
+  await normalizeProductData();
 
-  const product = all("products").find(function (row) { return row.id === "prd_migrate"; });
+  const product = (await all("products")).find(function (row) { return row.id === "prd_migrate"; });
   assert.equal(product.condition, "放血冰鎮");
   assert.equal(product.title, "花枝（2尾 / 放血冰鎮）");
   assert.equal("market_reference_price" in product, false);
@@ -82,14 +85,14 @@ test("舊冷凍商品、草稿卡與上架訊息一起更新", function () {
   assert.equal(product.species_code, null);
   assert.equal(product.fish_species, "花枝");
 
-  const keep = all("products").find(function (row) { return row.id === "prd_keep"; });
+  const keep = (await all("products")).find(function (row) { return row.id === "prd_keep"; });
   assert.equal(keep.condition, "活體");
   assert.equal(keep.title, "石斑（2kg / 1尾 / 活體）");
   assert.equal("market_reference_price" in keep, false);
   assert.equal("market_snapshot" in keep, false);
 
   const messages = {};
-  all("messages").forEach(function (message) { messages[message.id] = message; });
+  (await all("messages")).forEach(function (message) { messages[message.id] = message; });
   assert.equal(messages.msg_draft.card.draft.condition, "放血冰鎮");
   assert.equal(messages.msg_listed.text, "已上架：花枝（2尾 / 放血冰鎮）");
   assert.equal(messages.msg_reply.text, "放血冰鎮");
@@ -98,8 +101,8 @@ test("舊冷凍商品、草稿卡與上架訊息一起更新", function () {
   assert.equal(messages.msg_unrelated_draft.card.draft.condition, "冷凍");
 });
 
-test("舊 product 卡不再單獨作為對話線索，也不更新卡片", function () {
-  setAll("products", [{
+test("舊 product 卡不再單獨作為對話線索，也不更新卡片", async function () {
+  await setAll("products", [{
     id: "prd_card_link",
     title: "花枝（3kg / 2尾 / 冷凍）",
     fish_species: "花枝",
@@ -109,7 +112,7 @@ test("舊 product 卡不再單獨作為對話線索，也不更新卡片", funct
     price: 300,
     created_at: "2026-10-01T00:00:00.000Z"
   }]);
-  setAll("messages", [{
+  await setAll("messages", [{
     id: "msg_product_only",
     conversation_id: "conv_card",
     text: "",
@@ -126,18 +129,18 @@ test("舊 product 卡不再單獨作為對話線索，也不更新卡片", funct
     card: null
   }]);
 
-  normalizeProductData();
+  await normalizeProductData();
 
   const messages = {};
-  all("messages").forEach(function (message) { messages[message.id] = message; });
+  (await all("messages")).forEach(function (message) { messages[message.id] = message; });
   assert.equal(messages.msg_draft_only.card.draft.condition, "冷凍");
   assert.equal(messages.msg_text_only.text, "冷凍");
   assert.equal(messages.msg_product_only.card.condition, "冷凍");
   assert.equal(messages.msg_product_only.card.title, "花枝（3kg / 2尾 / 冷凍）");
 });
 
-test("沒有冷凍商品時只移除示意行情，不硬造資料", function () {
-  setAll("products", [{
+test("沒有冷凍商品時只移除示意行情，不硬造資料", async function () {
+  await setAll("products", [{
     id: "prd_only",
     title: "石斑（2kg / 1尾 / 活體）",
     fish_species: "石斑",
@@ -147,18 +150,18 @@ test("沒有冷凍商品時只移除示意行情，不硬造資料", function ()
     price: 1000,
     market_reference_price: 2000
   }]);
-  setAll("messages", []);
-  normalizeProductData();
+  await setAll("messages", []);
+  await normalizeProductData();
 
-  const product = all("products")[0];
+  const product = (await all("products"))[0];
   assert.equal(product.condition, "活體");
   assert.equal(product.title, "石斑（2kg / 1尾 / 活體）");
   assert.equal("market_reference_price" in product, false);
-  assert.equal(all("messages").length, 0);
+  assert.equal((await all("messages")).length, 0);
 });
 
-test("修正後才建立的冷凍商品不會被改寫", function () {
-  setAll("products", [{
+test("修正後才建立的冷凍商品不會被改寫", async function () {
+  await setAll("products", [{
     id: "prd_new",
     title: "花枝（3kg / 2尾 / 冷凍）",
     fish_species: "花枝",
@@ -169,10 +172,10 @@ test("修正後才建立的冷凍商品不會被改寫", function () {
     created_at: "2026-10-28T00:00:00.000Z",
     market_reference_price: 1800
   }]);
-  setAll("messages", []);
-  normalizeProductData();
+  await setAll("messages", []);
+  await normalizeProductData();
 
-  const product = all("products")[0];
+  const product = (await all("products"))[0];
   assert.equal(product.condition, "冷凍");
   assert.equal(product.title, "花枝（3kg / 2尾 / 冷凍）");
   assert.equal("market_reference_price" in product, false);

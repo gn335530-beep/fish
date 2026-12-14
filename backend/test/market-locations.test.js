@@ -29,9 +29,9 @@ test("市場對照端點有 21 筆，含縣市與 verified 旗標", async functi
   assert.ok(rows.some(function (row) { return row.verified === true; }));
 });
 
-test("啟動時寫入市場對照，舊魚種代碼集合不再存在", function () {
-  assert.deepEqual(all("market_locations"), markets.markets());
-  assert.deepEqual(all("species_market_codes"), []);
+test("啟動時寫入市場對照，舊魚種代碼集合不再存在", async function () {
+  assert.deepEqual(await all("market_locations"), markets.markets());
+  assert.deepEqual(await all("species_market_codes"), []);
 });
 
 test("舊魚種代碼端點已移除", async function () {
@@ -39,10 +39,10 @@ test("舊魚種代碼端點已移除", async function () {
   assert.equal(res.status, 404);
 });
 
-test("啟動時清除舊行情與抓取狀態的 species_id", function () {
-  setAll("market_prices", [{ id: "mkt_old", species_code: 2201, species_id: "grouper" }]);
-  setAll("market_fetch_state", [{ id: "mfs_2201", species_code: 2201, species_id: "grouper" }]);
-  seedMarketMappings();
-  assert.equal("species_id" in all("market_prices")[0], false);
-  assert.equal("species_id" in all("market_fetch_state")[0], false);
+test("啟動時清除舊行情與抓取狀態的 species_id", async function () {
+  await setAll("market_prices", [{ id: "mkt_old", species_code: 2201, species_id: "grouper" }]);
+  await setAll("market_fetch_state", [{ id: "mfs_2201", species_code: 2201, species_id: "grouper" }]);
+  await seedMarketMappings();
+  assert.equal("species_id" in (await all("market_prices"))[0], false);
+  assert.equal("species_id" in (await all("market_fetch_state"))[0], false);
 });

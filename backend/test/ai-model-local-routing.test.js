@@ -16,15 +16,15 @@ let buyerCity = "";
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset({ CWA_API_KEY: "test-key" });
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();
-  buyerCity = findById("users", 2).city;
+  buyerCity = (await findById("users", 2)).city;
 });
-test.afterEach(function () {
-  patch("users", 2, { city: buyerCity || "新北市" });
+test.afterEach(async function () {
+  await patch("users", 2, { city: buyerCity || "新北市" });
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();
@@ -48,7 +48,7 @@ test("五種口語海況都直回完整海況，不呼叫模型", async function
 });
 
 test("口語海況沒有縣市時先反問縣市，不呼叫模型或上游", async function () {
-  patch("users", 2, { city: "" });
+  await patch("users", 2, { city: "" });
   const upstream = c.fakeOpenMeteo();
   for (const text of PHRASES) {
     const room = await h.createRoom(tokens.buyer);
@@ -63,7 +63,7 @@ test("口語海況沒有縣市時先反問縣市，不呼叫模型或上游", as
 });
 
 test("口語海況在內陸縣市時反問海域，不呼叫模型或上游", async function () {
-  patch("users", 2, { city: "台北市" });
+  await patch("users", 2, { city: "台北市" });
   const upstream = c.fakeOpenMeteo();
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, "浪大嗎？");

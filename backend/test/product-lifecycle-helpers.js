@@ -5,10 +5,10 @@ const { setAll } = require("../lib/store");
 const { call, tokens } = require("./client");
 const { create } = require("./product-helpers");
 
-function resetLifecycleData() {
-  ["products", "conversations", "messages", "counters"].forEach(function (name) {
-    setAll(name, []);
-  });
+async function resetLifecycleData() {
+  for (const name of ["products", "conversations", "messages", "counters"]) {
+    await setAll(name, []);
+  }
 }
 
 async function createProduct(overrides) {

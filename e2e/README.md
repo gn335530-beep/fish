@@ -5,13 +5,14 @@ Playwright 以真實瀏覽器驗證使用者看到的外在行為，以及部署
 ## 啟動方式
 
 ```bash
+docker compose up -d db
 npx playwright install chromium
 npm run test:e2e
 ```
 
 設定會同時啟動：
 
-- 測試後端：`http://127.0.0.1:3101`，每次從 `backend/db.seed.json` 重建 `e2e/.data/db.json`。
+- 測試後端：`http://127.0.0.1:3101`，每次重建獨立資料庫 `fishmatch_e2e`，套 migration 後從 `backend/db.seed.json` 灌入種子。
 - 靜態前台：`http://127.0.0.1:8090`，以 `frontend/` 為根目錄。
 
 測試會在瀏覽器層把 `config.js` 的 API base 改寫為 `3101`，因此不會碰觸開發中的 `3001` 後端。
@@ -37,7 +38,7 @@ npm run test:e2e
 ```text
 playwright.config.js       Playwright 專案與 webServer 設定
 e2e/
-  config.js                測試前後端位址與資料庫路徑
+  config.js                測試前後端位址
   fixtures/market.js       行情卡與魚種字典固定資料
   fixtures/market-card.html 以真實行情卡 view 載入固定資料
   helpers/auth.js          seed 使用者登入
@@ -46,6 +47,6 @@ e2e/
   helpers/market-card-page.js 載入行情卡 fixture
   helpers/prepare-page.js  每個 spec 共用的頁面前置
   helpers/test-api.js      把前台 API base 指到測試後端
-  scripts/start-backend.js 重建測試資料庫並啟動後端
+  scripts/start-backend.js 重建 Postgres 測試資料庫並啟動後端
   tests/*.spec.js          瀏覽器案例
 ```

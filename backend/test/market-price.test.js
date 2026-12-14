@@ -10,9 +10,9 @@ const { raw, useRows, resetMarket, seedGrouperCatalog, getPrices } = require("./
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
-  resetMarket();
-  seedGrouperCatalog();
+test.beforeEach(async function () {
+  await resetMarket();
+  await seedGrouperCatalog();
 });
 
 test("縣市有資料時以交易量加權，回 city 與正確台斤價", async function () {
@@ -117,7 +117,7 @@ test("上游失敗但有快取時回快取", async function () {
   const first = await getPrices("code=2201&region=高雄市");
   assert.equal(first.body.data.found, true);
 
-  repository.saveState(2201, "grouper", {
+  await repository.saveState(2201, {
     last_checked_at: new Date(Date.now() - fetchService.TTL_MS - 1000).toISOString(),
     last_latest_at: new Date(Date.now() - fetchService.TTL_MS - 1000).toISOString()
   });
@@ -127,5 +127,5 @@ test("上游失敗但有快取時回快取", async function () {
   const res = await getPrices("code=2201&region=高雄市");
   assert.equal(res.body.data.found, true);
   assert.equal(res.body.data.price_per_kg, 456);
-  assert.equal(repository.allPrices().length, 1);
+  assert.equal((await repository.allPrices()).length, 1);
 });

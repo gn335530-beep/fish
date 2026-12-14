@@ -14,15 +14,15 @@ let buyerCity = "";
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset({ CWA_API_KEY: "test-key" });
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();
-  buyerCity = findById("users", 2).city;
+  buyerCity = (await findById("users", 2)).city;
 });
-test.afterEach(function () {
-  patch("users", 2, { city: buyerCity || "新北市" });
+test.afterEach(async function () {
+  await patch("users", 2, { city: buyerCity || "新北市" });
   openMeteo.resetFetcher();
   cwaTide.resetFetcher();
   regionStore.clear();
@@ -93,7 +93,7 @@ test("天氣直回含觀測氣溫與觀測時間，不呼叫 provider", async fu
 });
 
 test("沒有縣市時先反問，不呼叫模型或上游", async function () {
-  patch("users", 2, { city: "" });
+  await patch("users", 2, { city: "" });
   const state = c.fakeForecast();
   const room = await h.createRoom(tokens.buyer);
 
@@ -108,7 +108,7 @@ test("沒有縣市時先反問，不呼叫模型或上游", async function () {
 });
 
 test("內陸縣市問海況時反問海域，不呼叫模型或上游", async function () {
-  patch("users", 2, { city: "台北市" });
+  await patch("users", 2, { city: "台北市" });
   const upstream = c.fakeOpenMeteo();
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, "今天海況如何？");

@@ -25,7 +25,7 @@ async function ask(text, llmOutput) {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () { h.reset(); });
+test.beforeEach(async function () { h.reset(); });
 
 test("平台意圖保留 slots，但不產生 reply_text 或來源", async function () {
   const data = await ask("我要賣花枝 2 尾 放血冰鎮", output({

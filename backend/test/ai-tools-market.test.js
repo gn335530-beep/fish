@@ -23,8 +23,8 @@ function marketCall() {
   return { name: "get_market_price", args: { species_name: "石斑魚", region: "高雄市" } };
 }
 
-function seedGrouper() {
-  seedCatalog([raw({ "品種代碼": 2201, "魚貨名稱": "石斑魚" })]);
+async function seedGrouper() {
+  await seedCatalog([raw({ "品種代碼": 2201, "魚貨名稱": "石斑魚" })]);
 }
 
 async function askRoom() {
@@ -35,13 +35,13 @@ async function askRoom() {
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   /* LLM_MAX_TOOL_CALLS 已移除；刻意設成 5 驗證每輪仍固定最多 2 次工具呼叫。 */
   h.reset({ LLM_MAX_TOOL_CALLS: 5 });
-  resetMarket();
-  seedGrouper();
+  await resetMarket();
+  await seedGrouper();
 });
-test.afterEach(function () { resetMarket(); });
+test.afterEach(async function () { await resetMarket(); });
 
 test("行情工具使用官方平均價，回傳行情資料並附在 CHAT", async function () {
   useRows([raw({ "品種代碼": 2201, "魚貨名稱": "石斑魚", "市場名稱": "高雄", "平均價": 100 })]);

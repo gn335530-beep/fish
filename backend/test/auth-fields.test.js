@@ -45,7 +45,7 @@ test("註冊、登入與 me 回應都不含失效的會員欄位", async functio
 });
 
 test("舊資料即使有失效欄位也不外洩", async function () {
-  patch("users", 2, {
+  await patch("users", 2, {
     role: "SELLER",
     completed_orders: 9,
     completed_deals: 9,

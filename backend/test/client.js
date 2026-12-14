@@ -1,12 +1,15 @@
-/* 測試用伺服器：每個測試檔一份暫存 db.json，啟動 app 並登入測試帳號。 */
+/* 測試用伺服器：每個測試檔建立獨立 Postgres 測試庫、灌 fixture、啟動 app 並登入測試帳號。 */
 
-const { createDb } = require("./fixture");
-
-process.env.FISHMATCH_DB = createDb();
+const { createTestDatabase } = require("./test-db");
+const { seedFixture } = require("./fixture");
+const store = require("../lib/store");
+const { seedMarketMappings } = require("../lib/market/bootstrap");
+const { normalizeProductData } = require("../lib/product-data");
 const app = require("../app");
 
 let server = null;
 let base = "";
+let database = null;
 const tokens = {};
 
 async function call(method, suffix, options) {
@@ -23,6 +26,11 @@ async function call(method, suffix, options) {
 }
 
 async function start() {
+  database = await createTestDatabase();
+  store.setPool(database.pool);
+  await seedFixture();
+  await seedMarketMappings();
+  await normalizeProductData();
   await new Promise(function (resolve) {
     server = app.listen(0, resolve);
   });
@@ -42,8 +50,35 @@ async function start() {
   }
 }
 
-function stop() {
-  if (server) server.close();
+async function stop() {
+  if (server) {
+    const current = server;
+    server = null;
+    await new Promise(function (resolve) {
+      current.close(resolve);
+      if (typeof current.closeAllConnections === "function") current.closeAllConnections();
+    });
+  }
+  if (database) {
+    const current = database;
+    database = null;
+    await current.drop();
+  }
 }
 
-module.exports = { start: start, stop: stop, call: call, tokens: tokens };
+function databaseUrl() {
+  return database ? database.url : "";
+}
+
+function databasePool() {
+  return database ? database.pool : null;
+}
+
+module.exports = {
+  start: start,
+  stop: stop,
+  call: call,
+  tokens: tokens,
+  databaseUrl: databaseUrl,
+  databasePool: databasePool
+};

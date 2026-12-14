@@ -9,11 +9,11 @@ const c = require("./ai-conditions-helpers");
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset({ CWA_API_KEY: "test-key" });
   regionStore.clear();
 });
-test.afterEach(function () {
+test.afterEach(async function () {
   regionStore.clear();
 });
 

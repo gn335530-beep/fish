@@ -22,15 +22,15 @@ let buyerCity = "";
 
 test.before(start);
 test.after(stop);
-test.beforeEach(function () {
+test.beforeEach(async function () {
   h.reset();
   openMeteo.resetFetcher();
   regionStore.clear();
-  buyerCity = findById("users", 2).city;
+  buyerCity = (await findById("users", 2)).city;
 });
 
-test.afterEach(function () {
-  patch("users", 2, { city: buyerCity || "新北市" });
+test.afterEach(async function () {
+  await patch("users", 2, { city: buyerCity || "新北市" });
   openMeteo.resetFetcher();
   regionStore.clear();
 });
@@ -42,8 +42,8 @@ test("目前日期以 Asia/Taipei 計算", function () {
   );
 });
 
-function withoutCity() {
-  patch("users", 2, { city: "" });
+async function withoutCity() {
+  await patch("users", 2, { city: "" });
 }
 
 test("地區問題使用設定縣市，明確縣市優先；非地區問題不送縣市", async function () {
@@ -72,7 +72,7 @@ test("地區問題使用設定縣市，明確縣市優先；非地區問題不�
 });
 
 test("沒有縣市時先反問，回答只在目前對話暫存且不寫回設定", async function () {
-  withoutCity();
+  await withoutCity();
   h.useJson(CHAT);
   const room = await h.createRoom(tokens.buyer);
 
@@ -86,7 +86,7 @@ test("沒有縣市時先反問，回答只在目前對話暫存且不寫回設�
   data = (await h.reply(room.id, message.id)).body.data;
   assert.equal(data.handled, true, JSON.stringify(data));
   assert.equal(regionStore.cityOf(room.id), "高雄市");
-  assert.equal(findById("users", 2).city, "");
+  assert.equal((await findById("users", 2)).city, "");
 
   h.reset();
   h.useJson(CHAT);
@@ -98,7 +98,7 @@ test("沒有縣市時先反問，回答只在目前對話暫存且不寫回設�
 });
 
 test("暫存縣市按對話隔離，只回答縣市時給確認；明確指定不覆寫暫存", async function () {
-  withoutCity();
+  await withoutCity();
   h.useJson(CHAT);
   const first = await h.createRoom(tokens.buyer);
   const second = await h.createRoom(tokens.buyer);
@@ -143,7 +143,7 @@ test("暫存縣市有期限，刪除對話時清除", async function () {
   assert.equal(regionStore.cityOf("conv_temp", 1000 + regionStore.TTL_MS - 1), "高雄市");
   assert.equal(regionStore.cityOf("conv_temp", 1000 + regionStore.TTL_MS), "");
 
-  withoutCity();
+  await withoutCity();
   h.useJson(CHAT);
   const room = await h.createRoom(tokens.buyer);
   let message = await h.sendUser(room.id, "今天天氣如何？");
@@ -158,7 +158,7 @@ test("暫存縣市有期限，刪除對話時清除", async function () {
 });
 
 test("LLM 關閉時仍會先反問縣市，且不建立暫存", async function () {
-  withoutCity();
+  await withoutCity();
   h.reset({ LLM_ENABLED: false });
   const room = await h.createRoom(tokens.buyer);
   const message = await h.sendUser(room.id, "今天天氣如何？");
@@ -171,7 +171,7 @@ test("LLM 關閉時仍會先反問縣市，且不建立暫存", async function (
 });
 
 test("非地區問題若模型自行呼叫在地工具，無縣市時反問縣市", async function () {
-  withoutCity();
+  await withoutCity();
   const upstream = c.fakeOpenMeteo();
   h.useSequence([
     { tool_calls: [c.conditionsCall("weather")] },

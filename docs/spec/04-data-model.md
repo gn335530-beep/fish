@@ -2,7 +2,9 @@
 
 **狀態**：✅ 已實作
 
-資料儲存在 `backend/db.seed.json`，執行時複製為 `backend/db.json`。`deals`、`reviews` 與交易房資料已移除；改版後刪除舊 `db.json` 重建即可，不提供舊資料遷移。
+資料以文件導向儲存在 PostgreSQL，`backend/db.seed.json` 是唯一可提交的種子來源。`deals`、`reviews` 與交易房資料已移除；不提供舊資料遷移，`backend/db.json` 也不再使用。
+
+> 儲存層使用 PostgreSQL 16（`doc JSONB` ＋ 查詢投影欄位），以具名 volume 保存資料；由 `docker compose`、版本化 migration 與 `db:seed` 管理，詳見 `backend/README.md` 與 ADR-0018。下列欄位不因儲存層而變。
 
 ## users
 
@@ -97,5 +99,7 @@
 - 12 筆上架商品（無已售／保留欄位，具 `listed_at`／`delisted_at`）。
 - 3 間助手房與簡短招呼訊息。
 - `counters`。
+
+5 個行情資料表（`market_prices`、`market_fetch_state`、`market_species_catalog`、`market_catalog_state`、`market_locations`）不來自 `db.seed.json`，由啟動流程依 `markets.js` 對照與官方代碼同步建立。
 
 沒有 `deals`、`reviews`、交易房或相關卡片。
