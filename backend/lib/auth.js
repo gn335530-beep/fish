@@ -38,24 +38,28 @@ function readToken(req) {
   return authorization.indexOf("Bearer ") === 0 ? authorization.slice(7) : "";
 }
 
-function currentUser(req) {
+async function currentUser(req) {
   const userId = tokens.get(readToken(req));
   if (!userId) return null;
   const { findById } = require("./store");
   return findById("users", userId);
 }
 
-function requireUser(req, res, next) {
-  const user = currentUser(req);
-  if (!user) {
-    fail(res, 401, "UNAUTHORIZED", "請先登入或重新登入");
-    return;
+async function requireUser(req, res, next) {
+  try {
+    const user = await currentUser(req);
+    if (!user) {
+      fail(res, 401, "UNAUTHORIZED", "請先登入或重新登入");
+      return;
+    }
+    req.user = user;
+    next();
+  } catch (error) {
+    next(error);
   }
-  req.user = user;
-  next();
 }
 
-function optionalUser(req) {
+async function optionalUser(req) {
   return currentUser(req);
 }
 

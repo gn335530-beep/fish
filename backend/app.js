@@ -1,22 +1,9 @@
-/* 後端組裝：CORS、body parser、靜態上傳目錄、自訂路由、json-server 預設路由。 */
+/* 後端組裝：CORS、Express 內建 JSON parser、靜態上傳目錄與自訂路由。 */
 
 const path = require("node:path");
 const express = require("express");
-const jsonServer = require("json-server");
-const { setDb } = require("./lib/store");
-const { ensureDatabase } = require("./lib/db-file");
-const { seedMarketMappings } = require("./lib/market/bootstrap");
-const { normalizeProductData } = require("./lib/product-data");
 
-const DB_FILE = process.env.FISHMATCH_DB || path.join(__dirname, "db.json");
-const SEED_FILE = path.join(__dirname, "db.seed.json");
-ensureDatabase(DB_FILE, SEED_FILE);
-
-const app = jsonServer.create();
-const router = jsonServer.router(DB_FILE);
-setDb(router.db);
-seedMarketMappings();
-normalizeProductData();
+const app = express();
 
 app.use(function (req, res, next) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -29,7 +16,7 @@ app.use(function (req, res, next) {
   next();
 });
 
-app.use(jsonServer.bodyParser);
+app.use(express.json({ limit: "10mb" }));
 app.use("/uploads", express.static(path.join(__dirname, "seed-assets")));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
@@ -45,7 +32,7 @@ app.use(require("./routes/market"));
 app.use(require("./routes/market-catalog"));
 app.use(require("./routes/uploads"));
 
-/* 只開放自訂的 /api 與 /uploads，避免直接以 json-server 預設路由改寫資料。 */
+/* 只開放自訂的 /api 與 /uploads。 */
 app.use(function (req, res) {
   res.status(404).json({ success: false, code: "NOT_FOUND", message: "找不到資源" });
 });

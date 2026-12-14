@@ -13,10 +13,10 @@ function isLegacy(product) {
   return !Number.isFinite(time) || time < CONDITION_CUTOFF;
 }
 
-function migrateProducts() {
+async function migrateProducts() {
   const migrated = new Map();
   let changed = false;
-  const rows = all("products").map(function (product) {
+  const rows = (await all("products")).map(function (product) {
     const next = Object.assign({}, product);
     let touched = false;
     if (!next.listed_at) {
@@ -66,7 +66,7 @@ function migrateProducts() {
     if (touched) changed = true;
     return touched ? next : product;
   });
-  if (changed) setAll("products", rows);
+  if (changed) await setAll("products", rows);
   return migrated;
 }
 
@@ -91,9 +91,9 @@ function matchesDraft(draft, info) {
   return true;
 }
 
-function migrateMessages(migrated, conversations) {
+async function migrateMessages(migrated, conversations) {
   let changedCount = 0;
-  const rows = all("messages").map(function (message) {
+  const rows = (await all("messages")).map(function (message) {
     const next = Object.assign({}, message);
     let touched = false;
 
@@ -128,16 +128,16 @@ function migrateMessages(migrated, conversations) {
     changedCount += 1;
     return next;
   });
-  if (changedCount > 0) setAll("messages", rows);
+  if (changedCount > 0) await setAll("messages", rows);
   return changedCount;
 }
 
-function normalizeProductData() {
-  const messages = all("messages");
-  const migrated = migrateProducts();
+async function normalizeProductData() {
+  const messages = await all("messages");
+  const migrated = await migrateProducts();
   if (migrated.size === 0) return { products: 0, messages: 0 };
   const conversations = listingConversations(messages, migrated);
-  const changed = migrateMessages(migrated, conversations);
+  const changed = await migrateMessages(migrated, conversations);
   return { products: migrated.size, messages: changed };
 }
 

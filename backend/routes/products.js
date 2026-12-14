@@ -1,8 +1,9 @@
 /* 商品：查詢與 AI 上架建立。 */
 
 const express = require("express");
-const { all, insert, nextProductCode } = require("../lib/store");
+const { all, insert, nextProductCode, findById, transaction } = require("../lib/store");
 const { requireUser } = require("../lib/auth");
+const { asyncHandler } = require("../lib/async-handler");
 const { decorateProduct, decorateProducts, isPublicProduct } = require("../lib/product-stock");
 const { round1 } = require("../lib/round");
 const { buildTitle } = require("../lib/product-title");
@@ -46,9 +47,16 @@ function ownedBy(product, sellerId) {
   return String(product.seller_id) === String(sellerId);
 }
 
-router.get("/api/products", function (req, res) {
+function idempotentProduct(rows, sellerId, clientRequestId) {
+  if (!clientRequestId) return null;
+  return rows.find(function (product) {
+    return ownedBy(product, sellerId) && product.client_request_id === clientRequestId;
+  }) || null;
+}
+
+router.get("/api/products", asyncHandler(async function (req, res) {
   const query = req.query || {};
-  let rows = all("products");
+  let rows = await all("products");
 
   if (query.region) {
     rows = rows.filter(function (p) { return matches(p.region, query.region); });
@@ -66,32 +74,30 @@ router.get("/api/products", function (req, res) {
   if (limit > 0) data = data.slice(0, limit);
 
   ok(res, data, "取得商品清單成功");
-});
+}));
 
-router.get("/api/products/mine", requireUser, function (req, res) {
-  const rows = all("products").filter(function (product) {
+router.get("/api/products/mine", requireUser, asyncHandler(async function (req, res) {
+  const rows = (await all("products")).filter(function (product) {
     return ownedBy(product, req.user.id);
   });
   ok(res, decorateProducts(rows).sort(newestListedFirst), "取得自己的商品成功");
-});
+}));
 
-router.get("/api/products/:id", function (req, res) {
-  const product = all("products").find(function (p) { return String(p.id) === req.params.id; });
+router.get("/api/products/:id", asyncHandler(async function (req, res) {
+  const product = await findById("products", req.params.id);
   if (!product) {
     fail(res, 404, "PRODUCT_NOT_FOUND", "找不到商品");
     return;
   }
   ok(res, decorateProduct(product), "取得商品成功");
-});
+}));
 
-router.post("/api/products/create", requireUser, async function (req, res) {
+router.post("/api/products/create", requireUser, asyncHandler(async function (req, res) {
   const body = req.body || {};
   const user = req.user;
   const clientRequestId = clientRequestIdOf(body.client_request_id);
   if (clientRequestId) {
-    const existing = all("products").find(function (product) {
-      return ownedBy(product, user.id) && product.client_request_id === clientRequestId;
-    });
+    const existing = idempotentProduct(await all("products"), user.id, clientRequestId);
     if (existing) {
       ok(res, decorateProduct(existing), "商品已上架");
       return;
@@ -139,9 +145,7 @@ router.post("/api/products/create", requireUser, async function (req, res) {
   const rawRegion = String(body.region || user.city || "").trim();
   const region = normalizeRegion(rawRegion);
   const now = new Date().toISOString();
-
-  const product = insert("products", {
-    id: nextProductCode(),
+  const fields = {
     seller_id: user.id,
     client_request_id: clientRequestId,
     title: buildTitle(fishSpecies, quantity, condition),
@@ -160,9 +164,33 @@ router.post("/api/products/create", requireUser, async function (req, res) {
     created_at: now,
     listed_at: now,
     delisted_at: null
-  });
+  };
 
-  created(res, decorateProduct(product), "商品已上架");
-});
+  let result;
+  try {
+    result = await transaction(async function (tx) {
+      if (clientRequestId) {
+        const existing = idempotentProduct(await tx.all("products"), user.id, clientRequestId);
+        if (existing) return { existing: existing };
+      }
+      const product = await tx.insert("products", Object.assign({ id: await tx.nextProductCode() }, fields));
+      return { product: product };
+    });
+  } catch (error) {
+    if (error && error.code === "23505" && clientRequestId) {
+      const existing = idempotentProduct(await all("products"), user.id, clientRequestId);
+      if (existing) {
+        ok(res, decorateProduct(existing), "商品已上架");
+        return;
+      }
+    }
+    throw error;
+  }
+  if (result.existing) {
+    ok(res, decorateProduct(result.existing), "商品已上架");
+    return;
+  }
+  created(res, decorateProduct(result.product), "商品已上架");
+}));
 
 module.exports = router;
