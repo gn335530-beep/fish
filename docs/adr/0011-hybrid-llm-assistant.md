@@ -1,6 +1,10 @@
 # 0011 混合式 LLM 助手：規則引擎負責平台動作，模型只負責理解與文字
 
-> **部分被 ADR-0017 取代（2026-12-08）**：移除 `BUY`、`PRODUCT_RECOMMEND`、`search_products`、商品推薦卡與交易房；其餘模型／規則分工仍有效。
+> **部分被 ADR-0017 取代（2026-12-08）**：移除 `BUY`、`PRODUCT_RECOMMEND`、`search_products`、商品推薦卡、交易房與「找魚」；其餘模型／規則分工仍有效。
+>
+> **現行狀態**：模型只做 `CHAT`／`WEB` 文字、行情、在地資訊與 listing 草稿變更（見 ADR-0015）；平台意圖（`SELL`／`MARKET`／`CANCEL`／`EDIT`）不產生文字。唯讀工具現為 `get_market_price`、`get_local_conditions`、`web_search`、`lookup_species`。本文中的 `BUY`、商品推薦、交易房、`search_products` 與「找魚」皆為歷史敘述，已由 ADR-0017 移除。
+>
+> **備註**：文中「本機開發用的 JSON 後端」為當時背景；2026-12-15 起正遷移至 PostgreSQL（`.scratch/postgres-migration/`），不影響本決策的模型／規則分工。
 
 ## 背景
 

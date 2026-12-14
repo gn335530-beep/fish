@@ -4,7 +4,7 @@
 
 ## 基本設定
 
-- API base 由 `frontend/assets/js/config.js` 設定，預設目前主機的 `3001` 埠；可在載入 `api/client.js` 前用 `window.HAISEN_API_BASE` 覆寫。
+- API base 由 `frontend/assets/js/config.js` 設定，預設目前主機的 `3001` 埠；可在載入 `config.js` 之後、`api/client.js` 之前用 `window.HAISEN_API_BASE` 覆寫。
 - 請求使用 JSON；需登入的端點帶 `Authorization: Bearer <token>`。
 - Token 與會員資料存在 `localStorage` 的 `haisen_token_v1`、`haisen_user_v1`。
 - 價格以整批總價儲存與回傳；`price_per_taijin` 是每台斤售價（可選），前台不自動換算。
@@ -84,7 +84,7 @@
 | `login({ phone, password })` | 登入並保存登入狀態 |
 | `me()` | 以 Token 取得並同步會員資料 |
 | `getPublicUser(id)` | 取得公開個人資訊 |
-| `updateProfile(payload)` | 更新暱稱、電話、頭像與地址 |
+| `updateProfile(payload)` | 更新暱稱、電話、頭像、縣市、區與地址 |
 | `logout()` | 清除本機登入狀態 |
 | `listProducts(params)` | 取得公開上架中商品 |
 | `listMyProducts()` | 取得自己的所有商品 |

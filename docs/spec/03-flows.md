@@ -89,7 +89,7 @@
 ## F12 行情查詢 API 與 CLI
 
 - 行情 API 每次查詢重抓上游，失敗時使用本機快取；完全沒有資料回 `UPSTREAM_UNAVAILABLE`。
-- CLI 可用代碼或名稱查價，支援 `--date`、`--status`。
+- CLI 可用代碼或名稱查價，支援 `--date`、`--days 7|30`、`--status`。
 
 ## F13 失敗與重試
 
