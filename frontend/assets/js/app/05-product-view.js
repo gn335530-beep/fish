@@ -58,7 +58,8 @@ function productCardHTML(p, options) {
     '<div class="card__body">' +
     '<div class="catch-card__head">' +
     '<h3 class="card__title">' + productEscape(species) + '</h3>' +
-    '<span class="catch-card__condition' + conditionClass(condition) + '"><small>處理方式</small><b>' +
+    '<span class="catch-card__condition' + conditionClass(condition) + '" role="group" aria-label="處理方式：' +
+    productEscape(condition) + '"><small aria-hidden="true">處理方式</small><b aria-hidden="true">' +
     productEscape(condition) + '</b></span>' +
     '</div>' +
     '<p class="catch-card__qty">共 ' + Number(p.quantity || 0) + ' 尾</p>' +

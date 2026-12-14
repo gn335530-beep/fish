@@ -120,6 +120,12 @@ test("處理方式字數多時加上縮字與膠囊樣式", function () {
   assert.doesNotMatch(card({ condition: "活體" }), /catch-card__condition--/);
 });
 
+test("處理方式元素以無障礙名稱保留欄位語意", function () {
+  const html = card();
+  assert.match(html, /class="catch-card__condition[^"]*" role="group" aria-label="處理方式：放血冰鎮"/);
+  assert.match(html, /<small aria-hidden="true">處理方式<\/small>/);
+});
+
 test("個人資訊頁隱藏釣客資訊；自己的商品不顯示洽談購買", function () {
   const other = cardWith({}, {});
   assert.doesNotMatch(other, /釣客資訊|profile\.html\?id=/);

@@ -74,11 +74,6 @@ function migrateProducts() {
 function listingConversations(messages, migrated) {
   const ids = new Set();
   for (const message of messages) {
-    /* 舊 product 卡只作為對話線索，不再更新卡片本身；同房的草稿與文字仍要正規化。 */
-    const productId = message.card && message.card.product_id;
-    if (productId && migrated.has(productId)) {
-      ids.add(message.conversation_id);
-    }
     for (const info of migrated.values()) {
       if (message.text === info.oldTitle || message.text === "已上架：" + info.oldTitle) {
         ids.add(message.conversation_id);

@@ -36,3 +36,132 @@
   .auth__card{padding:28px 22px}
   .auth__aside h1{font-size:1.7rem}
 }
+
+/* 個人頁商品卡：手機兩欄緊湊版（≤760px）；桌面直式卡不受影響。 */
+@media (max-width: 760px) {
+  .profile-products.grid.catch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .catch-card {
+    position: relative;
+    max-width: none;
+    padding: 6px 6px 12px;
+    border-radius: 12px;
+  }
+
+  .catch-card .card__media {
+    aspect-ratio: 4 / 3;
+    border-radius: 9px;
+    box-shadow: none;
+  }
+
+  .catch-card .media-empty {
+    font-size: .72rem;
+  }
+
+  .catch-card__head {
+    display: block;
+    margin-top: 8px;
+  }
+
+  .catch-card .card__title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  /* 處理方式改為照片右上角膠囊；z-index 需高於照片的 1。 */
+  .catch-card__condition {
+    position: absolute;
+    z-index: 2;
+    top: 11px;
+    right: 11px;
+    width: auto;
+    max-width: calc(100% - 22px);
+    min-height: 0;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border-color: rgba(30, 30, 30, .55);
+    background: rgba(239, 235, 227, .94);
+  }
+
+  .catch-card__condition small {
+    display: none;
+  }
+
+  .catch-card .catch-card__condition b {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: .62rem;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .catch-card__qty {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: .7rem;
+  }
+
+  .catch-card__prices {
+    margin-top: 4px;
+    font-size: .78rem;
+    line-height: 1.55;
+  }
+
+  .catch-card__prices p:not(:last-child) {
+    color: var(--muted);
+    font-size: .72rem;
+  }
+
+  .catch-card__prices p:last-child {
+    color: var(--ink);
+    font-size: .9rem;
+    font-weight: 600;
+  }
+
+  .catch-card__acts {
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+    padding: 8px 0 0;
+  }
+
+  .catch-card__acts--profile {
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .catch-card__btn,
+  .catch-card__note {
+    min-height: 40px;
+    border-radius: 6px;
+    font-size: .68rem;
+  }
+
+  .catch-card__acts--profile .listing__badge {
+    padding: 2px 6px;
+    border-color: transparent;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: .58rem;
+  }
+
+  .catch-card__acts--profile .listing__badge--delisted {
+    background: var(--rule-2);
+    color: var(--muted);
+  }
+
+  .catch-card__acts--profile .listing__btn {
+    min-height: 40px;
+    padding: 4px 8px;
+    font-size: .64rem;
+  }
+}

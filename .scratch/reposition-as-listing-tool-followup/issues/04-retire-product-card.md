@@ -16,3 +16,4 @@
 ## Comments
 
 - 2026-12-08：已實作。`messages.js` 移除 `fm-msg--product` 對照，`chat-bubbles.css` 與 `home-assistant.css` 移除 product selector；`renderCard` 對舊 `product` 卡只輸出 `fm-card--plain` 標題 fallback。AI 歷史摘要移除商品卡專用描述，舊卡只留「卡片：product」。啟動資料修復不再更新 product 卡，但保留唯讀的對話線索，讓只剩舊卡的對話仍能正規化同房草稿與文字；`product-data` 測試移除 product 卡更新斷言，另補唯讀線索的行為測試。新增前端 fallback 測試與後端歷史摘要測試，種子資料測試也把 `product` 列入禁止卡片。`npm test` 通過、`npm run test:e2e` 通過。
+- 2026-12-15：後續更正（review 修正）。啟動資料修復已移除舊 `product` 卡的 `product_id` 唯讀對話線索分支；舊卡資料維持不變並只走純文字 fallback，不再單獨促成同房草稿或文字正規化。`product-data` 測試改為驗證此淘汰後契約，其餘商品、草稿卡與文字正規化案例不變。詳見 `.scratch/reposition-mobile-review-fixes/`。

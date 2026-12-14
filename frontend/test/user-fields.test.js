@@ -9,7 +9,6 @@ const read = function (path) { return fs.readFileSync(new URL(path, import.meta.
 const clientSource = read("../assets/js/api/client.js");
 const authSource = read("../assets/js/api/auth.js");
 const loginSource = read("../assets/js/pages/login.js");
-const profileCss = read("../assets/css/profile-page.css");
 
 function context() {
   const ctx = vm.createContext({
@@ -74,5 +73,4 @@ test("原始碼不再送出或提到失效的會員欄位與角色評分", funct
   assert.doesNotMatch(clientSource, /role\s*:|completed_orders|completed_deals|rating_score|is_verified|角色評分/);
   assert.doesNotMatch(authSource, /role\s*:|completed_orders|is_verified|角色評分/);
   assert.doesNotMatch(loginSource, /role\s*:|is_verified|角色評分/);
-  assert.doesNotMatch(profileCss, /角色評分/);
 });

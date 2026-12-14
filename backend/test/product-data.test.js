@@ -98,7 +98,7 @@ test("舊冷凍商品、草稿卡與上架訊息一起更新", function () {
   assert.equal(messages.msg_unrelated_draft.card.draft.condition, "冷凍");
 });
 
-test("只剩舊 product 卡的對話仍正規化同房草稿，但卡片本身不更新", function () {
+test("舊 product 卡不再單獨作為對話線索，也不更新卡片", function () {
   setAll("products", [{
     id: "prd_card_link",
     title: "花枝（3kg / 2尾 / 冷凍）",
@@ -130,8 +130,8 @@ test("只剩舊 product 卡的對話仍正規化同房草稿，但卡片本身�
 
   const messages = {};
   all("messages").forEach(function (message) { messages[message.id] = message; });
-  assert.equal(messages.msg_draft_only.card.draft.condition, "放血冰鎮");
-  assert.equal(messages.msg_text_only.text, "放血冰鎮");
+  assert.equal(messages.msg_draft_only.card.draft.condition, "冷凍");
+  assert.equal(messages.msg_text_only.text, "冷凍");
   assert.equal(messages.msg_product_only.card.condition, "冷凍");
   assert.equal(messages.msg_product_only.card.title, "花枝（3kg / 2尾 / 冷凍）");
 });
