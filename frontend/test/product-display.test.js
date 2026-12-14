@@ -124,6 +124,7 @@ test("處理方式元素以無障礙名稱保留欄位語意", function () {
   const html = card();
   assert.match(html, /class="catch-card__condition[^"]*" role="group" aria-label="處理方式：放血冰鎮"/);
   assert.match(html, /<small aria-hidden="true">處理方式<\/small>/);
+  assert.match(html, /<b aria-hidden="true">放血冰鎮<\/b>/);
 });
 
 test("個人資訊頁隱藏釣客資訊；自己的商品不顯示洽談購買", function () {

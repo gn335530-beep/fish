@@ -94,9 +94,9 @@ test("context 必須是純物件且有大小上限", async function () {
   const room = await h.createRoom();
   const message = await h.sendUser(room.id, "吳郭魚口感如何");
 
-  const array = await h.reply(room.id, message.id, tokens.buyer, []);
-  assert.equal(array.status, 400);
-  assert.equal(array.body.code, "INVALID_CONTEXT");
+  const invalidContext = await h.reply(room.id, message.id, tokens.buyer, []);
+  assert.equal(invalidContext.status, 400);
+  assert.equal(invalidContext.body.code, "INVALID_CONTEXT");
 
   const huge = { mode: "idle", draft: { note: "x".repeat(20000) } };
   const tooLarge = await h.reply(room.id, message.id, tokens.buyer, huge);

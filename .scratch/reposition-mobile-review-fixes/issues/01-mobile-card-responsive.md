@@ -14,4 +14,4 @@
 
 ## Comments
 
-- 2026-12-15：已實作。行動版商品卡規則併入 `responsive.css`（167 行，版本 v10），刪除頁面專屬 `product-card-mobile.css` 與其載入，同步更新 `product-card.css`（v18）、`05-product-view.js`（v18）與各頁版本；處理方式元素改以 `role="group"` 與 `aria-label="處理方式：值"` 保留無障礙名稱，手機標籤改為 `display:none`，不再重複視覺隱藏宣告；商品卡單元測試新增無障礙名稱斷言。`npm test` 743 passed、`npm run test:e2e` 50 passed。
+- 2026-12-15：已實作。行動版商品卡規則併入 `responsive.css`（165 行，版本 v10），刪除頁面專屬 `product-card-mobile.css` 與其載入，同步更新 `product-card.css`（v18）、`05-product-view.js`（v18）與各頁版本；處理方式元素改以 `role="group"` 與 `aria-label="處理方式：值"` 保留無障礙名稱，手機標籤改為 `display:none`，不再重複視覺隱藏宣告；商品卡單元測試新增無障礙名稱斷言。`npm test` 743 passed、`npm run test:e2e` 50 passed。

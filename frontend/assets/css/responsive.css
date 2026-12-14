@@ -35,10 +35,8 @@
   .auth{padding:36px 0 64px}
   .auth__card{padding:28px 22px}
   .auth__aside h1{font-size:1.7rem}
-}
 
-/* 個人頁商品卡：手機兩欄緊湊版（≤760px）；桌面直式卡不受影響。 */
-@media (max-width: 760px) {
+  /* 個人頁商品卡：手機兩欄緊湊版（≤760px）；桌面直式卡不受影響。 */
   .profile-products.grid.catch-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;

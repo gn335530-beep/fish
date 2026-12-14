@@ -14,4 +14,4 @@
 
 ## Comments
 
-- 2026-12-15：最終驗證通過。01–03 均為 resolved；舊 followup spec 已加「後續變更」註記，舊 ticket 04／06 已補更正留言（不重寫原留言）。`docs/spec/06-ui.md` 的響應式描述與程式一致；已淘汰的 `docs/fishmatch-dealing-engine-plan.md` 與 `docs/fishmatch-market-price-spec.md` 沒有引用；未新增 ADR。逐檔以實體行數檢查所有新增或修改的 JS、CSS 與測試檔，最大為 `frontend/assets/css/product-card.css` 191 行，全部不超過 200 行。`npm test` 743 passed、`npm run test:e2e` 50 passed。
+- 2026-12-15：最終驗證通過。01–03 均為 resolved；舊 followup spec 已加「後續變更」註記，舊 ticket 04／06 已補更正留言（不重寫原留言）。`docs/spec/06-ui.md` 的響應式描述與程式一致（含處理方式無障礙名稱）；已淘汰的 `docs/fishmatch-dealing-engine-plan.md` 與 `docs/fishmatch-market-price-spec.md` 沒有引用；未新增 ADR。逐檔以實體行數檢查所有新增或修改的 JS、CSS 與測試檔，最大為 `frontend/assets/css/product-card.css` 191 行，全部不超過 200 行。`npm test` 743 passed、`npm run test:e2e` 50 passed。
