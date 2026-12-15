@@ -1,7 +1,7 @@
 /* 個人資訊與設定 smoke：公開頁可讀、自己的頁面連到設定、未登入設定會被導到登入。 */
 
 const { test, expect } = require("@playwright/test");
-const { loginAsSeller } = require("../helpers/auth");
+const { loginAsDemo } = require("../helpers/auth");
 const { expectNoHorizontalOverflow } = require("../helpers/layout");
 const { preparePage } = require("../helpers/prepare-page");
 
@@ -10,21 +10,19 @@ test.beforeEach(async function ({ page }) {
 });
 
 test("未登入可看公開個人資訊，且不顯示電話、地址、評分或成交數", async function ({ page }) {
-  await page.goto("/pages/profile.html?id=1");
-  await expect(page.locator(".profile-head__name")).toContainText("陳阿海");
-  await expect(page.locator("#profile-head")).toContainText("新北市");
-  await expect(page.locator("#profile-head")).not.toContainText("0912345678");
-  await expect(page.locator("#profile-head")).not.toContainText("瑞芳區");
+  await page.goto("/pages/profile.html?id=4");
+  await expect(page.locator(".profile-head__name")).toContainText("釣客");
+  await expect(page.locator("#profile-head")).toContainText("台中市");
+  await expect(page.locator("#profile-head")).not.toContainText("0900000000");
   await expect(page.locator("#profile-head")).not.toContainText("成交");
   await expect(page.locator("#profile-head")).not.toContainText("評價");
-  await expect(page.locator("#profile-products")).not.toContainText("鼻頭路");
   await expect(page.locator("[data-start-room]")).toHaveCount(0);
-  await expect(page.locator(".profile-head__avatar img")).toBeVisible();
+  await expect(page.locator(".profile-head__avatar")).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
 
 test("個人頁商品卡手機兩欄、桌面四欄，且不水平溢出", async function ({ page }) {
-  await page.goto("/pages/profile.html?id=1");
+  await page.goto("/pages/profile.html?id=4");
   const grid = page.locator("#profile-products .catch-grid");
   await expect(grid).toBeVisible();
   const tracks = await grid.evaluate(function (el) {
@@ -35,7 +33,7 @@ test("個人頁商品卡手機兩欄、桌面四欄，且不水平溢出", async
 });
 
 test("未登入導覽的登入／註冊不被截斷", async function ({ page }) {
-  await page.goto("/pages/profile.html?id=1");
+  await page.goto("/pages/profile.html?id=4");
   const fits = await page.locator(".nav-user__name").evaluate(function (el) {
     return el.scrollWidth <= el.clientWidth + 1;
   });
@@ -43,8 +41,8 @@ test("未登入導覽的登入／註冊不被截斷", async function ({ page }) 
 });
 
 test("登入後自己的個人資訊顯示設定入口與商品", async function ({ page }) {
-  await loginAsSeller(page);
-  await page.goto("/pages/profile.html?id=1");
+  await loginAsDemo(page);
+  await page.goto("/pages/profile.html?id=4");
   await expect(page.locator(".profile-actions a")).toHaveText("編輯個人資訊");
   await expect(page.locator("#profile-head [data-start-room]")).toHaveCount(0);
   await expect(page.locator("#profile-products .catch-card").first()).toBeVisible();
@@ -53,16 +51,16 @@ test("登入後自己的個人資訊顯示設定入口與商品", async function
 
   await page.locator(".profile-actions a").click();
   await expect(page).toHaveURL(/\/pages\/settings\.html$/);
-  await expect(page.locator("#set-name")).toHaveValue("陳阿海");
-  await expect(page.locator("#set-phone")).toHaveValue("0912345678");
-  await expect(page.locator("#set-city")).toHaveValue("新北市");
-  await expect(page.locator("#avatar-preview img")).toBeVisible();
+  await expect(page.locator("#set-name")).toHaveValue("釣客");
+  await expect(page.locator("#set-phone")).toHaveValue("0900000000");
+  await expect(page.locator("#set-city")).toHaveValue("台中市");
+  await expect(page.locator("#avatar-preview .avatar")).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
 
 test("自己的頁面按上架會開啟助手並進入上架模式", async function ({ page }) {
-  await loginAsSeller(page);
-  await page.goto("/pages/profile.html?id=1");
+  await loginAsDemo(page);
+  await page.goto("/pages/profile.html?id=4");
   await expect(page.locator("[data-start-listing]")).toHaveText("上架");
   await page.locator("[data-start-listing]").click();
   await expect(page.locator("#fm-panel")).toBeVisible();
@@ -70,8 +68,8 @@ test("自己的頁面按上架會開啟助手並進入上架模式", async funct
 });
 
 test("導覽「我的」只剩個人資訊、設定與登出", async function ({ page }) {
-  await loginAsSeller(page);
-  await page.goto("/pages/profile.html?id=1");
+  await loginAsDemo(page);
+  await page.goto("/pages/profile.html?id=4");
   await page.locator("#nav-user-slot").click();
   const menu = page.locator("#nav-menu-inner");
   await expect(menu).toContainText("個人資訊");
@@ -82,7 +80,7 @@ test("導覽「我的」只剩個人資訊、設定與登出", async function ({
 });
 
 test("自己的商品可從個人資訊下架並重新上架，卡片留在原位", async function ({ page }) {
-  await loginAsSeller(page);
+  await loginAsDemo(page);
   const productId = await page.evaluate(async function () {
     const response = await window.HaisenAPI.request("/api/products/create", {
       method: "POST",
@@ -99,7 +97,7 @@ test("自己的商品可從個人資訊下架並重新上架，卡片留在原�
   });
 
   try {
-    await page.goto("/pages/profile.html?id=1");
+    await page.goto("/pages/profile.html?id=4");
     await page.locator("[data-profile-manage]").click();
     await expect(page.locator("[data-profile-manage]")).toHaveText("完成");
 

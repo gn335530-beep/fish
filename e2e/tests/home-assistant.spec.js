@@ -2,7 +2,7 @@
 
 const { test, expect } = require("@playwright/test");
 const { VISUAL_BASELINE } = require("../config");
-const { loginAsBuyer } = require("../helpers/auth");
+const { loginAsDemo } = require("../helpers/auth");
 const { expectNoHorizontalOverflow, waitForFonts } = require("../helpers/layout");
 const { preparePage } = require("../helpers/prepare-page");
 
@@ -95,7 +95,7 @@ test("未登入按 CTA 開啟真正的助手並顯示登入引導", async functi
 });
 
 test("登入後 CTA 從收件匣切回助手房並帶入目前範例問題", async function ({ page }) {
-  await loginAsBuyer(page);
+  await loginAsDemo(page);
   await page.goto("/pages/index.html");
   await page.locator("#fm-toggle").click();
   await page.locator('#fm-panel [data-action="inbox"]').click();

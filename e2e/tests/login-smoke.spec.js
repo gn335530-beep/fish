@@ -1,7 +1,7 @@
 /* 登入 smoke：seed 使用者可登入，助手面板在真實後端上可開啟。 */
 
 const { test, expect } = require("@playwright/test");
-const { loginAsBuyer } = require("../helpers/auth");
+const { loginAsDemo } = require("../helpers/auth");
 const { expectNoHorizontalOverflow } = require("../helpers/layout");
 const { preparePage } = require("../helpers/prepare-page");
 
@@ -10,7 +10,7 @@ test.beforeEach(async function ({ page }) {
 });
 
 test("seed 使用者登入後可開啟助手面板", async function ({ page }) {
-  await loginAsBuyer(page);
+  await loginAsDemo(page);
   await expectNoHorizontalOverflow(page);
 
   await page.locator("#fm-toggle").click();

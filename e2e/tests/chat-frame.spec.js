@@ -6,7 +6,7 @@ const { preparePage } = require("../helpers/prepare-page");
 
 const PAGES = [
   { name: "首頁", path: "/pages/index.html" },
-  { name: "個人資訊", path: "/pages/profile.html?id=1" },
+  { name: "個人資訊", path: "/pages/profile.html?id=4" },
   { name: "登入頁", path: "/pages/login.html" }
 ];
 

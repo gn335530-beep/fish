@@ -102,9 +102,9 @@
 
 `db.seed.json` 只保留：
 
-- 4 位乾淨使用者（無評分、驗證、成交數、法規確認）。
-- 12 筆上架商品（無已售／保留欄位，具 `listed_at`／`delisted_at`）。
-- 3 間助手房與簡短招呼訊息。
+- 1 位示範使用者（`id` 4，暱稱「釣客」，台中市，無評分、驗證、成交數、法規確認）。
+- 5 筆上架商品（紅魽、嘉鱲、玳瑁石斑、花枝、土魠魚；照片使用 `seed-assets` 對應圖片，無已售／保留欄位，具 `listed_at`／`delisted_at`）。
+- 0 間助手房與 0 則訊息（首次登入時由前端建立助手房）。
 - `counters`。
 
 5 個行情資料表（`market_prices`、`market_fetch_state`、`market_species_catalog`、`market_catalog_state`、`market_locations`）不來自 `db.seed.json`，由啟動流程依 `markets.js` 對照與官方代碼同步建立。

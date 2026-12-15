@@ -1,7 +1,7 @@
 /* LLM 關閉時的助手：規則式上架與行情正常；不提供找魚。 */
 
 const { test, expect } = require("@playwright/test");
-const { loginAsBuyer } = require("../helpers/auth");
+const { loginAsDemo } = require("../helpers/auth");
 const { preparePage } = require("../helpers/prepare-page");
 
 const LOCAL = /^http:\/\/127\.0\.0\.1:(3101|8090)\//;
@@ -24,12 +24,12 @@ test("LLM_ENABLED=false 時規則式助手仍可上架、查行情，且不提�
     if (!LOCAL.test(url) && !FONTS.test(url)) external.push(url);
   });
 
-  await loginAsBuyer(page);
+  await loginAsDemo(page);
   await page.goto("/pages/index.html");
   await page.locator("#fm-toggle").click();
   await expect(page.locator("#fm-panel")).toBeVisible();
 
-  /* 種子助手房自帶上架 context；新開一間，從 idle 開始驗規則式流程。 */
+  /* 登入後會建立一間助手房；新開一間，從 idle 開始驗規則式流程。 */
   await page.locator('#fm-panel [data-action="inbox"]').click();
   await page.locator('#fm-panel [data-action="new-assistant"]').first().click();
   await expect(page.locator("#fm-body")).toContainText("你好，我是小幫手");

@@ -10,9 +10,9 @@ const seed = JSON.parse(
   fs.readFileSync(path.join(__dirname, "..", "db.seed.json"), "utf8")
 );
 
-test("種子使用者名稱不含買方或釣客角色", function () {
+test("種子使用者名稱不含買家或賣家角色", function () {
   for (const user of seed.users) {
-    assert.doesNotMatch(user.display_name, /買家|釣客/, user.id);
+    assert.doesNotMatch(user.display_name, /買家|賣家/, user.id);
   }
 });
 
@@ -48,22 +48,9 @@ test("種子商品沒有已售或保留欄位", function () {
   }
 });
 
-test("種子只有助手房，沒有 product、交易、評價或法規卡", function () {
+test("種子沒有交易、評價或對話資料", function () {
   assert.equal("deals" in seed, false);
   assert.equal("reviews" in seed, false);
-  assert.ok(seed.conversations.length > 0);
-  for (const room of seed.conversations) {
-    assert.equal(room.type, "assistant", room.id);
-    assert.equal("buyer_id" in room, false);
-    assert.equal("seller_id" in room, false);
-  }
-  const cardTypes = seed.messages.map(function (message) {
-    return message.card && message.card.type;
-  }).filter(Boolean);
-  ["product", "deal", "deal_cancelled", "review", "legal_consent"].forEach(function (type) {
-    assert.equal(cardTypes.indexOf(type), -1, type);
-  });
-  for (const message of seed.messages) {
-    assert.doesNotMatch(message.text || "", /\?/, message.id);
-  }
+  assert.deepEqual(seed.conversations, []);
+  assert.deepEqual(seed.messages, []);
 });

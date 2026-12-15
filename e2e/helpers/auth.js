@@ -1,21 +1,16 @@
-/* 以 seed 使用者帳號登入；登入頁流程也是要驗證的使用者行為。 */
+/* 以 seed 示範帳號登入；登入頁流程也是要驗證的使用者行為。 */
 
 const { expect } = require("@playwright/test");
 
-const BUYER = Object.freeze({
-  phone: "0987654321",
-  password: "buyer123",
-  displayName: "小魚"
-});
-
-const SELLER = Object.freeze({
-  phone: "0912345678",
-  password: "seller123",
-  displayName: "陳阿海"
+const DEMO = Object.freeze({
+  userId: 4,
+  phone: "0900000000",
+  password: "000000",
+  displayName: "釣客"
 });
 
 async function loginAs(page, account) {
-  const user = account || BUYER;
+  const user = account || DEMO;
   await page.goto("/pages/login.html");
   await page.locator("#li-phone").fill(user.phone);
   await page.locator("#li-pass").fill(user.password);
@@ -26,18 +21,12 @@ async function loginAs(page, account) {
   await expect(page.locator(".nav-user__name")).toHaveText(user.displayName);
 }
 
-function loginAsBuyer(page) {
-  return loginAs(page, BUYER);
-}
-
-function loginAsSeller(page) {
-  return loginAs(page, SELLER);
+function loginAsDemo(page) {
+  return loginAs(page, DEMO);
 }
 
 module.exports = {
-  BUYER: BUYER,
-  SELLER: SELLER,
+  DEMO: DEMO,
   loginAs: loginAs,
-  loginAsBuyer: loginAsBuyer,
-  loginAsSeller: loginAsSeller
+  loginAsDemo: loginAsDemo
 };
