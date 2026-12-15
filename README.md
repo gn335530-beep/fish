@@ -79,7 +79,7 @@ frontend/                 前端（網站根目錄）
   assets/js/pages/        各頁專屬互動
   assets/js/demo/         助手面板與對話引擎
   test/                   前端單元測試
-backend/                  本機開發用模擬 API
+backend/                  後端（Express 自訂路由，資料層 PostgreSQL）
   routes/                 端點實作
   lib/                    共用邏輯（含行情、氣象、AI 與資料存取層）
   migrations/             版本化 schema migration

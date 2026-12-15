@@ -55,7 +55,7 @@
 | `type` | 固定 `assistant` |
 | `user_ids` | 擁有者 |
 | `mode` | `AI` |
-| `context` | 上架草稿、行情卡狀態、修正歷史、暫存縣市／海域等 |
+| `context` | 上架草稿、行情卡狀態、修正歷史、基本模式旗標、保護名稱等 |
 | `archived` | legacy |
 | `read_at` | 每位使用者的已讀時間 |
 | `created_at`, `last_message_at` | 時間 |
@@ -90,6 +90,13 @@
 | `market_catalog_state` | 字典同步狀態與 24 小時快取 |
 | `market_locations` | 21 個批發市場 → 縣市對照 |
 | `market_fetch_state` | 每個代碼的抓取狀態與快取時間 |
+
+## 記憶體狀態（不寫入資料庫）
+
+少數狀態只存在後端記憶體，重啟後遺失，不寫進上述任何資料表：
+
+- 登入 Token：重啟後需重新登入（見 `backend/README.md`）。
+- 暫存縣市／海域：助手反問後暫存，30 分鐘失效、刪除對話時清除；不寫進 `conversations.context`，也不寫回個人設定。
 
 ## 種子資料
 

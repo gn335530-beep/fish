@@ -50,6 +50,14 @@ npm run db:seed              # 清空並從 db.seed.json 灌入種子
 - `db.seed.json` 是唯一可提交的種子來源，涵蓋 users／products／conversations／messages／counters；5 個行情表由啟動流程同步建立。
 - 可讀 ID（`prd_／conv_／msg_`）與訊息 `seq` 語意不變；訊息 `seq` 由 Postgres `SEQUENCE` 產生。
 
+### 開發、測試與正式資料
+
+- **開發資料**：`npm run backend` 寫入的會員、商品、對話與行情，都存在 `DATABASE_URL` 指向的 Postgres（預設本機 `fishmatch`，docker compose 具名 volume）。後端或容器重啟後資料仍保留，除非刪除 volume；`npm run db:seed` 會清空並回到 `db.seed.json` 的種子狀態。
+- **測試資料**：`npm test` 的每個後端測試檔建立獨立命名的 Postgres 測試庫，結束時刪除；`npm run test:e2e` 每次重建 `fishmatch_e2e`。測試不會讀寫開發資料；「測試不儲存／資料不保留」指的是這些臨時測試庫，不是網站本身無法儲存資料。
+- **正式使用資料**：目前沒有正式環境。未來上線時，使用者資料會寫進正式環境的資料庫，與本機開發資料分離；正式環境安全（密碼雜湊、Token 持久化、上傳檔頭驗證）尚未實作，見 `docs/spec/07-roadmap.md`。
+- 少數狀態只存記憶體、重啟後遺失：登入 Token、助手暫存縣市／海域（見 `docs/spec/04-data-model.md`）。
+- `backend/db.json` 是 json-server 時代遺留的本機檔案，已加入 `.gitignore`，程式不再使用；請勿把它當成現行資料庫。
+
 ### 資料表
 
 | 資料表 | 用途 |
