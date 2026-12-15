@@ -48,7 +48,7 @@
 {
   "id": 1,
   "display_name": "陳阿海",
-  "avatar_url": "/uploads/avatar-chen.svg",
+  "avatar_url": "/uploads/avatar.svg",
   "region": "新北市"
 }
 ```

@@ -54,3 +54,12 @@ test("每筆種子商品都有照片", function () {
     assert.ok(product.photo_url, product.id + " 缺少照片");
   }
 });
+
+test("seed-assets 沒有未被種子引用的檔案", function () {
+  const used = new Set(IMAGES.map(function (image) {
+    return image.url.replace(/^\/uploads\//, "");
+  }));
+  const files = fs.readdirSync(ASSET_DIR);
+  const unused = files.filter(function (name) { return !used.has(name); });
+  assert.deepEqual(unused, [], "存在未使用的 seed-assets 檔案：" + unused.join("、"));
+});
